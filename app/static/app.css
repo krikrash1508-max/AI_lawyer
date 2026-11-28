@@ -140,6 +140,14 @@ table.pb { border-collapse: collapse; width: 100%; font-size: .88rem; }
 .pb td:first-child { font-family: var(--font-mono); white-space: nowrap; }
 .pb td.edit { font-family: var(--font-doc); }
 .pb td.law, .finding .law { font-size: .8rem; color: var(--muted); }
+.finding .sources { margin: 0 0 8px; font-size: .85rem; }
+.finding .sources summary { color: var(--stamp); font-weight: 500; padding: 2px 0; }
+.finding .sources ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.finding .sources li { border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; }
+.finding .sources .src-name { font-weight: 600; overflow-wrap: anywhere; }
+.finding .sources .src-name a { color: var(--stamp); }
+.finding .sources .src-section { font: .75rem var(--font-mono); color: var(--muted); margin-top: 2px; }
+.finding .sources blockquote { white-space: pre-line; font-style: normal; overflow-wrap: anywhere; }
 .finding .law { margin: 4px 0 8px; padding: 6px 8px; background: var(--stamp-soft); border-radius: 4px; color: var(--ink); }
 
 .disclaimer { text-align: center; color: var(--muted); font-size: .8rem; padding: 16px 24px 28px; }

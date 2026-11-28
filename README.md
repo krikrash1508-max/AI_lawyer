@@ -19,6 +19,7 @@ A web service that helps review and compare contracts between counterparties.
 | `docs/08_design.md` | Name, visual style, mock-ups (Step 3) |
 | `docs/mockups/` | Design pack: process, style, screen mock-ups (HTML) |
 | `docs/diagrams/` | Process diagrams (SVG) |
+| `docs/rag/` | RAG knowledge base: source library (`sources/`), NotebookLM guide, test questions (ADR-0009) |
 | `skills/nda-review/SKILL.md` | Instructions for the AI (prompt-v1) |
 | `app/` | Prototype v0.2: server, review engine, interface, tests |
 | `docs/decisions/` | Architecture decisions (ADR) |
@@ -45,6 +46,12 @@ Tests:
 ```bash
 python3 -m unittest discover -s app/tests
 ```
+
+### RAG knowledge base (NotebookLM + "Legal sources")
+- Under each finding, **Legal sources** shows 2–3 excerpts of Polish / EU law quoted word for word from `docs/rag/sources/` (built-in BM25 search, no keys, works in the public demo).
+- The same files go into a NotebookLM notebook for the lawyer's follow-up questions: step-by-step guide — [docs/rag/README.md](docs/rag/README.md); test questions — [docs/rag/test-questions.md](docs/rag/test-questions.md).
+- NotebookLM notebook link: _to be added after it is created_.
+- After changing `app/playbooks/nda_pl.json` run `python3 app/build_rag_sources.py` and re-upload the changed files to NotebookLM.
 
 ### Claude mode (optional)
 By default a rule-based review runs (demo, offline). To review through Claude you need Python ≥ 3.10:

@@ -64,6 +64,10 @@ def to_markdown(review, decisions, verdict=""):
         lines += ["Why: " + f["explanation"], "", "Playbook standard: " + f["standard"], ""]
         if f.get("legal_basis"):
             lines += ["Polish law (to verify): " + f["legal_basis"], ""]
+        if f.get("sources"):
+            lines += ["Legal sources (Klauzula AI source library, to verify):", ""]
+            lines += ["- {} — {}".format(x["source"], x["section"]) for x in f["sources"]]
+            lines.append("")
         if f.get("suggested_edit"):
             lines += ["Suggested wording: " + (d.get("edit") or f["suggested_edit"]), ""]
         if d.get("comment"):

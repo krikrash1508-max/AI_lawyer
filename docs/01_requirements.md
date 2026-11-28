@@ -1,6 +1,6 @@
 ---
 title: Requirements and specification v0.2
-version: 0.3.3
+version: 0.4.0
 status: draft
 owner: TBD
 updated: 2026-11-28
@@ -40,6 +40,8 @@ Process: TO-BE from [03_architecture.md](03_architecture.md), section 2. v0.2 sc
 | FR-006 | Highlight the clause in the contract text when a finding is clicked | F3 | Should | ✅ |
 | FR-007 | A missing clause is marked "missing" | F3 | Must | ✅ |
 | FR-014 | Each playbook rule and each finding carries a reference to a Polish / EU legal provision (KC, KPC, UZNK, RODO, Rome I, Brussels I bis) marked "to verify" | F3 | Must | ✅ (references are examples, to be checked by a radca prawny) |
+| FR-018 | Each finding shows a "Legal sources" block: 2–3 verbatim excerpts from the source library `docs/rag/sources/` (source name, section, official link), found by built-in BM25 search with EN / PL keywords ([ADR-0009](decisions/0009-rag-notebooklm-and-bm25.md)); the report lists them | F3 | Should | ✅ excerpts — examples, to verify |
+| FR-019 | RAG knowledge base in NotebookLM over the same library, shared by link; prompt `notebooklm-v1`; test questions | F3 | Must (course assignment) | 🟡 guide and sources ready; the notebook is created by hand ([rag/README.md](rag/README.md)) |
 | FR-008 | The edit is editable; Accept / Reject / Copy buttons | F4 | Must | ✅ |
 | FR-015 | "Any red flags?" decision block: number of red flags, accepted edits and flags without an edit; two buttons — "ready for signing" / "send edits to the counterparty". The Product does not decide on its own | F4 | Must | ✅ |
 | FR-011 | Report export: lawyer's decision, summary, legal provisions, decision table; with "send edits" — an "Edits to send to the counterparty" section for the business. Word (.doc), Markdown | F4 | Must | ✅ |
@@ -61,7 +63,7 @@ Process: TO-BE from [03_architecture.md](03_architecture.md), section 2. v0.2 sc
 | NFR-005 | Human-in-the-loop | The "sign / send edits" decision is made only by the lawyer; nothing is sent to the counterparty automatically; disclaimer on screen and in the report | ✅ |
 | NFR-006 | Measurability | Review time "before/after" and number of rounds are recorded in the pilot | ⬜ pilot needed |
 | NFR-007 | Easy start | The prototype starts with one command without installing packages | ✅ `python3 app/server.py` |
-| NFR-008 | Reliability of provisions | The AI does not invent articles: references to provisions come only from the playbook | ✅ rules; Claude mode — the server inserts provisions from the playbook |
+| NFR-008 | Reliability of provisions | The AI does not invent articles: references to provisions come only from the playbook; legal source excerpts are quoted verbatim from the library | ✅ rules; Claude mode — the server inserts provisions from the playbook; "Legal sources" — verbatim, checked by autotests |
 
 ## 4. Acceptance criteria v0.2 (autotests `app/tests`, 12 tests)
 - Sample `nda_counterparty_v1.txt` → 6 red flags (law, court, perpetual term, exceptions, penalty, non-solicitation); the representative's name replaced with `[NAME_1]`.

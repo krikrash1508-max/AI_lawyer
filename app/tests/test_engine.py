@@ -9,7 +9,7 @@ APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP))
 
 import engine  # noqa: E402
-from engine import masking, parser, report  # noqa: E402
+from engine import masking, parser, rag, report  # noqa: E402
 
 V1 = (APP / "samples" / "nda_counterparty_v1.txt").read_text(encoding="utf-8")
 V2 = (APP / "samples" / "nda_counterparty_v2.txt").read_text(encoding="utf-8")
@@ -108,6 +108,49 @@ class EngineTest(unittest.TestCase):
         with zipfile.ZipFile(buf, "w") as zf:
             zf.writestr("word/document.xml", xml)
         self.assertEqual(parser.docx_to_text(buf.getvalue()), "1. Term\nValid for 3 years.")
+
+
+
+class RagTest(unittest.TestCase):
+    """BM25 search over docs/rag/sources/ (ADR-0009)."""
+
+    def test_sources_for_each_finding(self):
+        f = {x["rule_id"]: x for x in engine.review(V1, use_claude=False)["findings"]}
+        self.assertTrue(all(2 <= len(x["sources"]) <= 3 for x in f.values()))
+        sections = [s["section"] for s in f["NDA-06"]["sources"]]
+        self.assertTrue(any("484" in s for s in sections), sections)
+        self.assertTrue(any("Rome I art. 3" in s["section"] for s in f["NDA-01"]["sources"]))
+        self.assertTrue(any("art. 11 ust. 2" in s["section"] for s in f["NDA-04"]["sources"]))
+        self.assertTrue(any("GDPR" in s["source"] for s in f["NDA-10"]["sources"]))
+
+    def test_excerpts_are_verbatim(self):
+        # NFR-008: every excerpt is a piece of a library file, with its source name — nothing generated.
+        for f in engine.review(V2, use_claude=False)["findings"]:
+            for s in f["sources"]:
+                body = (rag.SOURCES_DIR / s["file"]).read_text(encoding="utf-8")
+                self.assertIn(s["text"].rstrip(" …"), body)
+                self.assertTrue(s["source"] and s["section"])
+                self.assertNotEqual(s["file"], rag.PLAYBOOK_FILE)  # the card shows the playbook already
+
+    def test_bilingual_search(self):
+        idx = rag.index()
+        self.assertIn("NDA-06", idx.search("contractual penalty")[0]["section"])  # the playbook is indexed too
+        law = (rag.PLAYBOOK_FILE,)
+        self.assertIn("484", idx.search("contractual penalty grossly excessive", exclude=law)[0]["section"])
+        self.assertIn("484", idx.search("kary umownej rażąco wygórowanej", exclude=law)[0]["section"])
+        self.assertEqual(idx.search("pizza recipe"), [])  # no match → no sources, nothing invented
+        self.assertTrue(all(p["file"] != "00_official_links.md" for p in idx.passages))  # search: false
+
+    def test_playbook_source_in_sync(self):
+        # docs/rag/sources/01_playbook_nda.md must match the JSON playbook (re-run app/build_rag_sources.py).
+        current = (rag.SOURCES_DIR / rag.PLAYBOOK_FILE).read_text(encoding="utf-8")
+        body = lambda t: t.split("\n---\n", 1)[1]  # noqa: E731 — ignore the header (date)
+        self.assertEqual(body(current), body(rag.playbook_markdown(engine.load_playbook(), "")))
+
+    def test_samples_in_library_match_app(self):
+        for p in sorted((APP / "samples").glob("*.txt")):
+            copy = rag.SOURCES_DIR / "samples" / p.name
+            self.assertEqual(copy.read_text(encoding="utf-8"), p.read_text(encoding="utf-8"), p.name)
 
 
 if __name__ == "__main__":

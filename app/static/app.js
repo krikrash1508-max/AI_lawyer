@@ -129,6 +129,20 @@ function renderDoc(r) {
     </section>`).join("");
 }
 
+// Legal sources: verbatim excerpts from docs/rag/sources/ found by BM25 search (ADR-0009)
+function sourcesBlock(sources) {
+  if (!sources || !sources.length) return "";
+  const items = sources.map((s) => `
+    <li>
+      <div class="src-name">${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.source)}</a>` : esc(s.source)}</div>
+      <div class="src-section">${esc(s.section)}</div>
+      <blockquote>${esc(s.text)}</blockquote>
+    </li>`).join("");
+  return `<details class="sources"><summary>Legal sources · ${sources.length}</summary>
+    <p class="hint">Quoted word for word from the Klauzula AI source library (same files as the NotebookLM notebook). Excerpts are to verify against the official text.</p>
+    <ul>${items}</ul></details>`;
+}
+
 function findingCard(f) {
   const where = f.clause_ref ? `§ ${esc(f.clause_ref)}` : "missing";
   return `
@@ -138,6 +152,7 @@ function findingCard(f) {
     <p class="why">${esc(f.explanation)}</p>
     <p class="std">Playbook: ${esc(f.standard)}</p>
     ${f.legal_basis ? `<p class="law"><span class="eyebrow">Polish law · to verify</span> ${esc(f.legal_basis)}</p>` : ""}
+    ${sourcesBlock(f.sources)}
     ${f.suggested_edit ? `
       <label class="std" for="edit-${esc(f.rule_id)}">Suggested wording (editable)</label>
       <textarea id="edit-${esc(f.rule_id)}" rows="3">${esc(f.suggested_edit)}</textarea>

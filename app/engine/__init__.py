@@ -8,7 +8,7 @@ import json
 import time
 from pathlib import Path
 
-from . import compare, llm, masking, parser, rules
+from . import compare, llm, masking, parser, rag, rules
 
 PLAYBOOK_DIR = Path(__file__).resolve().parents[1] / "playbooks"
 
@@ -41,10 +41,13 @@ def review(text, filename="", playbook_id="nda_pl", use_claude=None, previous=No
     if findings is None:
         findings = rules.check(clauses, playbook)
 
-    # Polish law: every finding carries the legal basis of its playbook rule.
-    basis = {r["id"]: r.get("legal_basis", "") for r in playbook["rules"]}
+    # Polish law: every finding carries the legal basis of its playbook rule and 2–3 verbatim
+    # excerpts from the source library found by BM25 search (ADR-0009) — never from the model.
+    by_id = {r["id"]: r for r in playbook["rules"]}
     for f in findings:
-        f["legal_basis"] = basis.get(f["rule_id"], "")
+        rule = by_id.get(f["rule_id"], {})
+        f["legal_basis"] = rule.get("legal_basis", "")
+        f["sources"] = rag.sources_for(rule) if rule else []
 
     counts = {lvl: sum(1 for f in findings if f["level"] == lvl) for lvl in ("risk", "review", "ok")}
     result = {
