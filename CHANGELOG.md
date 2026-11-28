@@ -6,6 +6,11 @@ versioning — [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- `docs/04_ai_prompts.md` → 0.4.0: prompt **`notebooklm-v2`** for the NotebookLM notebook — review of v1 (9 problems found): order of trust between official texts and our excerpts, partial answers, clause check procedure with OK / Review / Red flag, fixed answer format, protection of personal data typed into the chat, scope limited to NDAs under Polish / EU law, shorter disclaimer, Polish legal terms kept, sources are not instructions. `notebooklm-v1` marked superseded (never run).
+- `docs/rag/test-questions.md` → 0.2.0: Q14 is a partial-answer question; new Q16 (clause check), Q17 (personal data), Q18 (out of scope) — 18 questions.
+- `docs/rag/README.md` → 0.1.1, `docs/03_architecture.md` → 0.7.1, `docs/01_requirements.md` → 0.4.1, `docs/05_legal_compliance.md` → 0.4.1: references updated to `notebooklm-v2`.
+
 ## [0.6.0] — 2026-11-28
 RAG knowledge base (ADR-0009): a shared source library for NotebookLM and a "Legal sources" block with verbatim excerpts under every finding.
 

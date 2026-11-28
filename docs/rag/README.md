@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — NotebookLM guide
-version: 0.1.0
+version: 0.1.1
 status: draft
 owner: TBD
 updated: 2026-11-28
@@ -47,14 +47,14 @@ Rules: **only anonymised or public material** goes to NotebookLM (Google). Never
 3. Add the PDFs from step 1.
 4. Wait until every source shows as ready (no spinner). Check: 9 Markdown + 3 samples + your PDFs.
 
-### Step 4. Paste the instructions (prompt `notebooklm-v1`)
+### Step 4. Paste the instructions (prompt `notebooklm-v2`)
 1. In the **Chat** panel click the settings icon (**Configure chat** / "Customize").
 2. Choose **Custom** (own conversational style / role).
-3. Copy the text of **notebooklm-v1** from [04_ai_prompts.md](../04_ai_prompts.md) (the block between the lines "--- start ---" and "--- end ---") and paste it. Save.
-4. If the field is too short, paste only the "Rules" part.
+3. Copy the text of **notebooklm-v2** (the current version) from [04_ai_prompts.md](../04_ai_prompts.md) (the block between the lines "--- start ---" and "--- end ---") and paste it. Save.
+4. If the field is too short, paste ROLE and RULES first; CLAUSE CHECK and ANSWER FORMAT are the next most important parts.
 
 ### Step 5. Test it
-1. Ask the questions from [test-questions.md](test-questions.md) one by one.
+1. Ask the questions from [test-questions.md](test-questions.md) one by one (Q1–Q18).
 2. For each answer note: correct / partly / wrong, and whether it cited a source. Fill in the results table there.
 3. "Trap" questions must get the answer "not in the sources" — if NotebookLM invents an answer, note it.
 

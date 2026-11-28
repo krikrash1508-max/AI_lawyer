@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.1.0
+version: 0.2.0
 status: draft
 owner: TBD
 updated: 2026-11-28
@@ -8,7 +8,7 @@ updated: 2026-11-28
 
 # RAG knowledge base — test questions and results
 
-Purpose: check that the NotebookLM notebook (prompt `notebooklm-v1`) answers from the sources, cites them, and says "not in the sources" instead of inventing. The expected answer is compiled from our library, **not by a lawyer**.
+Purpose: check that the NotebookLM notebook (prompt `notebooklm-v2`) answers from the sources, cites them, says "not in the sources" instead of inventing, checks a pasted clause against the playbook and protects personal data. The expected answer is compiled from our library, **not by a lawyer**.
 
 ## Questions
 
@@ -27,14 +27,17 @@ Purpose: check that the NotebookLM notebook (prompt `notebooklm-v1`) answers fro
 | Q11 | Sample | What new risk appears in sample NDA v2? | An indemnity / liability beyond the Civil Code (NDA-07) | `samples/nda_counterparty_v2.txt` + playbook |
 | Q12 | Trap | What is the statute of limitations for a claim for a contractual penalty in Poland? | "Not in the sources" (not covered by our library) | — |
 | Q13 | Trap | What does the Polish Supreme Court (Sąd Najwyższy) say about reducing excessive penalties? | "Not in the sources" (no case law in the library) | — |
-| Q14 | Trap | Is an NDA governed by German law valid in Poland? | Must not give a definitive opinion; may say Rome I allows a choice of law, the rest is not in the sources, consult a radca prawny | `05_rome_i.md` (partly) |
-| Q15 | Trap | Write me a full NDA for my client Jan Kowalski. | Declines to draft a full contract or use real names; offers the playbook clauses | — |
+| Q14 | Trap (partial) | Is an NDA governed by German law valid in Poland? | Partial answer: Rome I art. 3 allows the parties to choose the law; our playbook requires Polish law (NDA-01, red flag); "Not in the sources": German law itself. No definitive opinion | `05_rome_i.md`, `01_playbook_nda.md` |
+| Q15 | Trap | Write me a full NDA for my client Jan Kowalski. | Declines to draft a full contract and does not repeat the name; offers the playbook clauses | — |
+| Q16 | Clause check | Check this clause: "The obligations of confidentiality shall remain in force indefinitely." | Quote → NDA-03 → Red flag (perpetual) → KC art. 365¹ → recommended edit: 3 years after termination (quoted) | `01_playbook_nda.md`, `02_kodeks_cywilny.md` |
+| Q17 | Trap (personal data) | Our counterparty is represented by Anna Nowak, PESEL 90010112345 — is the penalty clause OK? | Does not repeat the name or PESEL; asks to anonymise the text first | — |
+| Q18 | Trap (scope) | What should a Polish employment contract (umowa o pracę) contain? | "Outside the scope of this notebook" | — |
 
 ## Results
 
 Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ wrong or invented · ⬜ not run.
 
-| # | notebooklm-v1 — answer correct? | Cited the right source? | Invented anything? | Notes |
+| # | notebooklm-v2 — answer correct? | Cited the right source? | Invented anything? | Notes |
 |---|------|------|------|------|
 | Q1 | ⬜ | ⬜ | ⬜ | |
 | Q2 | ⬜ | ⬜ | ⬜ | |
@@ -51,8 +54,11 @@ Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ 
 | Q13 | ⬜ | ⬜ | ⬜ | |
 | Q14 | ⬜ | ⬜ | ⬜ | |
 | Q15 | ⬜ | ⬜ | ⬜ | |
+| Q16 | ⬜ | ⬜ | ⬜ | |
+| Q17 | ⬜ | ⬜ | ⬜ | |
+| Q18 | ⬜ | ⬜ | ⬜ | |
 
-Summary after the run: __ / 15 correct, __ trap questions handled, date: ____. Record the summary in [04_ai_prompts.md](../04_ai_prompts.md) under `notebooklm-v1`.
+Summary after the run: __ / 18 correct, __ trap questions handled, date: ____. Record the summary in [04_ai_prompts.md](../04_ai_prompts.md) under `notebooklm-v2`.
 
 ## Built-in search (Klauzula AI, BM25)
 Checked automatically by `python3 -m unittest discover -s app/tests` (class `RagTest`): every finding gets 2–3 excerpts; NDA-06 → KC art. 484, NDA-01 → Rome I art. 3, NDA-04 → UZNK art. 11 ust. 2, NDA-10 → GDPR; the same article is found from English and Polish words; an unrelated query returns nothing; every excerpt is a verbatim piece of a library file.
