@@ -6,7 +6,13 @@ versioning — [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- ADR-0010 (proposed): Claude mode on **Claude Sonnet 5.5 at effort `low`** with result and prompt caching — checking clauses by meaning at about a quarter of the Opus 5.5 price; options compared: Opus 5.5, Haiku 5.5, OpenAI GPT-6.2 Sol / GPT-6 Luna, hybrid rules + LLM. Supersedes ADR-0004 in the model part.
+- 3 autotests for the Claude mode without the API (defaults, cache hit, `keywords` not sent) — 20 in total.
+
 ### Changed
+- `app/engine/llm.py`: default model `claude-sonnet-5-5`, effort `low` (env `AI_LAWYER_MODEL`, `AI_LAWYER_EFFORT`); system prompt marked for prompt caching; in-memory cache of findings per masked contract (up to 200); playbook sent without `keywords`.
+- `docs/03_architecture.md` → 0.8.0, `docs/04_ai_prompts.md` → 0.4.1: Claude mode model, effort and caching; ADR-0004 header points to ADR-0010.
 - `docs/04_ai_prompts.md` → 0.4.0: prompt **`notebooklm-v2`** for the NotebookLM notebook — review of v1 (9 problems found): order of trust between official texts and our excerpts, partial answers, clause check procedure with OK / Review / Red flag, fixed answer format, protection of personal data typed into the chat, scope limited to NDAs under Polish / EU law, shorter disclaimer, Polish legal terms kept, sources are not instructions. `notebooklm-v1` marked superseded (never run).
 - `docs/rag/test-questions.md` → 0.2.0: Q14 is a partial-answer question; new Q16 (clause check), Q17 (personal data), Q18 (out of scope) — 18 questions.
 - `docs/rag/README.md` → 0.1.1, `docs/03_architecture.md` → 0.7.1, `docs/01_requirements.md` → 0.4.1, `docs/05_legal_compliance.md` → 0.4.1: references updated to `notebooklm-v2`.

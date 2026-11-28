@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.4.0
+version: 0.4.1
 status: draft
 owner: TBD
 updated: 2026-11-28
@@ -20,7 +20,7 @@ The reference was compiled by the team from the playbook, **not by a lawyer** �
 
 ### prompt-v1 — 2026-11-24
 - **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md) (file body = system prompt) + playbook `app/playbooks/nda_pl.json` in the `<playbook>` tag. Called from `app/engine/llm.py`.
-- **Model:** `claude-opus-5-5`, effort `high`, structured output (finding JSON schema), server-side fallback if the model refuses.
+- **Model:** `claude-sonnet-5-5`, effort `low` (ADR-0010, 2026-11-28; until then `claude-opus-5-5`, effort `high`), structured output (finding JSON schema), server-side fallback if the model refuses. The prompt text is unchanged; the playbook is sent without `keywords`.
 - **What changed:** first version.
 - **Key techniques:**
   - one finding per playbook rule — the model does not invent new topics;
@@ -29,7 +29,7 @@ The reference was compiled by the team from the playbook, **not by a lawyer** �
   - personal data is already masked, placeholders are preserved;
   - Polish law as the frame; foreign law is only flagged.
 - **Result on the test set:** ⬜ not run (no API key in the development environment). Baseline — rule-based engine: 10/10 rules match the reference on v1 and v2 (`python3 -m unittest discover -s app/tests`).
-- **Next step:** run prompt-v1 on both samples, compare with the reference, record accuracy and errors here.
+- **Next step:** run prompt-v1 with Sonnet 5.5 `low` on both samples, compare with the reference, record accuracy and errors here; if red flags are missed, try effort `medium` (`AI_LAWYER_EFFORT`).
 
 ## NotebookLM prompt versions (RAG knowledge base)
 

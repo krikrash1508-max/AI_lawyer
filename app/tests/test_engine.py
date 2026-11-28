@@ -9,7 +9,7 @@ APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP))
 
 import engine  # noqa: E402
-from engine import masking, parser, rag, report  # noqa: E402
+from engine import llm, masking, parser, rag, report  # noqa: E402
 
 V1 = (APP / "samples" / "nda_counterparty_v1.txt").read_text(encoding="utf-8")
 V2 = (APP / "samples" / "nda_counterparty_v2.txt").read_text(encoding="utf-8")
@@ -151,6 +151,44 @@ class RagTest(unittest.TestCase):
         for p in sorted((APP / "samples").glob("*.txt")):
             copy = rag.SOURCES_DIR / "samples" / p.name
             self.assertEqual(copy.read_text(encoding="utf-8"), p.read_text(encoding="utf-8"), p.name)
+
+
+class LlmCacheTest(unittest.TestCase):
+    """Claude mode without the API: _call_model is replaced by a fake (ADR-0010)."""
+
+    def setUp(self):
+        self.calls = []
+        self._orig = llm._call_model
+        llm._cache.clear()
+
+        def fake(system, contract):
+            self.calls.append((system, contract))
+            return {"findings": [{"rule_id": "NDA-01", "level": "risk", "missing": False, "clause_ref": "1",
+                                  "quote": "q", "explanation": "e", "suggested_edit": "s"}]}
+        llm._call_model = fake
+
+    def tearDown(self):
+        llm._call_model = self._orig
+        llm._cache.clear()
+
+    def test_defaults(self):
+        self.assertEqual((llm.MODEL, llm.EFFORT), ("claude-sonnet-5-5", "low"))
+
+    def test_repeat_review_uses_cache(self):
+        playbook = engine.load_playbook()
+        clauses = parser.split_clauses(masking.mask(V1)[0])
+        first = llm.check(clauses, playbook)
+        first[0]["topic"] = "changed by caller"
+        second = llm.check(clauses, playbook)
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(second[0]["topic"], "Governing law")  # cached copy not affected by callers
+        llm.check(parser.split_clauses(masking.mask(V2)[0]), playbook)
+        self.assertEqual(len(self.calls), 2)  # different contract → new call
+
+    def test_keywords_not_sent(self):
+        llm.check(parser.split_clauses(masking.mask(V1)[0]), engine.load_playbook())
+        self.assertNotIn('"keywords"', self.calls[0][0])
+        self.assertIn('"suggested_edit"', self.calls[0][0])
 
 
 if __name__ == "__main__":
