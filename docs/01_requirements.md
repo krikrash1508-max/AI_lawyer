@@ -1,6 +1,6 @@
 ---
 title: Requirements and specification v0.2
-version: 0.4.1
+version: 0.4.3
 status: draft
 owner: TBD
 updated: 2026-11-28
@@ -9,7 +9,7 @@ updated: 2026-11-28
 # Requirements and specification v0.2
 
 Product: **Klauzula AI** ([ADR-0006](decisions/0006-product-name-klauzula-ai.md), proposed).
-Contract type for the MVP: **NDA** ([ADR-0003](decisions/0003-mvp-contract-type-nda.md), proposed).
+Contract type for the MVP: **NDA** ([ADR-0003](decisions/0003-mvp-contract-type-nda.md), proposed), **mutual NDAs only** ([ADR-0011](decisions/0011-scope-mutual-nda-only.md), accepted).
 User: in-house lawyer at a mid-sized Polish company ([ADR-0002](decisions/0002-positioning-poland-in-house.md)); report recipient — the business (sales / procurement).
 Process: TO-BE from [03_architecture.md](03_architecture.md), section 2. v0.2 scope: [ADR-0007](decisions/0007-scope-v0-2-to-be-process.md).
 
@@ -25,7 +25,7 @@ Process: TO-BE from [03_architecture.md](03_architecture.md), section 2. v0.2 sc
 | F4 | Report and lawyer's decision | Generates report → Reviews report → "Any red flags?" | Playbook edit is editable, Accept / Reject; the lawyer chooses "to signing" or "send edits"; report for Word / Markdown with a list of edits for the business | The decision stays with the lawyer; the business gets a ready list of edits | ✅ (track changes in DOCX — no) |
 | F5 | New version — new round | New version — back to review | The new version is reviewed like the first, + what changed since the previous round and which risks appeared / went away | No need to re-read the whole text; a new risk is visible in one line | ✅ |
 
-**Not** included in v0.2: login, server-side storage of round history, playbook editor, Word add-in, other contract types, Polish interface, analysis of mandatory Polish-law norms outside the playbook, sending edits from the product (e-mail, Teams).
+**Not** included in v0.2: one-way NDAs (reviewed as if mutual; not detected — ADR-0011), login, server-side storage of round history, playbook editor, Word add-in, other contract types, Polish interface, analysis of mandatory Polish-law norms outside the playbook, sending edits from the product (e-mail, Teams).
 
 ## 2. Functional requirements
 
@@ -51,6 +51,7 @@ Process: TO-BE from [03_architecture.md](03_architecture.md), section 2. v0.2 sc
 | FR-010 | Risk changes since the previous round (New risk / Improved) — from the findings of the same mode (rules or Claude) | F5 | Must | ✅ |
 | FR-017 | Read track changes from .docx as revisions (who changed what) | F5 | Should | ⬜ currently read as "all changes accepted" |
 | FR-013 | Work without an LLM (rule-based mode) for demo and tests | F3 | Must | ✅ |
+| FR-020 | Our company is set in the playbook (`our_company`: name, aliases, seat — ADR-0012); NDA-02 compares the court's seat with it, and the Claude mode reviews from its position | F3 | Must | ✅ demo: fictional Alfa Logistics sp. z o.o. |
 
 ## 3. Non-functional requirements
 

@@ -1,6 +1,6 @@
 ---
 title: KPC and Kodeks pracy — Polish procedure and labour law, summaries
-version: 0.1.0
+version: 0.2.0
 status: draft
 owner: TBD
 updated: 2026-11-28
@@ -10,6 +10,10 @@ source_url: https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19640430296
 # Kodeks postępowania cywilnego (KPC) and Kodeks pracy (KP) — summaries
 
 Summaries only, **no quotes**. **To verify** against the current consolidated texts in ISAP: KPC (Dz.U. 1964 nr 43 poz. 296) and Kodeks pracy (Dz.U. 1974 nr 24 poz. 141, https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19740240141).
+
+## KPC art. 46 § 1 — choice of court between parties in Poland (umowa o właściwość miejscową, prorogacja)
+
+To verify — summary only. Parties may agree in writing that an existing dispute, or future disputes from a specified legal relationship, go to a first-instance court that would not otherwise have local jurisdiction; that court then has exclusive jurisdiction unless the parties agree otherwise. This is the basis for "the common court competent for the registered seat of [Our Company]" between two Polish parties. Without such a clause the general rule applies: the court of the defendant's seat. Playbook: NDA-02.
 
 ## KPC art. 1105 — choice of court in international cases (jurysdykcja krajowa, umowa prorogacyjna)
 

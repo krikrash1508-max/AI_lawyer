@@ -7,18 +7,31 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- ADR-0012 (accepted): **our company is defined in the playbook** — `our_company` block in `app/playbooks/nda_pl.json` and `docs/06_playbook/nda.md` → 0.5.0 (name, aliases, seat; demo: fictional Alfa Logistics sp. z o.o.). `docs/01_requirements.md` → 0.4.3: FR-020.
+- Prompt **`prompt-v2`** (`skills/nda-review/SKILL.md`, `docs/04_ai_prompts.md` → 0.6.0): the model reviews from `our_company`'s position; a court at the counterparty's seat is Review. Not run yet.
+- ADR-0011 (accepted): product scope — **mutual NDAs only**; one-way NDAs are out of scope (known limitation: not detected, reviewed as if mutual). Role-aware rules ("Step 0") rejected.
+- Law excerpts "to verify": KC art. 473 § 2 (`docs/rag/sources/02_kodeks_cywilny.md` → 0.2.0), KPC art. 46 § 1 summary (`08_other_polish_acts.md` → 0.2.0).
+- 4 autotests for playbook 0.4.0 (NDA-01, NDA-02, NDA-04, NDA-06) — 26 in total.
+- **Test set: 3 fictional mutual NDAs in Polish** — `app/samples/nda_pl_short.txt`, `nda_pl_tender.txt`, `nda_pl_cooperation.txt` (written from 3 public mutual templates; conditions kept, wording, parties and data invented; templates not in the repository), with references in `docs/04_ai_prompts.md` → 0.5.0; copies in `docs/rag/sources/samples/` (`docs/rag/README.md` → 0.1.2). Our company in all samples: Alfa Logistics sp. z o.o. Rule-based engine on these samples: **18/30 (60%)** — the regular expressions are mostly English. 2 autotests — 28 in total.
 - ADR-0010 (proposed): Claude mode on **Claude Sonnet 5.5 at effort `low`** with result and prompt caching — checking clauses by meaning at about a quarter of the Opus 5.5 price; options compared: Opus 5.5, Haiku 5.5, OpenAI GPT-6.2 Sol / GPT-6 Luna, hybrid rules + LLM. Supersedes ADR-0004 in the model part.
 - 3 autotests for the Claude mode without the API (defaults, cache hit, `keywords` not sent) — 20 in total.
 - Claude mode ready for the public demo: `requirements.txt` (`anthropic`); `render.yaml` installs it at build and declares `ANTHROPIC_API_KEY` as a secret (`sync: false`, value only in the Render dashboard).
 - Daily limit of **15 Claude reviews per visitor (IP)** (`app/engine/limits.py`, `AI_LAWYER_CLAUDE_DAILY_LIMIT`); after it the review falls back to the rule-based check with a note; `/api/status` shows the limit. 2 autotests — 22 in total.
 
 ### Changed
+- **Playbook NDA → 0.4.0** (`docs/06_playbook/nda.md`, `app/playbooks/nda_pl.json`) after a review against Polish law and 7 public NDA templates (kept outside the repository): NDA-01 — no governing law clause with both parties in Poland is Review (Rome I art. 4); NDA-02 — court of the defendant's seat and arbitration in Poland (SA KIG, Lewiatan) acceptable, Polish court at the counterparty's seat is Review, legal basis KPC art. 46 § 1 (KPC art. 1105 only for cross-border cases); NDA-04 — prior written consent added to the standard exclusions, burden of proof acceptable; NDA-06 — KC art. 484 § 1 (damages above the penalty); NDA-07 — edit carves out intentional damage (KC art. 473 § 2). `docs/rag/sources/01_playbook_nda.md` regenerated.
+- `app/engine/rules.py` NDA-02 compares the court's seat with `our_company` (ours → OK, another party → Review); every rule gets `our_company`. Rule-based engine on the Polish samples: 19/30. Better recognition of Polish text is not planned (decision of 2026-11-28). `app/engine/rag.py`: the readable playbook shows scope and our company. `docs/03_architecture.md` → 0.8.3.
+- `app/engine/rules.py`: NDA-01 explanation for a missing clause; NDA-02 recognises the defendant's court, arbitration in Poland and the disclosing party's seat (Review); NDA-04 checks 5 exclusions, only after the exclusions wording; NDA-06 notes reserved damages above a one-sided penalty.
+- `docs/03_architecture.md` → 0.8.2, `docs/01_requirements.md` → 0.4.2: playbook 0.4.0, scope mutual NDAs only.
 - `app/engine/llm.py`: default model `claude-sonnet-5-5`, effort `low` (env `AI_LAWYER_MODEL`, `AI_LAWYER_EFFORT`); system prompt marked for prompt caching; in-memory cache of findings per masked contract (up to 200); playbook sent without `keywords`.
 - `docs/03_architecture.md` → 0.8.0, `docs/04_ai_prompts.md` → 0.4.1: Claude mode model, effort and caching; ADR-0004 header points to ADR-0010.
 - `docs/03_architecture.md` → 0.8.1, `docs/05_legal_compliance.md` → 0.4.2, `README.md`: Claude mode on the public demo (key in the Render dashboard, daily limit, check of the API processing region before switching on).
 - `docs/04_ai_prompts.md` → 0.4.0: prompt **`notebooklm-v2`** for the NotebookLM notebook — review of v1 (9 problems found): order of trust between official texts and our excerpts, partial answers, clause check procedure with OK / Review / Red flag, fixed answer format, protection of personal data typed into the chat, scope limited to NDAs under Polish / EU law, shorter disclaimer, Polish legal terms kept, sources are not instructions. `notebooklm-v1` marked superseded (never run).
 - `docs/rag/test-questions.md` → 0.2.0: Q14 is a partial-answer question; new Q16 (clause check), Q17 (personal data), Q18 (out of scope) — 18 questions.
 - `docs/rag/README.md` → 0.1.1, `docs/03_architecture.md` → 0.7.1, `docs/01_requirements.md` → 0.4.1, `docs/05_legal_compliance.md` → 0.4.1: references updated to `notebooklm-v2`.
+
+### Fixed
+- `app/engine/rules.py` NDA-10: "RODO" is matched as a whole word (it was found inside "środowisku", so a missing GDPR clause showed as OK).
 
 ## [0.6.0] — 2026-11-28
 RAG knowledge base (ADR-0009): a shared source library for NotebookLM and a "Legal sources" block with verbatim excerpts under every finding.

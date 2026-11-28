@@ -167,6 +167,12 @@ def playbook_markdown(playbook, updated):
         "Status: {}. {}".format(playbook["status"], playbook.get("legal_basis_status", "")),
         "",
     ]
+    if playbook.get("scope"):
+        lines += ["Scope: {}".format(playbook["scope"]), ""]
+    ours = playbook.get("our_company")
+    if ours:
+        lines += ["Our company: {} (also: {}), seat: {}. {}".format(
+            ours["name"], ", ".join(ours.get("aliases", [])), ours.get("seat", ""), ours.get("note", "")), ""]
     for r in playbook["rules"]:
         kw = r.get("keywords", {})
         lines += [

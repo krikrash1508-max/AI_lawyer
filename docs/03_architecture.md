@@ -1,6 +1,6 @@
 ---
 title: Architecture and process
-version: 0.8.1
+version: 0.8.3
 status: draft
 owner: TBD
 updated: 2026-11-28
@@ -89,7 +89,7 @@ Closed v0.1 divergences: name masking (partly), Polish legal provisions, the law
 | Knowledge base for the lawyer | NotebookLM (Google, outside the product) | — | Follow-up questions with citations; no API, not called from code; prompt `notebooklm-v2` |
 | Rounds | `app/engine/compare.py` | `difflib` | Clause-level diff + risk changes between the findings of the previous and the new round |
 | Report | `app/engine/report.py` | HTML for Word, Markdown | Lawyer's decision, changes since the previous round, edits for the business, legal provisions |
-| Playbook | `app/playbooks/nda_pl.json` 0.3.0 | JSON | Company rules + `legal_basis`, `why`, `keywords` (EN / PL) |
+| Playbook | `app/playbooks/nda_pl.json` 0.5.0 | JSON | Company rules for **mutual NDAs only** (ADR-0011), `our_company` — the party we review for (ADR-0012), + `legal_basis`, `why`, `keywords` (EN / PL) |
 | Storage | — | — | v0.2 stores nothing: the previous round lives in the browser and is passed in the request |
 
 Decision on the stack: [ADR-0004](decisions/0004-prototype-stack.md).
@@ -173,3 +173,5 @@ The free instance sleeps after ~15 minutes without visitors; the first open take
 - [ADR-0008](decisions/0008-demo-hosting-render.md) — public demo on Render (Frankfurt)
 - [ADR-0009](decisions/0009-rag-notebooklm-and-bm25.md) — RAG: NotebookLM + built-in BM25 search
 - [ADR-0010](decisions/0010-claude-mode-sonnet-low-effort-cache.md) — Claude mode: Sonnet 5.5 at effort `low` + result and prompt caching
+- [ADR-0011](decisions/0011-scope-mutual-nda-only.md) — scope: mutual NDAs only
+- [ADR-0012](decisions/0012-our-company-in-playbook.md) — our company is defined in the playbook

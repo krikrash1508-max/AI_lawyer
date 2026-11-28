@@ -1,0 +1,32 @@
+WZAJEMNA UMOWA O ZACHOWANIU POUFNOŚCI
+(fikcyjny wzór do testów — wszystkie nazwy i dane są zmyślone; na podstawie typowego krótkiego wzoru rynkowego)
+
+zawarta w Krakowie pomiędzy:
+Kappa Data sp. z o.o., KRS 0000000000, NIP 000-000-00-00 („Kappa”),
+a
+Alfa Logistics sp. z o.o., KRS 0000000000, NIP 000-000-00-00 („Alfa”).
+Umowa jest wzajemna: Strona, która przekazuje informacje, to „Strona Ujawniająca”, a Strona, która je otrzymuje, to „Strona Otrzymująca”.
+
+§ 1. Cel
+Strony przekazują sobie informacje wyłącznie w celu oceny wspólnego wdrożenia systemu analizy danych magazynowych („Cel”).
+
+§ 2. Informacje Poufne
+Informacjami Poufnymi są informacje techniczne, organizacyjne, handlowe i finansowe o wartości gospodarczej, przekazane w jakiejkolwiek formie w związku z Celem, które nie są powszechnie znane, w tym tajemnica przedsiębiorstwa w rozumieniu art. 11 ust. 2 UZNK. Informacjami Poufnymi nie są informacje, które: (a) są albo staną się publicznie dostępne bez naruszenia Umowy; (b) Strona Otrzymująca znała przed ich przekazaniem, co jest w stanie wykazać; (c) Strona Otrzymująca uzyskała zgodnie z prawem od osoby trzeciej, która nie była zobowiązana do poufności; (d) Strona Otrzymująca opracowała samodzielnie, bez korzystania z Informacji Poufnych.
+
+§ 3. Obowiązki
+Strona Otrzymująca zachowa Informacje Poufne w tajemnicy, wykorzysta je wyłącznie do Celu, udostępni je tylko pracownikom i doradcom, którzy ich potrzebują i są związani poufnością, oraz będzie je chronić co najmniej z należytą starannością. O każdym naruszeniu poufności niezwłocznie zawiadomi Stronę Ujawniającą.
+
+§ 4. Ujawnienie wymagane przepisami
+Strona Otrzymująca może ujawnić Informacje Poufne, jeżeli wymagają tego przepisy prawa, orzeczenie sądu lub decyzja organu, pod warunkiem że — o ile to prawnie dopuszczalne — wcześniej zawiadomi Stronę Ujawniającą i ograniczy ujawnienie do niezbędnego zakresu. Umowa nie ogranicza prawa do zgłoszenia naruszeń prawa na podstawie przepisów o ochronie sygnalistów.
+
+§ 5. Zwrot informacji
+Na żądanie Strony Ujawniającej, a najpóźniej w terminie 14 dni od zakończenia rozmów, Strona Otrzymująca zwróci lub trwale usunie Informacje Poufne, z wyjątkiem kopii, których przechowywanie nakazują przepisy prawa.
+
+§ 6. Czas trwania
+Obowiązek poufności trwa 3 lata od dnia zakończenia wymiany informacji, a w odniesieniu do tajemnicy przedsiębiorstwa — dopóki informacje zachowują ten charakter.
+
+§ 7. Kara umowna
+Za każde naruszenie obowiązków z § 3 Strona Otrzymująca zapłaci Stronie Ujawniającej karę umowną w wysokości 30 000 zł. Strona Ujawniająca może dochodzić odszkodowania przewyższającego wysokość kary umownej na zasadach ogólnych.
+
+§ 8. Postanowienia końcowe
+Zmiany Umowy wymagają formy pisemnej pod rygorem nieważności. Umowa nie zobowiązuje Stron do zawarcia umowy docelowej. Umowę sporządzono w dwóch egzemplarzach, po jednym dla każdej Strony.

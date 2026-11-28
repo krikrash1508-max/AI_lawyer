@@ -1,0 +1,27 @@
+UMOWA O ZACHOWANIU POUFNOŚCI
+(fikcyjny wzór do testów — wszystkie nazwy i dane są zmyślone; na podstawie typowego wzajemnego NDA spółki technologicznej)
+
+zawarta w Warszawie pomiędzy:
+Omega Sensors S.A., KRS 0000000000, NIP 000-000-00-00 („Spółka”),
+a
+Alfa Logistics sp. z o.o., KRS 0000000000, NIP 000-000-00-00 („Kontrahent”).
+
+Strony zamierzają podjąć współpracę przy wdrożeniu czujników w magazynach Kontrahenta („Projekt”) i w związku z tym mogą uzyskać dostęp do Informacji Poufnych drugiej Strony.
+
+§ 1. Informacje Poufne
+Informacjami Poufnymi są wszelkie informacje dotyczące działalności Stron, w szczególności dane osobowe oraz informacje organizacyjne, finansowe, prawne, techniczne i know-how, a także informacje uzyskane w wyniku ich analizy, bez względu na formę przekazania i bez potrzeby ich oznaczania. Informacjami Poufnymi nie są informacje: (a) publicznie dostępne bez naruszenia Umowy; (b) ujawnione za uprzednią pisemną zgodą drugiej Strony; (c) które Strona musi ujawnić na podstawie bezwzględnie obowiązujących przepisów prawa — w takim przypadku Strona niezwłocznie poinformuje o tym drugą Stronę; (d) które Kontrahent posiadał już zgodnie z prawem albo uzyska zgodnie z prawem od osoby trzeciej niezobowiązanej do poufności.
+
+§ 2. Obowiązki Stron
+Strony zachowają Informacje Poufne w tajemnicy co najmniej ze starannością, z jaką chronią własną tajemnicę przedsiębiorstwa, nie ujawnią ich osobom, które nie uczestniczą bezpośrednio w Projekcie, i wykorzystają je wyłącznie w związku z Projektem. Za pracowników, współpracowników i podmioty powiązane Strony odpowiadają jak za własne działania. O każdym naruszeniu poufności Strona poinformuje drugą Stronę nie później niż w ciągu jednego dnia.
+
+§ 3. Czas trwania i materiały
+Obowiązek zachowania poufności trwa 5 lat od dnia podpisania Umowy i obejmuje także informacje uzyskane w trakcie negocjacji przed jej podpisaniem. Materiały przekazane przez Stronę pozostają jej własnością i na jej pisemny wniosek zostaną zwrócone wraz z kopiami lub zniszczone; nie dotyczy to kopii zapasowych rutynowo nadpisywanych na serwerach.
+
+§ 4. Odpowiedzialność
+Strony potwierdzają, że naruszenie Umowy może wyrządzić szkodę trudną do naprawienia, dlatego Strona, której Informacje Poufne dotyczą, może żądać udzielenia zabezpieczenia i korzystać z innych środków prawnych. Naruszeniem Umowy jest także naruszenie dokonane przez podmiot powiązany ze Stroną.
+
+§ 5. Spory i prawo właściwe
+Strony będą dążyć do polubownego rozwiązania sporów. Jeżeli to się nie powiedzie, spory rozstrzygnie wyłącznie polski sąd powszechny właściwy dla siedziby Spółki. Prawem właściwym dla Umowy jest prawo polskie.
+
+§ 6. Postanowienia końcowe
+Informacje Poufne pozostają własnością Stron; Umowa nie udziela żadnych licencji. Zmiany Umowy wymagają formy pisemnej. W razie rozbieżności między polską i angielską wersją językową rozstrzyga wersja polska.
