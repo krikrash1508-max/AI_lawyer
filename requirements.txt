@@ -1,0 +1,2 @@
+# Only for Claude mode (ADR-0010). The rule-based demo needs nothing beyond the Python standard library.
+anthropic

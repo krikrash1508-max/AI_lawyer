@@ -1,6 +1,10 @@
 """Run: python3 -m unittest discover -s app/tests"""
+import datetime
 import io
+import json
 import sys
+import threading
+import urllib.request
 import unittest
 import zipfile
 from pathlib import Path
@@ -9,7 +13,7 @@ APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP))
 
 import engine  # noqa: E402
-from engine import llm, masking, parser, rag, report  # noqa: E402
+from engine import limits, llm, masking, parser, rag, report  # noqa: E402
 
 V1 = (APP / "samples" / "nda_counterparty_v1.txt").read_text(encoding="utf-8")
 V2 = (APP / "samples" / "nda_counterparty_v2.txt").read_text(encoding="utf-8")
@@ -189,6 +193,44 @@ class LlmCacheTest(unittest.TestCase):
         llm.check(parser.split_clauses(masking.mask(V1)[0]), engine.load_playbook())
         self.assertNotIn('"keywords"', self.calls[0][0])
         self.assertIn('"suggested_edit"', self.calls[0][0])
+
+
+class DailyLimitTest(unittest.TestCase):
+    def test_limit_per_visitor_and_day(self):
+        lim = limits.DailyLimit(15)
+        self.assertTrue(all(lim.allow("1.1.1.1") for _ in range(15)))
+        self.assertFalse(lim.allow("1.1.1.1"))  # 16th review today
+        self.assertTrue(lim.allow("2.2.2.2"))   # another visitor
+        lim._today = lambda: datetime.date(2099, 1, 1)
+        self.assertTrue(lim.allow("1.1.1.1"))   # next day starts again
+
+    def test_server_falls_back_to_rules_after_limit(self):
+        import server
+        from http.server import ThreadingHTTPServer
+
+        orig = (llm.available, llm._call_model, server.claude_limit)
+        llm.available = lambda: True
+        llm._call_model = lambda system, contract: {"findings": []}
+        server.claude_limit = limits.DailyLimit(2)
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            def review(ip):
+                req = urllib.request.Request(
+                    "http://127.0.0.1:{}/api/review".format(httpd.server_port),
+                    data=json.dumps({"text": V1}).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "X-Forwarded-For": ip + ", 10.0.0.1"})
+                return json.loads(urllib.request.urlopen(req).read())
+            self.assertEqual([review("3.3.3.3")["mode"] for _ in range(2)], ["claude", "claude"])
+            third = review("3.3.3.3")
+            self.assertEqual(third["mode"], "rules")
+            self.assertIn("Daily limit", third["note"])
+            self.assertEqual(review("4.4.4.4")["mode"], "claude")
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+            llm.available, llm._call_model, server.claude_limit = orig
+            llm._cache.clear()
 
 
 if __name__ == "__main__":

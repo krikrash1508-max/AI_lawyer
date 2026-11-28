@@ -1,6 +1,6 @@
 ---
 title: Legal requirements and compliance
-version: 0.4.1
+version: 0.4.2
 status: draft
 owner: TBD
 updated: 2026-11-28
@@ -26,7 +26,7 @@ A tool for the lawyer, not a replacement for the lawyer. Human-in-the-loop: ever
 
 ## Public demo (ADR-0008)
 - The demo is open to anyone with the link (Render, Frankfurt). It stores no contract text; Render keeps only access logs (time, URL, IP).
-- Claude mode is off in the public demo: no text leaves the server.
+- Claude mode in the public demo is off until `ANTHROPIC_API_KEY` is set in the Render dashboard (ADR-0010). When it is on, the **masked** text goes to the Anthropic API; up to 15 Claude reviews per visitor per day, then the rule-based check. Before switching it on: confirm the processing region and terms of the API (NFR-002) and set a spend limit on the key's workspace.
 - The on-screen disclaimer ("do not upload real confidential contracts") applies; demonstrations use only the built-in anonymised samples.
 - In the prototype: "do not upload real confidential contracts".
 

@@ -1,6 +1,6 @@
 ---
 title: Architecture and process
-version: 0.8.0
+version: 0.8.1
 status: draft
 owner: TBD
 updated: 2026-11-28
@@ -142,7 +142,7 @@ Only the anonymised library goes to NotebookLM (Google); the contract under revi
 
 | Method | Path | Input | Output |
 |--------|------|-------|--------|
-| GET | `/api/status` | — | whether Claude mode is available, model |
+| GET | `/api/status` | — | whether Claude mode is available, model, daily Claude limit per visitor |
 | GET | `/api/playbook` | — | playbook JSON with `legal_basis` |
 | GET | `/api/samples` | — | anonymised NDA samples |
 | POST | `/api/review` | `text` or `file_b64` + `filename`; optionally `previous` = `{round, clauses, findings}` | `round`, clauses, findings with `legal_basis` and `sources` (`[{source, section, text, url, file, score}]`), counters, `red_flags`, what was masked; with `previous` — `changes`, `risk_changes` |
@@ -160,7 +160,7 @@ Only the anonymised library goes to NotebookLM (Google); the contract under revi
 | Python | 3.9+ | 3.12 (`PYTHON_VERSION` in `render.yaml`) |
 | Updates | — | Automatic on every `git push` to `main` |
 | Health check | — | `GET /api/status` |
-| Claude mode | Optional (key) | Off: rule-based demo, no API key on the server |
+| Claude mode | Optional (key) | Ready (ADR-0010): `pip install -r requirements.txt` at build; on when `ANTHROPIC_API_KEY` is set in the Render dashboard (secret, not in git). Up to 15 Claude reviews per visitor (IP) per day (`AI_LAWYER_CLAUDE_DAILY_LIMIT`, `app/engine/limits.py`), then the rule-based check with a note |
 | Data | Nothing stored | Nothing stored; Render keeps only access logs |
 | Source library | `docs/rag/sources/` read from the repository | The same: Render deploys the whole repository, so `docs/rag/sources/` is on the server; if the folder is missing, findings simply have no sources |
 

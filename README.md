@@ -39,7 +39,7 @@ Open http://localhost:8000 and click **Try the sample NDA**. Then: accept the ed
 ### Public demo (Render)
 Link: **https://klauzula-ai.onrender.com** (works on a computer and on a phone; click **Try the sample NDA**).
 
-The demo is deployed from `render.yaml` (Render → New → Blueprint → this repository), region Frankfurt, free plan; every `git push` to `main` updates it. The free instance sleeps after ~15 minutes without visitors — open the link 2–3 minutes before a demo. Details: [ADR-0008](docs/decisions/0008-demo-hosting-render.md).
+The demo is deployed from `render.yaml` (Render → New → Blueprint → this repository), region Frankfurt, free plan; every `git push` to `main` updates it. Claude mode on the demo: add `ANTHROPIC_API_KEY` in Render → service → **Environment** (never in git); each visitor gets up to 15 Claude reviews per day (`AI_LAWYER_CLAUDE_DAILY_LIMIT`), then the rule-based check. The free instance sleeps after ~15 minutes without visitors — open the link 2–3 minutes before a demo. Details: [ADR-0008](docs/decisions/0008-demo-hosting-render.md).
 
 Tests:
 
@@ -57,7 +57,7 @@ python3 -m unittest discover -s app/tests
 By default a rule-based review runs (demo, offline). To review through Claude you need Python ≥ 3.10:
 
 ```bash
-pip3 install anthropic
+pip3 install -r requirements.txt
 export ANTHROPIC_API_KEY=...   # do not commit the key
 python3 app/server.py
 ```

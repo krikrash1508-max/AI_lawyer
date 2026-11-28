@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import engine  # noqa: E402
-from engine import parser, report  # noqa: E402
+from engine import limits, parser, report  # noqa: E402
 
 APP_DIR = Path(__file__).resolve().parent
 STATIC = APP_DIR / "static"
@@ -21,6 +21,10 @@ MAX_UPLOAD = 5 * 1024 * 1024
 CONTENT_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
                  ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml",
                  ".png": "image/png"}
+CLAUDE_DAILY_LIMIT = int(os.environ.get("AI_LAWYER_CLAUDE_DAILY_LIMIT", 15))
+claude_limit = limits.DailyLimit(CLAUDE_DAILY_LIMIT)
+LIMIT_NOTE = ("Daily limit of {} Claude reviews reached; used the rule-based check. "
+              "Claude mode is available again tomorrow.").format(CLAUDE_DAILY_LIMIT)
 
 
 def document_text(payload, prefix=""):
@@ -37,6 +41,11 @@ def document_text(payload, prefix=""):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def _visitor(self):
+        # On Render the visitor's IP comes first in X-Forwarded-For; locally — the socket address.
+        forwarded = self.headers.get("X-Forwarded-For", "")
+        return forwarded.split(",")[0].strip() or self.client_address[0]
+
     def _send(self, status, body, content_type="application/json; charset=utf-8", headers=None):
         if isinstance(body, (dict, list)):
             body = json.dumps(body, ensure_ascii=False)
@@ -58,7 +67,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/samples":
             return self._send(200, {p.stem: p.read_text(encoding="utf-8") for p in sorted(SAMPLES.glob("*.txt"))})
         if path == "/api/status":
-            return self._send(200, {"claude_available": engine.llm.available(), "model": engine.llm.MODEL})
+            return self._send(200, {"claude_available": engine.llm.available(), "model": engine.llm.MODEL,
+                                    "claude_daily_limit": CLAUDE_DAILY_LIMIT})
         file = STATIC / ("index.html" if path == "/" else path.lstrip("/"))
         if file.resolve().parent != STATIC.resolve() or not file.is_file():
             return self._send(404, {"error": "Not found"})
@@ -72,8 +82,15 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length) or b"{}")
             if self.path == "/api/review":
                 # A new version from the counterparty is the next round: pass the previous round.
-                result = engine.review(document_text(payload), payload.get("filename", ""),
-                                       use_claude=payload.get("use_claude"), previous=payload.get("previous"))
+                text = document_text(payload)
+                use_claude = payload.get("use_claude")
+                if use_claude is None:
+                    use_claude = engine.llm.available()
+                limited = use_claude and engine.llm.available() and not claude_limit.allow(self._visitor())
+                result = engine.review(text, payload.get("filename", ""), use_claude=use_claude and not limited,
+                                       previous=payload.get("previous"))
+                if limited:
+                    result["note"] = LIMIT_NOTE
                 return self._send(200, result)
             if self.path == "/api/export":
                 review, decisions = payload["review"], payload.get("decisions", {})
