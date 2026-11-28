@@ -1,6 +1,6 @@
 # ADR-0004: Prototype v0.1 stack — Python stdlib + HTML/JS, Claude as an option
 
-- Status: proposed
+- Status: proposed; model of the Claude mode superseded by [ADR-0010](0010-claude-mode-sonnet-low-effort-cache.md)
 - Date: 2026-11-24
 
 ## Context
