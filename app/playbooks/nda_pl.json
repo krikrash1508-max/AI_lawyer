@@ -1,89 +1,265 @@
 {
   "id": "nda_pl",
   "title": "NDA — company playbook (Poland)",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "draft — example rules, must be validated by a Polish lawyer (radca prawny)",
   "our_side": "Disclosing and receiving party (mutual NDA preferred)",
   "rules": [
     {
       "id": "NDA-01",
       "topic": "Governing law",
+      "why": "Foreign law means our lawyers cannot assess the contract without outside counsel, and Polish mandatory rules (e.g. reduction of a contractual penalty) may not protect us.",
       "standard": "Polish law.",
       "red_flag": "Foreign law (e.g. English, German, US state law).",
       "suggested_edit": "This Agreement shall be governed by and construed in accordance with the laws of the Republic of Poland.",
-      "legal_basis": "Rome I Regulation (EC) 593/2008, art. 3 — the parties choose the governing law."
+      "legal_basis": "Rome I Regulation (EC) 593/2008, art. 3 — the parties choose the governing law.",
+      "keywords": {
+        "en": [
+          "governing law",
+          "applicable law",
+          "choice of law",
+          "laws of",
+          "construed in accordance with",
+          "Rome I"
+        ],
+        "pl": [
+          "prawo właściwe",
+          "wybór prawa",
+          "prawo polskie",
+          "podlega prawu",
+          "Rzym I"
+        ]
+      }
     },
     {
       "id": "NDA-02",
       "topic": "Jurisdiction / disputes",
+      "why": "A foreign court or arbitration makes any dispute slow and expensive; a court at our seat keeps enforcement simple.",
       "standard": "Common court competent for our registered seat in Poland.",
       "red_flag": "Foreign courts or foreign arbitration.",
       "suggested_edit": "Any disputes arising out of this Agreement shall be resolved by the common court competent for the registered seat of [Our Company].",
-      "legal_basis": "Brussels I bis Regulation (EU) 1215/2012, art. 25; Polish Code of Civil Procedure (KPC), art. 1105 — choice of court."
+      "legal_basis": "Brussels I bis Regulation (EU) 1215/2012, art. 25; Polish Code of Civil Procedure (KPC), art. 1105 — choice of court.",
+      "keywords": {
+        "en": [
+          "jurisdiction",
+          "court",
+          "disputes",
+          "arbitration",
+          "choice of court",
+          "prorogation"
+        ],
+        "pl": [
+          "sąd właściwy",
+          "jurysdykcja",
+          "spór",
+          "sąd powszechny",
+          "umowa prorogacyjna",
+          "Bruksela I bis"
+        ]
+      }
     },
     {
       "id": "NDA-03",
       "topic": "Duration of confidentiality",
+      "why": "A perpetual obligation never lets us close the file; in Polish law an open-ended continuing obligation can be terminated by notice, so 'indefinite' wording also creates uncertainty. A trade secret is protected by law as long as it stays secret anyway.",
       "standard": "2–5 years after disclosure or termination.",
       "red_flag": "Perpetual / indefinite obligation, or more than 10 years.",
       "suggested_edit": "The obligations of confidentiality shall survive for a period of three (3) years following the termination or expiry of this Agreement.",
-      "legal_basis": "Polish Civil Code (KC), art. 365¹ — an open-ended continuing obligation can be terminated by notice; Act on Combating Unfair Competition (UZNK), art. 11 — trade secret."
+      "legal_basis": "Polish Civil Code (KC), art. 365¹ — an open-ended continuing obligation can be terminated by notice; Act on Combating Unfair Competition (UZNK), art. 11 — trade secret.",
+      "keywords": {
+        "en": [
+          "duration",
+          "term",
+          "indefinite",
+          "perpetual",
+          "survive",
+          "termination by notice",
+          "trade secret"
+        ],
+        "pl": [
+          "czas trwania",
+          "bezterminowe",
+          "zobowiązanie ciągłe",
+          "wypowiedzenie",
+          "tajemnica przedsiębiorstwa"
+        ]
+      }
     },
     {
       "id": "NDA-04",
       "topic": "Exclusions from Confidential Information",
+      "why": "Without exclusions we could breach the NDA by using information that is public, already ours or received lawfully from someone else.",
       "standard": "At least: public domain, already known, independently developed, lawfully received from a third party.",
       "red_flag": "No exclusions at all.",
       "suggested_edit": "Confidential Information shall not include information which: (a) is or becomes publicly available other than through a breach of this Agreement; (b) was lawfully known to the Receiving Party before disclosure; (c) is independently developed by the Receiving Party; or (d) is lawfully received from a third party without a duty of confidentiality.",
-      "legal_basis": "UZNK, art. 11 sec. 2 — definition of a trade secret (information not generally known, protected by reasonable steps)."
+      "legal_basis": "UZNK, art. 11 sec. 2 — definition of a trade secret (information not generally known, protected by reasonable steps).",
+      "keywords": {
+        "en": [
+          "exclusions",
+          "confidential information",
+          "publicly available",
+          "generally known",
+          "independently developed",
+          "trade secret"
+        ],
+        "pl": [
+          "wyłączenia",
+          "informacje poufne",
+          "powszechnie znane",
+          "tajemnica przedsiębiorstwa",
+          "należyta staranność"
+        ]
+      }
     },
     {
       "id": "NDA-05",
       "topic": "Disclosure required by law",
+      "why": "Courts and authorities can order us to disclose documents; without this exception obeying the law would be a breach of the NDA.",
       "standard": "Disclosure allowed if required by law or a competent authority, with prior notice where lawful.",
       "red_flag": "No such exception.",
       "suggested_edit": "The Receiving Party may disclose Confidential Information to the extent required by law or by a decision of a competent court or authority, provided that it notifies the Disclosing Party in advance where legally permitted.",
-      "legal_basis": "Statutory duties to disclose, e.g. KPC art. 248 (duty to produce documents to the court)."
+      "legal_basis": "Statutory duties to disclose, e.g. KPC art. 248 (duty to produce documents to the court).",
+      "keywords": {
+        "en": [
+          "required by law",
+          "court order",
+          "competent authority",
+          "disclosure",
+          "produce documents"
+        ],
+        "pl": [
+          "obowiązek ujawnienia",
+          "przedstawienie dokumentu",
+          "sąd",
+          "organ",
+          "wymagają przepisy"
+        ]
+      }
     },
     {
       "id": "NDA-06",
       "topic": "Contractual penalty (kara umowna)",
+      "why": "A kara umowna is due without proving damage, so a high or one-sided penalty is a real financial exposure; the court may reduce a grossly excessive penalty, but only in a dispute.",
       "standard": "None, or mutual and not higher than PLN 100,000 per breach.",
       "red_flag": "One-sided penalty or more than PLN 100,000 per breach.",
       "suggested_edit": "In the event of a breach of this Agreement, the breaching Party shall pay the other Party a contractual penalty of PLN 50,000 per breach. The aggrieved Party may claim damages exceeding the contractual penalty.",
-      "legal_basis": "KC, art. 483–484 — contractual penalty; art. 484 § 2 — the court may reduce a grossly excessive penalty."
+      "legal_basis": "KC, art. 483–484 — contractual penalty; art. 484 § 2 — the court may reduce a grossly excessive penalty.",
+      "keywords": {
+        "en": [
+          "contractual penalty",
+          "liquidated damages",
+          "penalty amount",
+          "reduction",
+          "grossly excessive"
+        ],
+        "pl": [
+          "kara umowna",
+          "zmniejszenie kary",
+          "rażąco wygórowana",
+          "odszkodowanie",
+          "zobowiązanie niepieniężne"
+        ]
+      }
     },
     {
       "id": "NDA-07",
       "topic": "Liability and indemnities",
+      "why": "An indemnity or liability for indirect losses and lost profits goes beyond what the Civil Code would give the other party and can exceed the value of the deal.",
       "standard": "Liability under general rules of the Polish Civil Code; no indemnities.",
       "red_flag": "Unlimited liability, indemnification for all losses, or liability for indirect losses.",
       "suggested_edit": "Each Party shall be liable for breach of this Agreement in accordance with the Polish Civil Code. Neither Party shall be liable for lost profits or indirect losses.",
-      "legal_basis": "KC, art. 471 — contractual liability; art. 361 — adequate causation and scope of damage (incl. lost profits)."
+      "legal_basis": "KC, art. 471 — contractual liability; art. 361 — adequate causation and scope of damage (incl. lost profits).",
+      "keywords": {
+        "en": [
+          "liability",
+          "indemnity",
+          "damages",
+          "lost profits",
+          "indirect loss",
+          "causation"
+        ],
+        "pl": [
+          "odpowiedzialność",
+          "odszkodowanie",
+          "szkoda",
+          "utracone korzyści",
+          "normalne następstwa",
+          "niewykonanie zobowiązania"
+        ]
+      }
     },
     {
       "id": "NDA-08",
       "topic": "Non-solicitation / non-compete",
+      "why": "A non-solicitation or non-compete limits our business beyond confidentiality and is easy to miss inside an NDA; it belongs in the main commercial agreement.",
       "standard": "Not part of an NDA.",
       "red_flag": "Non-solicitation of employees or non-compete hidden in the NDA.",
       "suggested_edit": "Delete the clause. Non-solicitation, if needed, belongs in the main commercial agreement.",
-      "legal_basis": "UZNK, art. 12 — inducing employees to breach duties; Labour Code (KP), art. 101¹–101⁴ — non-compete with employees."
+      "legal_basis": "UZNK, art. 12 — inducing employees to breach duties; Labour Code (KP), art. 101¹–101⁴ — non-compete with employees.",
+      "keywords": {
+        "en": [
+          "non-solicitation",
+          "non-compete",
+          "employees",
+          "inducing",
+          "unfair competition"
+        ],
+        "pl": [
+          "zakaz konkurencji",
+          "nakłanianie pracowników",
+          "czyn nieuczciwej konkurencji",
+          "pracodawca"
+        ]
+      }
     },
     {
       "id": "NDA-09",
       "topic": "Return or destruction of information",
+      "why": "Without a return / destruction clause the other party may keep our information after the talks end.",
       "standard": "Return or destroy on request or at termination; archival copies allowed if required by law.",
       "red_flag": "Missing.",
       "suggested_edit": "Upon the Disclosing Party's written request or termination of this Agreement, the Receiving Party shall return or destroy all Confidential Information, except copies it is required to retain by law.",
-      "legal_basis": "KC, art. 353¹ — freedom of contract; statutory retention duties (e.g. accounting records)."
+      "legal_basis": "KC, art. 353¹ — freedom of contract; statutory retention duties (e.g. accounting records).",
+      "keywords": {
+        "en": [
+          "return",
+          "destroy",
+          "destruction",
+          "freedom of contract",
+          "retention"
+        ],
+        "pl": [
+          "zwrot",
+          "zniszczenie",
+          "swoboda umów",
+          "przechowywanie"
+        ]
+      }
     },
     {
       "id": "NDA-10",
       "topic": "Personal data (GDPR / RODO)",
+      "why": "If personal data is exchanged, GDPR requires a legal basis and, for processing on our behalf, a data processing agreement.",
       "standard": "Clause on personal data under Regulation (EU) 2016/679, or a statement that no personal data is shared.",
       "red_flag": "Missing when personal data may be exchanged.",
       "suggested_edit": "If Confidential Information includes personal data, the Parties shall process it in accordance with Regulation (EU) 2016/679 (GDPR) and, where required, conclude a data processing agreement.",
-      "legal_basis": "GDPR (RODO), art. 6 and 28; Polish Personal Data Protection Act of 10 May 2018."
+      "legal_basis": "GDPR (RODO), art. 6 and 28; Polish Personal Data Protection Act of 10 May 2018.",
+      "keywords": {
+        "en": [
+          "personal data",
+          "GDPR",
+          "processor",
+          "data processing agreement",
+          "lawfulness of processing"
+        ],
+        "pl": [
+          "dane osobowe",
+          "RODO",
+          "podmiot przetwarzający",
+          "umowa powierzenia",
+          "przetwarzanie"
+        ]
+      }
     }
   ],
   "legal_basis_status": "References to Polish and EU law are examples for the prototype and must be verified by a radca prawny."

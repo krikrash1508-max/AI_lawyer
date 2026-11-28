@@ -23,3 +23,6 @@ build/
 
 # Microsoft Office temporary files (created while a document is open)
 ~$*
+
+# Official legal texts downloaded for NotebookLM (ISAP / EUR-Lex) — not stored in the repository (docs/rag/README.md)
+docs/rag/**/*.pdf
