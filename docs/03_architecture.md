@@ -1,6 +1,6 @@
 ---
 title: Architecture and process
-version: 0.12.0
+version: 0.12.1
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -153,7 +153,7 @@ Only the anonymised library goes to NotebookLM (Google); the contract under revi
 | POST | `/api/parse` | `file_b64` + `filename` | `filename`, `chars`, `clauses` (count only; no masking, no LLM, nothing stored — [ADR-0013](decisions/0013-multi-file-upload-explicit-start.md)); 400 with a reason |
 | POST | `/api/review` | `files` = `[{file_b64, filename}]` (main contract first, up to 10, 5 MB in total) or `text` or `file_b64` + `filename`; optionally `previous` = `{round, clauses, findings}` | `round`, clauses, findings with `legal_basis` and `sources` (`[{source, section, text, url, file, score}]`), counters, `red_flags`, what was masked, `files`, `observations` (`[{clause_ref, quote, note, source}]` — outside the playbook, FR-024); findings carry `edit_type`, `clause_title` (new clause title; its numbered heading is the first line of `suggested_edit`, `app/engine/new_clause.py`), `note_for_counterparty`, `edit_warning`; each clause has `file`, annex clauses `ref` = `A<n>.x`; with `previous` — `changes`, `risk_changes` |
 | POST | `/api/export` | `review`, `decisions` (`{rule_id or OBS-<n>: {decision, edit}}`; `OBS-<n>` — the lawyer's wording for observation n, 1-based), `verdict` (`sign` / `edits`), `format` (doc/md) | report file |
-| POST | `/api/contract` | the round's source again (`files` or `text` + `filename`, as for `/api/review`), `review`, `decisions`, `style` (`tracked` / `clean`) | contract with the accepted edits: .docx with Word track changes by "Alpha Logistics" (`redline.TRACK_AUTHOR`) or clean; .zip for several files; header `X-Not-Placed` — edits that could not be placed. The files are masked and split again only to align the clauses; edits are placed on the original text, only the words that differ are marked (`redline._minimal`) (an uploaded .docx is edited in place, formatting kept) and placeholders in edits are restored. Nothing is stored (`app/engine/redline.py`, `app/engine/docx_track.py`, FR-012, FR-025) |
+| POST | `/api/contract` | the round's source again (`files` or `text` + `filename`, as for `/api/review`), `review`, `decisions`, `style` (`tracked` / `clean`) | contract with the accepted edits: .docx with Word track changes by "Alpha Logistics" (`redline.TRACK_AUTHOR`) or clean; .zip for several files; header `X-Not-Placed` — edits that could not be placed. The files are masked and split again only to align the clauses; edits are placed on the original text, only the words that differ are marked, paragraph by paragraph (`redline._minimal`) (an uploaded .docx is edited in place, formatting kept) and placeholders in edits are restored. Nothing is stored (`app/engine/redline.py`, `app/engine/docx_track.py`, FR-012, FR-025) |
 
 `/api/compare` was removed in v0.2: comparison is part of `/api/review` with `previous`.
 
