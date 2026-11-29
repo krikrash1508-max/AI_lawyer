@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.10.0
+version: 0.10.1
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -52,7 +52,21 @@ The reference was compiled by the team from playbook 0.4.0, **not by a lawyer** 
   - `app/engine/observations.py` finds template gaps without an LLM — `_____`, `[●]`, `[describe …]`, `[Austria]`; skips signature lines and masking placeholders `[EMAIL_1]`; no false positives on the 6 samples. In Claude mode the model's note replaces the server's for the same clause; a gap a finding fills (`fill_blank`) is not repeated.
   - `terminology_warning` (`app/engine/llm.py`): an edit that uses a common NDA term ("Recipient", "Receiving Party", "Discloser", "Disclosing Party", "Owner", "Confidential Information", "Agreement", "Strona Otrzymująca", "Informacje Poufne", "Umowa"…) that the contract does not use → "⚠" on the card and "Check:" in the report.
 - **Interface and report:** block "Observations outside the playbook · N" above the findings (click → the clause is highlighted); report section "Observations outside the playbook (for the lawyer, not edited)".
-- **Result:** 4 autotests with a fake model — 40 in total. Not run on the real model yet; the same § 6 contract on the demo is the first check (expected: § 6 blank kept and listed as an observation; NDA-03 `missing` + `add_clause` in the contract's terms).
+- **Result:** 4 autotests with a fake model — 40 in total (41 with the fix below).
+
+#### First run on the public demo — 2026-11-29 (prompt-v4, Claude mode)
+Not a test-set run: one fictional NDA built like the reviewed contract — parties "Alfa" / "Beta", the disclosing side called "Owner", § 6 "Term & Enurement" with "_____ years", § 7 "The laws of [Austria]…", clauses 3–4 absent.
+
+| Check | Expected | Result |
+|---|---|---|
+| § 6 Agreement term blank | Not filled; shown as an observation | ✅ observation: term blank and "the date set out above" not set — decide term and effective date |
+| NDA-03 | Survival of confidentiality, separate from § 6 | ✅ `missing`, `add_clause` "9. Duration of Confidentiality … survive for three (3) years following the termination or expiry" |
+| Terminology | Only the contract's terms | ✅ "Owner", "the Party receiving it", "Parties"; no "Recipient" / "Discloser"; no terminology warnings |
+| New clause numbering | After the last clause (7) | ✅ 8–13 in order |
+| Other observations | — | ✅ § 5: clauses 3–4 missing from the numbering (true for this sample); § 2: Purpose described only generically |
+| Duplicates | None | ❌ § 7 "[Austria]" listed as a template gap although NDA-01 already amends § 7 → **fixed**: a server gap is dropped when any finding edits the same clause (`observations.merge`, autotest `test_gap_in_edited_clause_is_not_repeated`) |
+
+Open: run prompt-v4 on the test set; the lawyer to confirm that a separate survival clause (not a sentence added to § 6) is the preferred form.
 
 ### prompt-v3.1 — 2026-11-29 (superseded by prompt-v4)
 - **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md); everything else as in prompt-v3.

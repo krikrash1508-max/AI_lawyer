@@ -7,6 +7,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- First run of **prompt-v4** on the public demo (`docs/04_ai_prompts.md` → 0.10.1): § 6 Agreement-term blank kept and shown as an observation; NDA-03 added as a separate survival clause; only the contract's terms ("Owner"); new clauses numbered 8–13; Claude also flagged missing clauses 3–4.
 - Prompt **`prompt-v4`** (`skills/nda-review/SKILL.md`, `docs/04_ai_prompts.md` → 0.10.0) after the lawyer's review of the demo: a rule deals only with its own subject (NDA-03 = survival of confidentiality, not the Agreement's term — the term blank is no longer filled); `fill_blank` only for the rule's own gap; new section "Use the contract's own terminology"; new output `observations`.
 - **Observations outside the playbook** (FR-024, `docs/01_requirements.md` → 0.6.0): `app/engine/observations.py` finds template gaps (`_____`, `[●]`, `[describe …]`) in both modes, signature lines skipped; Claude mode adds its own points. Block above the findings and a report section; no level, no edit. `docs/03_architecture.md` → 0.9.1 (API).
 - Terminology check of model edits (`terminology_warning`): a defined term the contract does not use ("Recipient", "Discloser", "Strona Otrzymująca"…) → ⚠ on the card, "Check:" in the report. FR-023 updated.
@@ -28,6 +29,9 @@ versioning — [Semantic Versioning](https://semver.org/).
 ### Changed
 - Choosing or dropping a file **no longer starts the review** right away (round 1 and "Upload new version").
 - Upload errors are specific: "Not a valid .docx file.", "The file has no text.", "The file is larger than 5 MB.".
+
+### Fixed
+- An observation "gap left in the template" is no longer repeated for a clause that a finding already edits (e.g. "[Austria]" in the governing-law clause under NDA-01) — `app/engine/observations.py`; autotest — 41 in total.
 
 ## [0.7.0] — 2026-11-29
 Claude mode on Claude Sonnet 5.5 (ADR-0010), scope mutual NDAs only (ADR-0011), our company in the playbook (ADR-0012), playbook NDA 0.5.3 after a review against Polish law, Polish test NDAs, NotebookLM prompt `notebooklm-v4` tested on 20 questions (Q20 full review 10 / 10). Open: Claude API processing region (NFR-002), Claude mode not yet run on the test set.
