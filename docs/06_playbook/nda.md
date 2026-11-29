@@ -1,6 +1,6 @@
 ---
 title: "Playbook: NDA (Poland)"
-version: 0.5.2
+version: 0.5.3
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -27,6 +27,7 @@ Replace with your company before a pilot (JSON field `our_company`).
 > **0.5.0:** "Our company" block (`our_company`) — ADR-0012.
 > **0.5.1:** NDA-02 legal basis fixed — choice of Polish courts in cross-border cases is KPC art. 1104, not art. 1105 (art. 1105 is choice of foreign courts); found in the NotebookLM test run (Q4). To verify against ISAP.
 > **0.5.2:** the rule texts in the JSON (`standard` / `red_flag`, also seen by NotebookLM and the Claude mode) aligned with this table and the rule-based engine: NDA-04 — 0–1 exclusions is a red flag, 2–4 is Review; NDA-05, NDA-09, NDA-10 — a missing clause is Review, not a red flag. Found in the NotebookLM test run (Q20).
+> **0.5.3:** explicit OK cases in the rule texts, after the re-run of Q20 (the notebook marked them Review): NDA-07 — no liability clause is OK (the Civil Code applies); NDA-09 — a clause without an exception for copies kept by law is OK; NDA-04 — only one exclusion is a red flag, not Review. Levels unchanged, same as the rule-based engine.
 > Machine-readable version: [`app/playbooks/nda_pl.json`](../../app/playbooks/nda_pl.json) — edit both files when changing either.
 
 | ID | Contract clause | Standard position | Acceptable deviations | Red flag | Recommended edit | Legal basis (to verify) |
@@ -37,9 +38,9 @@ Replace with your company before a pilot (JSON field `our_company`).
 | NDA-04 | Exceptions to Confidential Information | 5 exceptions: public, previously known, independently developed, from third parties, disclosed with prior written consent; a duty to prove an exception is acceptable | 2–4 exceptions, e.g. no "independently developed" (Review) | 0–1 exceptions | Full list (a)–(e) | UZNK art. 11 ust. 2 |
 | NDA-05 | Disclosure required by law | Permitted with notice | — | No exception (Review) | Disclosure required by law / authority | e.g. KPC art. 248 |
 | NDA-06 | Kara umowna | None, or mutual ≤ PLN 100,000 | Mutual ≤ PLN 100,000 (Review — agree the amount) | One-sided (worse with damages above the penalty reserved) or > PLN 100,000 | Mutual PLN 50,000 + right to damages above it | KC art. 483–484 (§ 1 — damages above the penalty only if reserved; § 2 — reduction of an excessive kara umowna) |
-| NDA-07 | Liability | General rules of the Kodeks cywilny | — | Indemnity, unlimited liability, indirect damages | Liability under KC, no lost profits, except intentional damage | KC art. 471, 361, 473 § 2 |
+| NDA-07 | Liability | General rules of the Kodeks cywilny; no liability clause = OK | — | Indemnity, unlimited liability, indirect damages | Liability under KC, no lost profits, except intentional damage | KC art. 471, 361, 473 § 2 |
 | NDA-08 | Non-solicitation / non-compete | Not in the NDA | — | Present | Delete, move to the main contract | UZNK art. 12; KP art. 101¹–101⁴ |
-| NDA-09 | Return / destruction | Present | — | Absent (Review) | Return or destroy on request | KC art. 353¹ |
+| NDA-09 | Return / destruction | Present | Without an exception for copies kept by law (OK) | Absent (Review) | Return or destroy on request | KC art. 353¹ |
 | NDA-10 | Personal data (RODO) | Clause present | — | Absent (Review) | Processing under GDPR, DPA if needed | RODO art. 6, 28; ustawa o ochronie danych osobowych 2018 |
 
 ## Why it matters and search keywords (0.3.0)
