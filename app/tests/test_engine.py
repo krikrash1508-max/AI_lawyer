@@ -234,7 +234,8 @@ class LlmCacheTest(unittest.TestCase):
         def fake(system, contract):
             self.calls.append((system, contract))
             return {"findings": [{"rule_id": "NDA-01", "level": "risk", "missing": False, "clause_ref": "1",
-                                  "quote": "q", "explanation": "e", "suggested_edit": "s"}]}
+                                  "quote": "q", "explanation": "e", "suggested_edit": "s",
+                                  "edit_type": "amend", "note_for_counterparty": "n"}]}
         llm._call_model = fake
 
     def tearDown(self):
@@ -365,6 +366,67 @@ class MultiFileUploadTest(unittest.TestCase):
         finally:
             httpd.shutdown()
             httpd.server_close()
+
+
+class PromptV3Test(unittest.TestCase):
+    """prompt-v3: edits drafted over the counterparty's text, checked by the server against the playbook."""
+
+    def setUp(self):
+        self._orig = llm._call_model
+        llm._cache.clear()
+        llm._call_model = lambda system, contract: {"findings": [
+            {"rule_id": "NDA-03", "level": "review", "missing": False, "clause_ref": "6",
+             "quote": "for a period of _____ years", "explanation": "e",
+             "suggested_edit": "This Agreement will continue for a period of ten (10) years.",
+             "edit_type": "fill_blank", "note_for_counterparty": "We filled in the term."},
+            {"rule_id": "NDA-06", "level": "risk", "missing": False, "clause_ref": "5", "quote": "q", "explanation": "e",
+             "suggested_edit": "the breaching Party shall pay the other Party PLN 50,000.",
+             "edit_type": "amend", "note_for_counterparty": "Mutual and proportionate."},
+            {"rule_id": "NDA-01", "level": "ok", "missing": False, "clause_ref": "1", "quote": "q", "explanation": "e",
+             "suggested_edit": "should be dropped", "edit_type": "amend", "note_for_counterparty": "dropped"}]}
+
+    def tearDown(self):
+        llm._call_model = self._orig
+        llm._cache.clear()
+
+    def test_schema_and_prompt(self):
+        item = llm.FINDING_SCHEMA["properties"]["findings"]["items"]
+        self.assertIn("edit_type", item["required"])
+        self.assertIn("note_for_counterparty", item["required"])
+        skill = llm.SKILL_PATH.read_text(encoding="utf-8")
+        self.assertIn("version: prompt-v3", skill)
+        # The prompt must not teach the model to paste the playbook clause: no example equals it.
+        for rule in engine.load_playbook()["rules"]:
+            self.assertNotIn(rule["suggested_edit"], skill)
+
+    def test_server_checks_model_edits(self):
+        f = {x["rule_id"]: x for x in llm.check(parser.split_clauses(V1), engine.load_playbook())}
+        self.assertIn("10 years", f["NDA-03"]["edit_warning"])
+        self.assertEqual(f["NDA-06"]["edit_warning"], "")
+        self.assertEqual(f["NDA-06"]["edit_source"], "model")
+        self.assertEqual((f["NDA-01"]["suggested_edit"], f["NDA-01"]["note_for_counterparty"], f["NDA-01"]["edit_type"]),
+                         ("", "", "none"))
+
+    def test_edit_warning(self):
+        w = llm.edit_warning
+        self.assertEqual(w("NDA-03", "survive for three (3) years following termination"), "")
+        self.assertIn("7 years", w("NDA-03", "przez okres 7 lat od rozwiązania Umowy"))
+        self.assertIn("blank", w("NDA-07", "for a period of _____ years"))
+        self.assertIn("150,000", w("NDA-06", "kary umownej w wysokości 150 000 zł"))
+        self.assertEqual(w("NDA-06", "PLN 100,000.00 per breach"), "")
+
+    def test_rules_mode_marks_playbook_wording(self):
+        f = {x["rule_id"]: x for x in engine.review(V1, use_claude=False)["findings"]}
+        self.assertEqual(f["NDA-03"]["edit_source"], "playbook")
+        self.assertEqual(f["NDA-03"]["note_for_counterparty"], "")
+
+    def test_report_has_note_and_check(self):
+        r = engine.review(V1, use_claude=True)
+        decisions = {"NDA-03": {"decision": "accepted", "edit": ""}, "NDA-06": {"decision": "accepted", "edit": ""}}
+        md = report.to_markdown(r, decisions, "edits")
+        self.assertIn("  Why: Mutual and proportionate.", md)
+        self.assertIn("Fill in the blank: This Agreement will continue", md)
+        self.assertIn("Check: The edit mentions 10 years", md)
 
 
 if __name__ == "__main__":

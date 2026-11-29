@@ -239,6 +239,11 @@ function sourcesBlock(sources) {
     <ul>${items}</ul></details>`;
 }
 
+// prompt-v3: Claude drafts over the counterparty's text; the rule-based mode shows the playbook clause.
+const EDIT_LABEL = { fill_blank: "Fill in the blank", amend: "Amend the counterparty's text", add_clause: "Add a clause", delete: "Delete the clause" };
+const editLabel = (f) => f.edit_source === "model" && EDIT_LABEL[f.edit_type]
+  ? `${EDIT_LABEL[f.edit_type]} · drafted by Claude` : f.edit_type === "add_clause" ? "Add a clause · playbook wording" : "Playbook wording";
+
 function findingCard(f) {
   const where = f.clause_ref ? `§ ${esc(f.clause_ref)}` : "missing";
   return `
@@ -250,8 +255,10 @@ function findingCard(f) {
     ${f.legal_basis ? `<p class="law"><span class="eyebrow">Polish law · to verify</span> ${esc(f.legal_basis)}</p>` : ""}
     ${sourcesBlock(f.sources)}
     ${f.suggested_edit ? `
-      <label class="std" for="edit-${esc(f.rule_id)}">Suggested wording (editable)</label>
-      <textarea id="edit-${esc(f.rule_id)}" rows="3">${esc(f.suggested_edit)}</textarea>
+      <label class="std" for="edit-${esc(f.rule_id)}">${editLabel(f)} (editable)</label>
+      ${f.edit_warning ? `<p class="edit-warning">⚠ ${esc(f.edit_warning)}</p>` : ""}
+      <textarea id="edit-${esc(f.rule_id)}" rows="${Math.min(8, 2 + Math.ceil(f.suggested_edit.length / 90))}">${esc(f.suggested_edit)}</textarea>
+      ${f.note_for_counterparty ? `<p class="note-cp"><span class="eyebrow">Note for the counterparty</span> ${esc(f.note_for_counterparty)}</p>` : ""}
       <div class="decide">
         <button class="btn" data-act="accepted">Accept edit</button>
         <button class="btn" data-act="rejected">Reject</button>

@@ -176,3 +176,8 @@ table.pb { border-collapse: collapse; width: 100%; font-size: .88rem; }
 .file-break { margin: 24px 0 8px; padding-top: 12px; border-top: 1px dashed var(--line); }
 .file-break:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 @media (max-width: 560px) { .upload { grid-template-columns: 24px 1fr; } .upload .u-status, .upload .u-actions { grid-column: 2; } }
+
+/* prompt-v3: edit drafted over the counterparty's text, note for the counterparty, server check */
+.edit-warning { margin: 4px 0; padding: 6px 10px; border-radius: var(--radius); background: var(--review-soft); color: var(--review); font-size: .85rem; }
+.note-cp { margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid var(--stamp); background: var(--stamp-soft); font-size: .85rem; }
+.note-cp .eyebrow { display: block; margin-bottom: 2px; }
