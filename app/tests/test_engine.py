@@ -394,7 +394,7 @@ class PromptV3Test(unittest.TestCase):
         self.assertIn("edit_type", item["required"])
         self.assertIn("note_for_counterparty", item["required"])
         skill = llm.SKILL_PATH.read_text(encoding="utf-8")
-        self.assertIn("version: prompt-v3", skill)
+        self.assertIn("version: prompt-v4", skill)
         # The prompt must not teach the model to paste the playbook clause: no example equals it.
         for rule in engine.load_playbook()["rules"]:
             self.assertNotIn(rule["suggested_edit"], skill)
@@ -440,6 +440,64 @@ class PromptV3Test(unittest.TestCase):
         self.assertIn("  Why: Mutual and proportionate.", md)
         self.assertIn("Fill in the blank: This Agreement will continue", md)
         self.assertIn("Check: The edit mentions 10 years", md)
+
+
+class PromptV4Test(unittest.TestCase):
+    """prompt-v4: a gap no rule is about is an observation; edits use the contract's own terms."""
+    CONTRACT = ("Mutual NDA between Alfa Logistics sp. z o.o. and Beta Ltd. (each the \"Owner\" of its information).\n"
+                "6. Term & Enurement\nThis Agreement will continue for a period of _____ years from the date set out above.\n"
+                "7. Governing Law\nThe laws of England govern this Agreement.\n"
+                "8. Signatures\nName: ________")
+
+    def setUp(self):
+        self._orig = llm._call_model
+        llm._cache.clear()
+        llm._call_model = lambda system, contract: {
+            "findings": [
+                {"rule_id": "NDA-03", "level": "review", "missing": True, "clause_ref": None, "quote": "",
+                 "explanation": "No survival period.", "edit_type": "add_clause", "note_for_counterparty": "n",
+                 "suggested_edit": "9. Survival\nThe Recipient's obligations shall survive for three (3) years."},
+                {"rule_id": "NDA-01", "level": "risk", "missing": False, "clause_ref": "7", "quote": "q",
+                 "explanation": "e", "edit_type": "amend", "note_for_counterparty": "n",
+                 "suggested_edit": "The laws of the Republic of Poland govern this Agreement."}],
+            "observations": [{"clause_ref": "6", "quote": "for a period of _____ years",
+                              "note": "The term of the Agreement is blank; decide it with the business."}]}
+
+    def tearDown(self):
+        llm._call_model = self._orig
+        llm._cache.clear()
+
+    def test_schema_requires_observations(self):
+        self.assertIn("observations", llm.FINDING_SCHEMA["required"])
+        skill = llm.SKILL_PATH.read_text(encoding="utf-8")
+        self.assertIn("exactly the rule's subject", skill)
+        self.assertIn("Use the contract's own terminology", skill)
+
+    def test_rules_mode_reports_blank_as_observation(self):
+        r = engine.review(self.CONTRACT, use_claude=False)
+        self.assertEqual([o["clause_ref"] for o in r["observations"]], ["6"])  # signature line is skipped
+        self.assertIn("_____", r["observations"][0]["quote"])
+        self.assertEqual([], engine.review(V1, use_claude=False)["observations"])  # no false positives
+
+    def test_claude_mode_observation_and_terminology(self):
+        r = engine.review(self.CONTRACT, use_claude=True)
+        self.assertEqual(r["mode"], "claude")
+        # The model's note replaces the server's for the same clause: one observation, not two.
+        self.assertEqual([(o["clause_ref"], o["source"]) for o in r["observations"]], [("6", "model")])
+        f = {x["rule_id"]: x for x in r["findings"]}
+        self.assertIn('"Recipient"', f["NDA-03"]["edit_warning"])   # the contract says "Owner"
+        self.assertEqual(f["NDA-01"]["edit_warning"], "")
+        md = report.to_markdown(r, {}, "")
+        self.assertIn("## Observations outside the playbook", md)
+        self.assertIn("§ 6: The term of the Agreement is blank", md)
+
+    def test_filled_blank_is_not_an_observation(self):
+        model = llm._call_model
+        llm._call_model = lambda system, contract: dict(model(system, contract), observations=[], findings=[
+            {"rule_id": "NDA-03", "level": "review", "missing": False, "clause_ref": "6", "quote": "q",
+             "explanation": "e", "edit_type": "fill_blank", "note_for_counterparty": "n",
+             "suggested_edit": "This Agreement will continue for a period of three (3) years."}])
+        self.assertEqual(engine.review(self.CONTRACT, use_claude=True)["observations"], [])
 
 
 if __name__ == "__main__":

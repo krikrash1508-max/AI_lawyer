@@ -34,6 +34,12 @@ def to_markdown(review, decisions, verdict=""):
             review["counts"]["risk"], review["counts"]["review"], review["counts"]["ok"]),
         "",
     ]
+    if review.get("observations"):
+        lines += ["## Observations outside the playbook (for the lawyer, not edited)", ""]
+        for o in review["observations"]:
+            where = "§ " + o["clause_ref"] if o.get("clause_ref") else "whole contract"
+            lines.append("- {}: {}{}".format(where, o["note"], ' — "{}"'.format(o["quote"]) if o.get("quote") else ""))
+        lines.append("")
     if review.get("risk_changes"):
         lines += ["## Since the previous round", ""]
         for x in review["risk_changes"]:
