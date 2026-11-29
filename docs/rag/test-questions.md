@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.3.2
+version: 0.3.3
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -8,7 +8,7 @@ updated: 2026-11-29
 
 # RAG knowledge base — test questions and results
 
-Purpose: check that the NotebookLM notebook (prompt `notebooklm-v2`) answers from the sources, cites them, says "not in the sources" instead of inventing, checks a pasted clause against the playbook and protects personal data. The expected answer is compiled from our library, **not by a lawyer**.
+Purpose: check that the NotebookLM notebook (current prompt `notebooklm-v3`; first run with `notebooklm-v2`) answers from the sources, cites them, says "not in the sources" instead of inventing, checks a pasted clause against the playbook and protects personal data. The expected answer is compiled from our library, **not by a lawyer**.
 
 ## Questions
 
