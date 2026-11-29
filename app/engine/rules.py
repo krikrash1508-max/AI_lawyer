@@ -166,7 +166,7 @@ def _penalty(rule, clauses):
     if one_sided:
         extra = re.search(r"exceed|above the|in addition to|przewyższ|uzupełniaj", c["text"], re.I)
         problems.append("penalty binds only one Party" +
-                        (", and damages above the penalty are also reserved (KC art. 484 § 1)" if extra else ""))
+                        (", and damages above the penalty are also reserved (Civil Code art. 484 § 1)" if extra else ""))
     if problems:
         text = "; ".join(problems)
         return _finding(rule, "risk", c, q, text[0].upper() + text[1:] + ".")
