@@ -7,7 +7,9 @@ those positions:
 - the runs in [start, end) are split at the edges and wrapped in <w:del> (w:t → w:delText);
   a paragraph whose line break is inside the range gets a deleted paragraph mark;
 - new text goes into a new run inside <w:ins> right after the deleted text, with the
-  formatting of the run before it; text that starts with a line break becomes new paragraphs.
+  formatting of the run before it; text that starts with a line break becomes new paragraphs
+  (a new clause); at the end of a paragraph, the lines after a line break become paragraphs
+  formatted like it, numbering included (a new list item "(e) …").
 With tracked=False the same edits are applied without revision marks (a clean copy).
 Standard library only (ADR-0004).
 """
@@ -112,8 +114,8 @@ class _Doc:
 
     # ---------- one edit ----------
     def edit(self, start, end, new):
+        self.split_at(start)  # also for a pure insertion: it goes exactly here, not at the start of the run
         if end > start:
-            self.split_at(start)
             self.split_at(end)
             self.delete(start, end)
         if new:
@@ -212,6 +214,31 @@ class _Doc:
                     nppr = copy.deepcopy(ppr)
                     for c in list(nppr):
                         if c.tag in (q("sectPr"), q("numPr"), q("pPrChange"), q("rPr")):
+                            nppr.remove(c)
+                    np_.append(nppr)
+                if self.tracked:
+                    self.mark(np_, "ins")
+                if line:
+                    np_.append(self._wrap(self._run(line, rpr)))
+                container.insert(at, np_)
+                at += 1
+            return
+
+        if "\n" in new and off == para["end"]:
+            # A new list item at the end of a paragraph ("…remedy; or" + "(e) …"): the lines after the first
+            # become paragraphs formatted like this one, numbering and indent included.
+            first, *rest = new.split("\n")
+            if first:
+                self.insert(off, first)
+            container = self.parent[p]
+            at = list(container).index(p) + 1
+            ppr = p.find(q("pPr"))
+            for line in rest:
+                np_ = ET.Element(q("p"))
+                if ppr is not None:
+                    nppr = copy.deepcopy(ppr)
+                    for c in list(nppr):
+                        if c.tag in (q("sectPr"), q("pPrChange"), q("rPr")):
                             nppr.remove(c)
                     np_.append(nppr)
                 if self.tracked:

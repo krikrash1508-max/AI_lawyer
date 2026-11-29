@@ -3,13 +3,15 @@
 The review works on masked text; the download must show the real names. So the original
 files come again with the request (nothing is stored between calls), are masked and split
 exactly as in the review, and every accepted edit is placed on the ORIGINAL text:
-- an edit with a quote replaces that quote inside its clause;
+- an edit with a quote replaces that quote inside its clause — only the words that differ
+  (`_minimal`), so Word shows "insert 'or (e) …'" rather than "delete the sentence, insert it again";
 - `delete` removes the clause; a missing clause (`add_clause`, no clause) goes to the end
   of the main contract; an edit for a clause without a quote is added at its end;
 - placeholders ([NAME_1], [EMAIL_2] …) in the edit get back their original text.
 The result is a .docx with real Word track changes by our company (`docx_track`); an
 uploaded .docx keeps its formatting. Edits that cannot be placed are returned to the UI.
 """
+import difflib
 import io
 import re
 import zipfile
@@ -86,6 +88,60 @@ def _new_clause_point(text, clauses):
     return len(text[:last["start"]].rstrip())  # the clause is only the signature block: right after its heading
 
 
+TOKEN = re.compile(r"\s+|\d+(?:[.,]\d+)*|\w+|[^\w\s]")  # "500,000" is one word
+# A rewrite that changes more than this share of the words stays one replacement: a markup cut into
+# many small pieces is harder to read than "old sentence → new sentence".
+MAX_CHANGED = 0.6
+
+
+def _minimal(old, new):
+    """[(start, end, text)] inside `old` that turn it into `new`, word by word.
+
+    Runs of spaces count as equal, and so do line breaks (one paragraph per line in .docx text). Changes split only by one or two words are joined into one.
+    """
+    a, b = TOKEN.findall(old), TOKEN.findall(new)
+    key = lambda toks: [("\n" if "\n" in t else " ") if t.isspace() else t for t in toks]  # noqa: E731
+    ops = [list(o) for o in difflib.SequenceMatcher(None, key(a), key(b), autojunk=False).get_opcodes()]
+    for o in ops:  # only spacing differs (the edit wrote a space where a paragraph ends): keep the original
+        if o[0] == "replace" and all(t.isspace() for t in a[o[1]:o[2]] + b[o[3]:o[4]]):
+            o[0] = "equal"
+    # A change that adds a line break (a new list item) runs to the end of its line in the original, so
+    # the new lines become paragraphs after it: "law." → "law; or" + "(d) …", not "law; or (d) … ." in one.
+    i = 0
+    while i < len(ops):
+        o = ops[i]
+        if o[0] != "equal" and any("\n" in t for t in b[o[3]:o[4]]):
+            line_end = next((k for k in range(o[2], len(a)) if "\n" in a[k]), len(a))
+            while i + 1 < len(ops) and o[2] < line_end:
+                n = ops[i + 1]
+                if n[0] == "equal" and n[2] > line_end:  # take only the part of it up to the line end
+                    k = line_end - n[1]
+                    o[2], o[4] = line_end, o[4] + k
+                    n[1], n[3] = line_end, n[3] + k
+                    break
+                o[2], o[4] = n[2], n[4]
+                ops.pop(i + 1)
+            o[0] = "replace"
+        i += 1
+    changed = [o for o in ops if o[0] != "equal"]
+    if not changed:
+        return []
+    groups = [changed[0][:]]
+    for o in changed[1:]:
+        between = a[groups[-1][2]:o[1]]
+        if sum(1 for t in between if not t.isspace()) <= 2:
+            groups[-1][2], groups[-1][4] = o[2], o[4]
+        else:
+            groups.append(o[:])
+    words = sum(1 for t in a if not t.isspace()) or 1
+    if sum(1 for g in groups for t in a[g[1]:g[2]] if not t.isspace()) / words > MAX_CHANGED:
+        groups = [["replace", 0, len(a), 0, len(b)]]
+    offsets = [0]
+    for t in a:
+        offsets.append(offsets[-1] + len(t))
+    return [(offsets[g[1]], offsets[g[2]], "".join(b[g[3]:g[4]])) for g in groups]
+
+
 def _accepted(review, decisions):
     """[(label, clause_ref, quote, new_text, kind)] in the order of the report."""
     out = []
@@ -117,12 +173,14 @@ def apply(documents, review, decisions):
     spans = {i: [] for i in range(len(texts))}  # doc -> [(start, end, new)]
     not_placed, applied = [], 0
 
-    def add_span(doc, start, end, new, label):
+    def add_span(doc, start, end, new, label, parts=None):
+        """One accepted edit; `parts` = its pieces [(start, end, new)] when only some words change."""
         nonlocal applied
-        if any(s < end and start < e or (s == e == start == end) for s, e, _ in spans[doc]):
+        parts = parts or [(start, end, new)]
+        if any(s < e2 and s2 < e or (s == e == s2 == e2) for s, e, _ in spans[doc] for s2, e2, _ in parts):
             not_placed.append((label, "overlaps another accepted edit"))
             return
-        spans[doc].append((start, end, new))
+        spans[doc].extend(parts)
         applied += 1
 
     for label, ref, quote, new, kind in _accepted(review, decisions):
@@ -144,7 +202,12 @@ def apply(documents, review, decisions):
             body = texts[c["doc"]][c["start"]:c["end"]]
             m = re.search(_pattern(quote.strip()), body, re.S)
             if m:
-                add_span(c["doc"], c["start"] + m.start(), c["start"] + m.end(), new, label)
+                base = c["start"] + m.start()
+                parts = [(base + s, base + e, t) for s, e, t in _minimal(m.group(0), new)]
+                if parts:
+                    add_span(c["doc"], base, c["start"] + m.end(), new, label, parts)
+                else:
+                    not_placed.append((label, "the edit does not change the text of § {}".format(ref)))
             else:
                 not_placed.append((label, "the quoted text was not found in § {}".format(ref)))
 

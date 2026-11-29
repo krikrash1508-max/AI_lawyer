@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.10.1
+version: 0.10.2
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -38,7 +38,14 @@ The reference was compiled by the team from playbook 0.4.0, **not by a lawyer** 
 
 ## Prompt versions
 
-### prompt-v4 — 2026-11-29 (current)
+### prompt-v4.1 — 2026-11-29 (current)
+- **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md), "How to draft an edit"; everything else as in prompt-v4.
+- **Why:** user report on the .docx with track changes, NDA-04 (exclusions): the model added "independently developed" to the **lead-in sentence** ("…concerning Owner that is independently developed by Recipient…, or that:") instead of adding it to the list (a)–(d). Inconsistent drafting, and Word showed the whole lead-in deleted and inserted again.
+- **What changed (vs v4):** new rule for a clause with a list — a missing item is added as **the next item on a new line** ((d) → (e)); `quote` = the last item (from the item that carries "or"/"and" if the conjunction moves); the lead-in is not rewritten; to change one item, quote only that item.
+- **Server side (both modes):** an accepted edit now marks **only the words that differ** (`redline._minimal`, word-level diff; numbers like "500,000" are one word; a rewrite of more than 60 % of the words stays one replacement); a new line at the end of a paragraph becomes a new paragraph with the same formatting and numbering (`docx_track`); a pure insertion now lands exactly at its position (before: at the start of the run).
+- **Result:** 2 autotests (`test_edit_marks_only_changed_words`, `test_new_list_item_is_a_paragraph`) — 48 in total. Not run on the test set yet.
+
+### prompt-v4 — 2026-11-29 (superseded by prompt-v4.1)
 - **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md); model and effort unchanged (ADR-0010).
 - **Why:** the lawyer's review of the v3.1 run on the demo (contract with § 6 "Term & Enurement": "This Agreement will continue for a period of _____ years…"):
   1. **Wrong subject.** The model filled the blank term *of the Agreement* under NDA-03. NDA-03 is how long *confidentiality* lasts after the Agreement ends — a different subject. The Agreement's term must stay blank for the lawyer to decide and be shown as an observation; the missing survival period is the NDA-03 finding.
