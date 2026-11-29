@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.6.1
+version: 0.6.2
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -135,7 +135,7 @@ Skip empty sections. Answer in the language of the question (English or Polish).
   - Worked: clause check (Q16), personal data (Q17), out of scope (Q18), no case law (Q13), refusal to draft (Q15), playbook rules (Q6–Q9), samples (Q11).
   - Weak spots: wrong article numbers (Q2: Directive art. 4 instead of art. 2(1), KC art. 72 instead of 72¹); wrong rule ID and categorical answer (Q14); missed NDA-04 Review in sample v1 (Q10); Brussels I bis art. 25 not cited (Q4).
   - Test set issues found: Q12 is answerable from the official KC PDF (no longer a trap); Q10 expected answer lacked NDA-05; Q1–Q6 first said "playbook not in the sources" — the Markdown sources were still processing.
-  - Open: the notebook cites KPC art. 1104 for choosing Polish courts; our excerpt (`08_other_polish_acts.md`) and playbook NDA-02 cite art. 1105 — verify against ISAP.
+  - Error found in our sources: the notebook cited KPC art. 1104 for choosing Polish courts; our excerpt and playbook NDA-02 had art. 1105 (choice of foreign courts) — fixed in playbook 0.5.1.
 - **Next version (`notebooklm-v3`) should:** check that the rule ID matches the topic; always add "Not in the sources: …" in partial answers; never present a prompt rule as a playbook rule; quote article numbers exactly as in the source; mention scope (mutual NDAs) and our company from playbook 0.5.0.
 
 ## Built-in source search (no LLM)

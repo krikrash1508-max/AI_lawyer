@@ -1,9 +1,9 @@
 ---
 title: "NDA — company playbook (Poland)"
-version: 0.5.0
+version: 0.5.1
 status: draft
 owner: TBD
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # NDA — company playbook (Poland) — readable form
@@ -37,7 +37,7 @@ Red flag: Foreign courts or foreign arbitration.
 
 Why it matters: A foreign court or arbitration makes any dispute slow and expensive; a court at our seat keeps enforcement simple.
 
-Legal basis (to verify): Polish Code of Civil Procedure (KPC), art. 46 § 1 — written choice of court between parties in Poland; for cross-border cases: Brussels I bis Regulation (EU) 1215/2012, art. 25 and KPC art. 1105.
+Legal basis (to verify): Polish Code of Civil Procedure (KPC), art. 46 § 1 — written choice of court between parties in Poland; for cross-border cases: Brussels I bis Regulation (EU) 1215/2012, art. 25 and KPC art. 1104 (choice of Polish courts); KPC art. 1105 — choice of foreign courts (red flag).
 
 Recommended edit: Any disputes arising out of this Agreement shall be resolved by the common court competent for the registered seat of [Our Company].
 

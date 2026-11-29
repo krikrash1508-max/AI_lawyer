@@ -1,9 +1,9 @@
 ---
 title: KPC and Kodeks pracy — Polish procedure and labour law, summaries
-version: 0.2.0
+version: 0.2.1
 status: draft
 owner: TBD
-updated: 2026-11-28
+updated: 2026-11-29
 source_url: https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19640430296
 ---
 
@@ -15,9 +15,13 @@ Summaries only, **no quotes**. **To verify** against the current consolidated te
 
 To verify — summary only. Parties may agree in writing that an existing dispute, or future disputes from a specified legal relationship, go to a first-instance court that would not otherwise have local jurisdiction; that court then has exclusive jurisdiction unless the parties agree otherwise. This is the basis for "the common court competent for the registered seat of [Our Company]" between two Polish parties. Without such a clause the general rule applies: the court of the defendant's seat. Playbook: NDA-02.
 
-## KPC art. 1105 — choice of court in international cases (jurysdykcja krajowa, umowa prorogacyjna)
+## KPC art. 1104 — choice of Polish courts in international cases (umowa o jurysdykcję krajową, prorogacja)
 
-To verify — summary only. Parties may agree in writing that disputes from a given legal relationship go to Polish courts (or to foreign courts) — the Polish procedural counterpart to Brussels I bis art. 25, used when that Regulation does not apply. Playbook: NDA-02.
+To verify — summary only. Parties to a specified legal relationship may agree in writing to submit existing or future property disputes to the jurisdiction of Polish courts; Polish jurisdiction also arises if the defendant answers on the merits without objecting (§ 2). The Polish procedural counterpart to Brussels I bis art. 25, used when that Regulation does not apply. Playbook: NDA-02 (standard).
+
+## KPC art. 1105 — choice of foreign courts (derogacja jurysdykcji krajowej)
+
+To verify — summary only. Parties may agree in writing to submit disputes to the courts of a foreign state, excluding Polish jurisdiction, within the limits of the article. Playbook: NDA-02 (red flag: foreign courts).
 
 ## KPC art. 248 — duty to produce a document to the court (obowiązek przedstawienia dokumentu)
 

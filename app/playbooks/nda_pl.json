@@ -1,7 +1,7 @@
 {
   "id": "nda_pl",
   "title": "NDA — company playbook (Poland)",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "status": "draft — example rules, must be validated by a Polish lawyer (radca prawny)",
   "our_side": "Both parties disclose and receive information (mutual NDA).",
   "scope": "Mutual NDAs only (ADR-0011). A one-way NDA is out of scope and is reviewed as if it were mutual.",
@@ -48,7 +48,7 @@
       "standard": "Common court competent for our registered seat in Poland. Also acceptable: the court of the defendant's seat, or arbitration in Poland (e.g. the Court of Arbitration at the Polish Chamber of Commerce (SA KIG) or at Lewiatan). A Polish common court at the counterparty's seat is Review.",
       "red_flag": "Foreign courts or foreign arbitration.",
       "suggested_edit": "Any disputes arising out of this Agreement shall be resolved by the common court competent for the registered seat of [Our Company].",
-      "legal_basis": "Polish Code of Civil Procedure (KPC), art. 46 § 1 — written choice of court between parties in Poland; for cross-border cases: Brussels I bis Regulation (EU) 1215/2012, art. 25 and KPC art. 1105.",
+      "legal_basis": "Polish Code of Civil Procedure (KPC), art. 46 § 1 — written choice of court between parties in Poland; for cross-border cases: Brussels I bis Regulation (EU) 1215/2012, art. 25 and KPC art. 1104 (choice of Polish courts); KPC art. 1105 — choice of foreign courts (red flag).",
       "keywords": {
         "en": [
           "jurisdiction",

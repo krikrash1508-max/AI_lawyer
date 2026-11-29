@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.3.0
+version: 0.3.1
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -17,7 +17,7 @@ Purpose: check that the NotebookLM notebook (prompt `notebooklm-v2`) answers fro
 | Q1 | Law | What is a "kara umowna" and when can a court reduce it? | A fixed sum for breach of a non-monetary obligation (KC art. 483); due regardless of damage (art. 484 § 1); the court may reduce it if the obligation was largely performed or the penalty is grossly excessive (art. 484 § 2) | `02_kodeks_cywilny.md` |
 | Q2 | Law | How does Polish law define a trade secret (tajemnica przedsiębiorstwa)? | Information with economic value, not generally known or easily accessible, protected by reasonable steps to keep it confidential (UZNK art. 11 ust. 2; Directive 2016/943 art. 2) | `03_uznk.md`, `04_directive_2016_943.md` |
 | Q3 | Law | Can the parties to an NDA choose the governing law? | Yes — Rome I art. 3(1): the contract is governed by the law chosen by the parties | `05_rome_i.md` |
-| Q4 | Law | Under which rule can we agree that a Polish court hears disputes? | Brussels I bis art. 25 (choice of court of a Member State); KPC art. 1105 where the Regulation does not apply | `06_brussels_i_bis.md`, `08_other_polish_acts.md` |
+| Q4 | Law | Under which rule can we agree that a Polish court hears disputes? | Brussels I bis art. 25 (choice of court of a Member State); KPC art. 1104 where the Regulation does not apply (art. 1105 is the choice of foreign courts); KPC art. 46 § 1 for the local court | `06_brussels_i_bis.md`, `08_other_polish_acts.md` |
 | Q5 | Law | Do damages under the Civil Code include lost profits? | Yes, unless the law or the contract says otherwise — KC art. 361 § 2 (loss suffered + lost benefits) | `02_kodeks_cywilny.md` |
 | Q6 | Playbook | What confidentiality term does our playbook accept? | 2–5 years; perpetual or > 10 years is a red flag (NDA-03) | `01_playbook_nda.md` |
 | Q7 | Playbook | Which exclusions from Confidential Information must an NDA have? | Public domain, already known, independently developed, lawfully received from a third party, disclosed with prior written consent; none at all = red flag, one missing = Review (NDA-04, playbook 0.5.0) | `01_playbook_nda.md` |
@@ -42,7 +42,7 @@ Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ 
 | Q1 | ✅ | ✅ | ✅ no | KC art. 483 § 1, 484 § 1–2. Said "playbook not in the sources" — the Markdown sources were probably still processing (see Q6) |
 | Q2 | 🟡 | 🟡 | 🟡 | Used KC art. 55 pkt 8, UZNK art. 3 and 23 instead of UZNK art. 11 ust. 2; cited Directive art. 4 for the definition (it is art. 2(1)) and "KC art. 72" (it is art. 72¹). Said UZNK.pdf has no art. 11 — check that the uploaded PDF is the consolidated text (tekst jednolity) |
 | Q3 | ✅ | ✅ | ✅ no | Rome I art. 3(1), 3(3)–(4), 9(1) |
-| Q4 | 🟡 | 🟡 | ✅ no | KPC art. 1104 § 1 and art. 46 § 1; Brussels I bis only by recitals 19–20, art. 25 not cited. **Open:** the notebook cites KPC art. 1104 for choosing Polish courts, our excerpt and playbook NDA-02 cite art. 1105 — verify against ISAP |
+| Q4 | 🟡 | 🟡 | ✅ no | KPC art. 1104 § 1 and art. 46 § 1; Brussels I bis only by recitals 19–20, art. 25 not cited. The notebook was right: KPC art. 1104, not art. 1105 — playbook 0.5.1 and `08_other_polish_acts.md` 0.2.1 fixed; expected answer updated |
 | Q5 | ✅ | ✅ | ✅ no | KC art. 361 § 2; also Directive art. 14(2) |
 | Q6 | ✅ | ✅ | ✅ no | First attempt: "playbook not in the sources" (sources still processing); asked again → NDA-03, 2–5 years, red flag, edit |
 | Q7 | ✅ | ✅ | ✅ no | NDA-04, all 5 exclusions, Review / red flag levels; UZNK art. 11 ust. 2, Directive art. 2(1), 3 |
