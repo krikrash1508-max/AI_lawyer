@@ -1,6 +1,6 @@
 ---
 title: Kodeks cywilny (KC) — Polish Civil Code, excerpts
-version: 0.1.0
+version: 0.2.0
 status: draft
 owner: TBD
 updated: 2026-11-28
@@ -34,6 +34,12 @@ In short (EN): a continuing obligation without an end date ends after terminatio
 To verify. Text (PL): "Dłużnik obowiązany jest do naprawienia szkody wynikłej z niewykonania lub nienależytego wykonania zobowiązania, chyba że niewykonanie lub nienależyte wykonanie jest następstwem okoliczności, za które dłużnik odpowiedzialności nie ponosi."
 
 In short (EN): a party that does not perform or performs improperly must compensate the damage, unless it is not responsible for the circumstances. This is the general standard; indemnities go beyond it. Playbook: NDA-07.
+
+## KC art. 473 § 2 — nie można wyłączyć odpowiedzialności za szkodę umyślną (liability for intentional damage cannot be excluded)
+
+To verify. Text (PL): "§ 2. Nieważne jest zastrzeżenie, iż dłużnik nie będzie odpowiedzialny za szkodę, którą może wyrządzić wierzycielowi umyślnie."
+
+In short (EN): a clause excluding liability for damage caused intentionally is void — a limitation such as "no liability for lost profits" must carve out intentional damage. Playbook: NDA-07.
 
 ## KC art. 483 — kara umowna (contractual penalty)
 

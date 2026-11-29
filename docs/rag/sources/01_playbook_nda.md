@@ -1,9 +1,9 @@
 ---
 title: "NDA — company playbook (Poland)"
-version: 0.3.0
+version: 0.5.1
 status: draft
 owner: TBD
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # NDA — company playbook (Poland) — readable form
@@ -11,15 +11,19 @@ updated: 2026-11-28
 Generated from `app/playbooks/nda_pl.json` by `python3 app/build_rag_sources.py` — do not edit by hand.
 Status: draft — example rules, must be validated by a Polish lawyer (radca prawny). References to Polish and EU law are examples for the prototype and must be verified by a radca prawny.
 
+Scope: Mutual NDAs only (ADR-0011). A one-way NDA is out of scope and is reviewed as if it were mutual.
+
+Our company: Alfa Logistics sp. z o.o. (also: Alfa Logistics, Alfa), seat: Warszawa. Fictional company for the public demo and the test set (ADR-0012). Replace with your company before a pilot.
+
 ## NDA-01 — Governing law
 
-Rule: Polish law.
+Rule: Polish law. If the contract has no governing law clause and both parties have their seat in Poland, Polish law applies anyway (Rome I art. 4) — Review: confirm the seats and add the clause.
 
 Red flag: Foreign law (e.g. English, German, US state law).
 
 Why it matters: Foreign law means our lawyers cannot assess the contract without outside counsel, and Polish mandatory rules (e.g. reduction of a contractual penalty) may not protect us.
 
-Legal basis (to verify): Rome I Regulation (EC) 593/2008, art. 3 — the parties choose the governing law.
+Legal basis (to verify): Rome I Regulation (EC) 593/2008, art. 3 — the parties choose the governing law; art. 4 — applicable law in the absence of choice.
 
 Recommended edit: This Agreement shall be governed by and construed in accordance with the laws of the Republic of Poland.
 
@@ -27,13 +31,13 @@ Keywords: EN — governing law, applicable law, choice of law, laws of, construe
 
 ## NDA-02 — Jurisdiction / disputes
 
-Rule: Common court competent for our registered seat in Poland.
+Rule: Common court competent for our registered seat in Poland. Also acceptable: the court of the defendant's seat, or arbitration in Poland (e.g. the Court of Arbitration at the Polish Chamber of Commerce (SA KIG) or at Lewiatan). A Polish common court at the counterparty's seat is Review.
 
 Red flag: Foreign courts or foreign arbitration.
 
 Why it matters: A foreign court or arbitration makes any dispute slow and expensive; a court at our seat keeps enforcement simple.
 
-Legal basis (to verify): Brussels I bis Regulation (EU) 1215/2012, art. 25; Polish Code of Civil Procedure (KPC), art. 1105 — choice of court.
+Legal basis (to verify): Polish Code of Civil Procedure (KPC), art. 46 § 1 — written choice of court between parties in Poland; for cross-border cases: Brussels I bis Regulation (EU) 1215/2012, art. 25 and KPC art. 1104 (choice of Polish courts); KPC art. 1105 — choice of foreign courts (red flag).
 
 Recommended edit: Any disputes arising out of this Agreement shall be resolved by the common court competent for the registered seat of [Our Company].
 
@@ -55,7 +59,7 @@ Keywords: EN — duration, term, indefinite, perpetual, survive, termination by 
 
 ## NDA-04 — Exclusions from Confidential Information
 
-Rule: At least: public domain, already known, independently developed, lawfully received from a third party.
+Rule: At least: public domain, already known, independently developed, lawfully received from a third party, and disclosed with the prior written consent of the Disclosing Party. Missing 'independently developed' or another item is Review. A duty to prove an exclusion (e.g. 'as the Receiving Party can show') is acceptable.
 
 Red flag: No exclusions at all.
 
@@ -63,7 +67,7 @@ Why it matters: Without exclusions we could breach the NDA by using information 
 
 Legal basis (to verify): UZNK, art. 11 sec. 2 — definition of a trade secret (information not generally known, protected by reasonable steps).
 
-Recommended edit: Confidential Information shall not include information which: (a) is or becomes publicly available other than through a breach of this Agreement; (b) was lawfully known to the Receiving Party before disclosure; (c) is independently developed by the Receiving Party; or (d) is lawfully received from a third party without a duty of confidentiality.
+Recommended edit: Confidential Information shall not include information which: (a) is or becomes publicly available other than through a breach of this Agreement; (b) was lawfully known to the Receiving Party before disclosure; (c) is independently developed by the Receiving Party; (d) is lawfully received from a third party without a duty of confidentiality; or (e) is disclosed with the prior written consent of the Disclosing Party.
 
 Keywords: EN — exclusions, confidential information, publicly available, generally known, independently developed, trade secret; PL — wyłączenia, informacje poufne, powszechnie znane, tajemnica przedsiębiorstwa, należyta staranność.
 
@@ -85,15 +89,15 @@ Keywords: EN — required by law, court order, competent authority, disclosure, 
 
 Rule: None, or mutual and not higher than PLN 100,000 per breach.
 
-Red flag: One-sided penalty or more than PLN 100,000 per breach.
+Red flag: One-sided penalty (worse if damages above the penalty are also reserved) or more than PLN 100,000 per breach.
 
-Why it matters: A kara umowna is due without proving damage, so a high or one-sided penalty is a real financial exposure; the court may reduce a grossly excessive penalty, but only in a dispute.
+Why it matters: A kara umowna is due without proving damage, so a high or one-sided penalty is a real financial exposure; if the contract also reserves damages above the penalty, the paying party bears both. The court may reduce a grossly excessive penalty, but only in a dispute.
 
-Legal basis (to verify): KC, art. 483–484 — contractual penalty; art. 484 § 2 — the court may reduce a grossly excessive penalty.
+Legal basis (to verify): KC, art. 483–484 — contractual penalty; art. 484 § 1 — damages above the penalty only if the contract reserves them; art. 484 § 2 — the court may reduce a grossly excessive penalty.
 
 Recommended edit: In the event of a breach of this Agreement, the breaching Party shall pay the other Party a contractual penalty of PLN 50,000 per breach. The aggrieved Party may claim damages exceeding the contractual penalty.
 
-Keywords: EN — contractual penalty, liquidated damages, penalty amount, reduction, grossly excessive; PL — kara umowna, zmniejszenie kary, rażąco wygórowana, odszkodowanie, zobowiązanie niepieniężne.
+Keywords: EN — contractual penalty, liquidated damages, penalty amount, reduction, grossly excessive, damages exceeding the penalty; PL — kara umowna, zmniejszenie kary, rażąco wygórowana, odszkodowanie, zobowiązanie niepieniężne, odszkodowanie uzupełniające.
 
 ## NDA-07 — Liability and indemnities
 
@@ -103,11 +107,11 @@ Red flag: Unlimited liability, indemnification for all losses, or liability for 
 
 Why it matters: An indemnity or liability for indirect losses and lost profits goes beyond what the Civil Code would give the other party and can exceed the value of the deal.
 
-Legal basis (to verify): KC, art. 471 — contractual liability; art. 361 — adequate causation and scope of damage (incl. lost profits).
+Legal basis (to verify): KC, art. 471 — contractual liability; art. 361 — adequate causation and scope of damage (incl. lost profits); art. 473 § 2 — liability for intentional damage cannot be excluded.
 
-Recommended edit: Each Party shall be liable for breach of this Agreement in accordance with the Polish Civil Code. Neither Party shall be liable for lost profits or indirect losses.
+Recommended edit: Each Party shall be liable for breach of this Agreement in accordance with the Polish Civil Code. Neither Party shall be liable for lost profits or indirect losses, except for damage caused intentionally.
 
-Keywords: EN — liability, indemnity, damages, lost profits, indirect loss, causation; PL — odpowiedzialność, odszkodowanie, szkoda, utracone korzyści, normalne następstwa, niewykonanie zobowiązania.
+Keywords: EN — liability, indemnity, damages, lost profits, indirect loss, causation, intentional damage; PL — odpowiedzialność, odszkodowanie, szkoda, utracone korzyści, normalne następstwa, niewykonanie zobowiązania, szkoda wyrządzona umyślnie.
 
 ## NDA-08 — Non-solicitation / non-compete
 

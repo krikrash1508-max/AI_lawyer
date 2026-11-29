@@ -1,18 +1,28 @@
 {
   "id": "nda_pl",
   "title": "NDA — company playbook (Poland)",
-  "version": "0.3.0",
+  "version": "0.5.1",
   "status": "draft — example rules, must be validated by a Polish lawyer (radca prawny)",
-  "our_side": "Disclosing and receiving party (mutual NDA preferred)",
+  "our_side": "Both parties disclose and receive information (mutual NDA).",
+  "scope": "Mutual NDAs only (ADR-0011). A one-way NDA is out of scope and is reviewed as if it were mutual.",
+  "our_company": {
+    "name": "Alfa Logistics sp. z o.o.",
+    "aliases": [
+      "Alfa Logistics",
+      "Alfa"
+    ],
+    "seat": "Warszawa",
+    "note": "Fictional company for the public demo and the test set (ADR-0012). Replace with your company before a pilot."
+  },
   "rules": [
     {
       "id": "NDA-01",
       "topic": "Governing law",
       "why": "Foreign law means our lawyers cannot assess the contract without outside counsel, and Polish mandatory rules (e.g. reduction of a contractual penalty) may not protect us.",
-      "standard": "Polish law.",
+      "standard": "Polish law. If the contract has no governing law clause and both parties have their seat in Poland, Polish law applies anyway (Rome I art. 4) — Review: confirm the seats and add the clause.",
       "red_flag": "Foreign law (e.g. English, German, US state law).",
       "suggested_edit": "This Agreement shall be governed by and construed in accordance with the laws of the Republic of Poland.",
-      "legal_basis": "Rome I Regulation (EC) 593/2008, art. 3 — the parties choose the governing law.",
+      "legal_basis": "Rome I Regulation (EC) 593/2008, art. 3 — the parties choose the governing law; art. 4 — applicable law in the absence of choice.",
       "keywords": {
         "en": [
           "governing law",
@@ -35,10 +45,10 @@
       "id": "NDA-02",
       "topic": "Jurisdiction / disputes",
       "why": "A foreign court or arbitration makes any dispute slow and expensive; a court at our seat keeps enforcement simple.",
-      "standard": "Common court competent for our registered seat in Poland.",
+      "standard": "Common court competent for our registered seat in Poland. Also acceptable: the court of the defendant's seat, or arbitration in Poland (e.g. the Court of Arbitration at the Polish Chamber of Commerce (SA KIG) or at Lewiatan). A Polish common court at the counterparty's seat is Review.",
       "red_flag": "Foreign courts or foreign arbitration.",
       "suggested_edit": "Any disputes arising out of this Agreement shall be resolved by the common court competent for the registered seat of [Our Company].",
-      "legal_basis": "Brussels I bis Regulation (EU) 1215/2012, art. 25; Polish Code of Civil Procedure (KPC), art. 1105 — choice of court.",
+      "legal_basis": "Polish Code of Civil Procedure (KPC), art. 46 § 1 — written choice of court between parties in Poland; for cross-border cases: Brussels I bis Regulation (EU) 1215/2012, art. 25 and KPC art. 1104 (choice of Polish courts); KPC art. 1105 — choice of foreign courts (red flag).",
       "keywords": {
         "en": [
           "jurisdiction",
@@ -89,9 +99,9 @@
       "id": "NDA-04",
       "topic": "Exclusions from Confidential Information",
       "why": "Without exclusions we could breach the NDA by using information that is public, already ours or received lawfully from someone else.",
-      "standard": "At least: public domain, already known, independently developed, lawfully received from a third party.",
+      "standard": "At least: public domain, already known, independently developed, lawfully received from a third party, and disclosed with the prior written consent of the Disclosing Party. Missing 'independently developed' or another item is Review. A duty to prove an exclusion (e.g. 'as the Receiving Party can show') is acceptable.",
       "red_flag": "No exclusions at all.",
-      "suggested_edit": "Confidential Information shall not include information which: (a) is or becomes publicly available other than through a breach of this Agreement; (b) was lawfully known to the Receiving Party before disclosure; (c) is independently developed by the Receiving Party; or (d) is lawfully received from a third party without a duty of confidentiality.",
+      "suggested_edit": "Confidential Information shall not include information which: (a) is or becomes publicly available other than through a breach of this Agreement; (b) was lawfully known to the Receiving Party before disclosure; (c) is independently developed by the Receiving Party; (d) is lawfully received from a third party without a duty of confidentiality; or (e) is disclosed with the prior written consent of the Disclosing Party.",
       "legal_basis": "UZNK, art. 11 sec. 2 — definition of a trade secret (information not generally known, protected by reasonable steps).",
       "keywords": {
         "en": [
@@ -139,25 +149,27 @@
     {
       "id": "NDA-06",
       "topic": "Contractual penalty (kara umowna)",
-      "why": "A kara umowna is due without proving damage, so a high or one-sided penalty is a real financial exposure; the court may reduce a grossly excessive penalty, but only in a dispute.",
+      "why": "A kara umowna is due without proving damage, so a high or one-sided penalty is a real financial exposure; if the contract also reserves damages above the penalty, the paying party bears both. The court may reduce a grossly excessive penalty, but only in a dispute.",
       "standard": "None, or mutual and not higher than PLN 100,000 per breach.",
-      "red_flag": "One-sided penalty or more than PLN 100,000 per breach.",
+      "red_flag": "One-sided penalty (worse if damages above the penalty are also reserved) or more than PLN 100,000 per breach.",
       "suggested_edit": "In the event of a breach of this Agreement, the breaching Party shall pay the other Party a contractual penalty of PLN 50,000 per breach. The aggrieved Party may claim damages exceeding the contractual penalty.",
-      "legal_basis": "KC, art. 483–484 — contractual penalty; art. 484 § 2 — the court may reduce a grossly excessive penalty.",
+      "legal_basis": "KC, art. 483–484 — contractual penalty; art. 484 § 1 — damages above the penalty only if the contract reserves them; art. 484 § 2 — the court may reduce a grossly excessive penalty.",
       "keywords": {
         "en": [
           "contractual penalty",
           "liquidated damages",
           "penalty amount",
           "reduction",
-          "grossly excessive"
+          "grossly excessive",
+          "damages exceeding the penalty"
         ],
         "pl": [
           "kara umowna",
           "zmniejszenie kary",
           "rażąco wygórowana",
           "odszkodowanie",
-          "zobowiązanie niepieniężne"
+          "zobowiązanie niepieniężne",
+          "odszkodowanie uzupełniające"
         ]
       }
     },
@@ -167,8 +179,8 @@
       "why": "An indemnity or liability for indirect losses and lost profits goes beyond what the Civil Code would give the other party and can exceed the value of the deal.",
       "standard": "Liability under general rules of the Polish Civil Code; no indemnities.",
       "red_flag": "Unlimited liability, indemnification for all losses, or liability for indirect losses.",
-      "suggested_edit": "Each Party shall be liable for breach of this Agreement in accordance with the Polish Civil Code. Neither Party shall be liable for lost profits or indirect losses.",
-      "legal_basis": "KC, art. 471 — contractual liability; art. 361 — adequate causation and scope of damage (incl. lost profits).",
+      "suggested_edit": "Each Party shall be liable for breach of this Agreement in accordance with the Polish Civil Code. Neither Party shall be liable for lost profits or indirect losses, except for damage caused intentionally.",
+      "legal_basis": "KC, art. 471 — contractual liability; art. 361 — adequate causation and scope of damage (incl. lost profits); art. 473 § 2 — liability for intentional damage cannot be excluded.",
       "keywords": {
         "en": [
           "liability",
@@ -176,7 +188,8 @@
           "damages",
           "lost profits",
           "indirect loss",
-          "causation"
+          "causation",
+          "intentional damage"
         ],
         "pl": [
           "odpowiedzialność",
@@ -184,7 +197,8 @@
           "szkoda",
           "utracone korzyści",
           "normalne następstwa",
-          "niewykonanie zobowiązania"
+          "niewykonanie zobowiązania",
+          "szkoda wyrządzona umyślnie"
         ]
       }
     },

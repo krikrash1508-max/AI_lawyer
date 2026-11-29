@@ -114,6 +114,70 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(parser.docx_to_text(buf.getvalue()), "1. Term\nValid for 3 years.")
 
 
+class Playbook040Test(unittest.TestCase):
+    """Playbook 0.4.0: NDA-01, NDA-02, NDA-04, NDA-06 after the review against Polish law (ADR-0011: mutual NDAs)."""
+
+    def finding(self, text, rule_id):
+        return {f["rule_id"]: f for f in engine.review(text, use_claude=False)["findings"]}[rule_id]
+
+    def test_missing_law_points_to_rome_i_art_4(self):
+        f = self.finding("1. Purpose\nThe Parties exchange information.", "NDA-01")
+        self.assertEqual(f["level"], "review")
+        self.assertIn("Rome I art. 4", f["explanation"])
+
+    def test_jurisdiction_levels(self):
+        cases = {
+            "Any dispute shall be resolved by the common court competent for the seat of the defendant.": "ok",
+            "Any dispute shall be resolved by the Court of Arbitration at the Polish Chamber of Commerce in Warsaw.": "ok",
+            "Any dispute shall be resolved by the common court competent for the registered seat of the Disclosing Party.": "review",
+            "Any dispute shall be resolved by the common court competent for the registered seat of Alfa.": "ok",
+            "Any dispute shall be resolved by the common court competent for the registered seat of Beta.": "review",
+            "Spory rozstrzygnie sąd powszechny właściwy dla siedziby Spółki.": "review",
+            "Any dispute shall be submitted to the courts of London.": "risk",
+        }
+        for text, level in cases.items():
+            self.assertEqual(self.finding("9. Disputes\n" + text, "NDA-02")["level"], level, text)
+
+    def test_exclusions_include_consent(self):
+        four = ("2. Confidential Information\nConfidential Information shall not include information which: "
+                "(a) is publicly available; (b) was known to the Receiving Party before disclosure; "
+                "(c) is independently developed; or (d) is lawfully received from a third party")
+        f = self.finding(four + ".", "NDA-04")
+        self.assertEqual(f["level"], "review")
+        self.assertIn("prior written consent", f["explanation"])
+        self.assertEqual(self.finding(four + "; or (e) is disclosed with the prior written consent of the Disclosing Party.",
+                                      "NDA-04")["level"], "ok")
+
+    def test_one_sided_penalty_with_extra_damages(self):
+        f = self.finding("6. Penalty\nThe Receiving Party shall pay a contractual penalty of PLN 20,000. "
+                         "The Disclosing Party may claim damages exceeding the penalty.", "NDA-06")
+        self.assertEqual(f["level"], "risk")
+        self.assertIn("484 § 1", f["explanation"])
+
+
+class PolishSamplesTest(unittest.TestCase):
+    """Polish mutual samples (docs/04_ai_prompts.md, test set). Only the rules where the rule-based engine already
+    matches the reference are locked here; the known mismatches are listed in 04_ai_prompts.md."""
+
+    MATCHING = {
+        "nda_pl_short": {"NDA-01": "review", "NDA-07": "ok", "NDA-08": "ok", "NDA-09": "ok", "NDA-10": "review"},
+        "nda_pl_tender": {"NDA-01": "ok", "NDA-02": "review", "NDA-07": "ok", "NDA-08": "ok", "NDA-09": "ok",
+                          "NDA-10": "review"},
+        "nda_pl_cooperation": {"NDA-01": "ok", "NDA-02": "review", "NDA-06": "ok", "NDA-07": "ok", "NDA-08": "ok", "NDA-09": "ok"},
+    }
+
+    def test_reference_levels(self):
+        for name, expected in self.MATCHING.items():
+            lv = levels(engine.review((APP / "samples" / (name + ".txt")).read_text(encoding="utf-8"), use_claude=False))
+            for rid, level in expected.items():
+                self.assertEqual(lv[rid], level, name + " " + rid)
+
+    def test_rodo_is_a_whole_word(self):
+        f = {x["rule_id"]: x for x in engine.review("3. Storage\nDane są przechowywane w bezpiecznym środowisku.",
+                                                     use_claude=False)["findings"]}
+        self.assertEqual(f["NDA-10"]["level"], "review")
+
+
 
 class RagTest(unittest.TestCase):
     """BM25 search over docs/rag/sources/ (ADR-0009)."""

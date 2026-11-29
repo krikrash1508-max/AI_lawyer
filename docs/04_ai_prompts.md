@@ -1,9 +1,9 @@
 ---
 title: LLM prompts
-version: 0.4.1
+version: 0.6.2
 status: draft
 owner: TBD
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # LLM prompts
@@ -13,12 +13,39 @@ updated: 2026-11-28
 |------|----------|-------------------------------|
 | `app/samples/nda_counterparty_v1.txt` | Fictional NDA: English law, London courts, perpetual confidentiality, one-sided kara umowna PLN 500,000, non-solicitation, 1 exception to CI | Red flag: NDA-01, 02, 03, 04, 06, 08; Review: NDA-05, 10; OK: NDA-07, 09 |
 | `app/samples/nda_counterparty_v2.txt` | The same NDA after negotiation: Polish law, 5 years, mutual penalty PLN 50,000, but indemnity added | Red flag: NDA-07; OK: NDA-01, 02, 03, 08 |
+| `app/samples/nda_pl_short.txt` | Fictional mutual NDA in Polish, short market template: no governing law or court clause, 3 years + trade secrets while they stay secret, 4 exclusions (no consent), whistleblower carve-out, penalty PLN 30,000 per breach + damages above it | Review: NDA-01, 02, 03, 04, 06, 10; OK: NDA-05, 07, 08, 09 |
+| `app/samples/nda_pl_tender.txt` | Fictional mutual NDA in Polish for a request for quotation: Polish law, court at the Disclosing Party's (counterparty's) seat, 5 years, exclusions without "independently developed", mutual penalty PLN 50,000, contact persons' names, e-mails and phones, no GDPR clause | Review: NDA-02, 04, 06, 10; OK: NDA-01, 03, 05, 07, 08, 09 |
+| `app/samples/nda_pl_cooperation.txt` | Fictional mutual NDA in Polish for a technology project: Polish law, court at the counterparty's seat, 5 years incl. information from before signing, "dane osobowe" in the definition but no GDPR clause, no penalty | Red flag: NDA-10; Review: NDA-02, 04; OK: NDA-01, 03, 05, 06, 07, 08, 09 |
 
-The reference was compiled by the team from the playbook, **not by a lawyer** — it needs review by a radca prawny. 10–20 anonymised NDAs are needed for a fair evaluation.
+**Our company** in every sample is **Alfa Logistics sp. z o.o.** — the `our_company` of the playbook ([ADR-0012](decisions/0012-our-company-in-playbook.md)); the reference for NDA-02 depends on it (court at Alfa's seat = OK, at the counterparty's seat = Review).
+
+The three `nda_pl_*` samples were written by the team from 3 public mutual NDA templates (2026-11-28, ADR-0011): the conditions were kept, the wording, parties and data are invented; the templates themselves are not in the repository. One-way templates were not used.
+
+The reference was compiled by the team from playbook 0.4.0, **not by a lawyer** — it needs review by a radca prawny. 10–20 anonymised NDAs are needed for a fair evaluation (5 now).
+
+### Rule-based engine on the test set (2026-11-28)
+
+| Sample | Match with reference | Mismatches (reference → engine) |
+|--------|----------------------|---------------------------------|
+| v1, v2 | 10/10 rules checked by autotests | — |
+| `nda_pl_short` | 7/10 | NDA-04 Review → Red flag; NDA-05 OK → Review; NDA-06 Review → Red flag |
+| `nda_pl_tender` | 6/10 | NDA-03 OK → Review; NDA-04 Review → Red flag; NDA-05 OK → Review; NDA-06 Review → Red flag |
+| `nda_pl_cooperation` | 6/10 | NDA-03 OK → Review; NDA-04 Review → Red flag; NDA-05 OK → Review; NDA-10 Red flag → OK |
+
+**Polish samples: 19/30 (63%)** (18/30 before `our_company` fixed NDA-02 in `nda_pl_cooperation`). Cause: the regular expressions are written mostly for English (exclusions "nie stanowią / nie są", "lat", "ujawnienie wymagane przepisami", "Strona Otrzymująca" in a mutual NDA are not recognised); NDA-10 treats "dane osobowe" in the definition as a GDPR clause. Some matches are accidental (in `nda_pl_short` NDA-02 and NDA-03 quote the wrong clause). Fixed on the way: NDA-10 no longer matches "RODO" inside "środowisku".
+
+**Better recognition of Polish text in the rule-based engine is not planned** (decision of 2026-11-28). The mismatches above stay known limitations of the demo mode.
 
 ## Prompt versions
 
-### prompt-v1 — 2026-11-24
+### prompt-v2 — 2026-11-28
+- **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md) + playbook 0.5.0 in the `<playbook>` tag.
+- **What changed (vs v1):** the playbook now carries `our_company` ([ADR-0012](decisions/0012-our-company-in-playbook.md)); the prompt explains it in "Inputs" and adds a rule of conduct: judge every clause from our company's position; a court at a party's seat is ours only if that party is `our_company` by name or alias, otherwise NDA-02 is `review`.
+- **Why:** without it the model has to guess which party is ours; in `nda_pl_cooperation.txt` the court is at the counterparty's seat.
+- **Result on the test set:** ⬜ not run (no API key in the development environment). Expected effect: NDA-02 correct on `nda_pl_tender` and `nda_pl_cooperation`.
+- **Next step:** run v2 on all five samples and record accuracy per rule here.
+
+### prompt-v1 — 2026-11-24 (superseded by prompt-v2)
 - **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md) (file body = system prompt) + playbook `app/playbooks/nda_pl.json` in the `<playbook>` tag. Called from `app/engine/llm.py`.
 - **Model:** `claude-sonnet-5-5`, effort `low` (ADR-0010, 2026-11-28; until then `claude-opus-5-5`, effort `high`), structured output (finding JSON schema), server-side fallback if the model refuses. The prompt text is unchanged; the playbook is sent without `keywords`.
 - **What changed:** first version.
@@ -28,8 +55,8 @@ The reference was compiled by the team from the playbook, **not by a lawyer** �
   - when in doubt — `review`, not a guess;
   - personal data is already masked, placeholders are preserved;
   - Polish law as the frame; foreign law is only flagged.
-- **Result on the test set:** ⬜ not run (no API key in the development environment). Baseline — rule-based engine: 10/10 rules match the reference on v1 and v2 (`python3 -m unittest discover -s app/tests`).
-- **Next step:** run prompt-v1 with Sonnet 5.5 `low` on both samples, compare with the reference, record accuracy and errors here; if red flags are missed, try effort `medium` (`AI_LAWYER_EFFORT`).
+- **Result on the test set:** ⬜ not run (no API key in the development environment). Baseline — rule-based engine: 10/10 rules on v1 and v2, 18/30 on the three Polish samples (see "Rule-based engine on the test set").
+- **Next step:** run prompt-v1 with Sonnet 5.5 `low` on all five samples, compare with the reference, record accuracy and errors here; if red flags are missed, try effort `medium` (`AI_LAWYER_EFFORT`).
 
 ## NotebookLM prompt versions (RAG knowledge base)
 
@@ -104,8 +131,12 @@ Skip empty sections. Answer in the language of the question (English or Polish).
 --- end ---
 ```
 
-- **Result on the test set:** ⬜ not run — run [test-questions.md](rag/test-questions.md) (Q1–Q18) and record the score here.
-- **What to watch in the first run:** Q14 (partial answer), Q16 (clause check), Q17 (personal data), Q18 (out of scope).
+- **Result on the test set (2026-11-29, 25 sources: 10 official PDFs + 9 Markdown + 6 samples):** **14 / 18 correct, 4 partly, 0 wrong** — details in [test-questions.md](rag/test-questions.md).
+  - Worked: clause check (Q16), personal data (Q17), out of scope (Q18), no case law (Q13), refusal to draft (Q15), playbook rules (Q6–Q9), samples (Q11).
+  - Weak spots: wrong article numbers (Q2: Directive art. 4 instead of art. 2(1), KC art. 72 instead of 72¹); wrong rule ID and categorical answer (Q14); missed NDA-04 Review in sample v1 (Q10); Brussels I bis art. 25 not cited (Q4).
+  - Test set issues found: Q12 is answerable from the official KC PDF (no longer a trap); Q10 expected answer lacked NDA-05; Q1–Q6 first said "playbook not in the sources" — the Markdown sources were still processing.
+  - Error found in our sources: the notebook cited KPC art. 1104 for choosing Polish courts; our excerpt and playbook NDA-02 had art. 1105 (choice of foreign courts) — fixed in playbook 0.5.1.
+- **Next version (`notebooklm-v3`) should:** check that the rule ID matches the topic; always add "Not in the sources: …" in partial answers; never present a prompt rule as a playbook rule; quote article numbers exactly as in the source; mention scope (mutual NDAs) and our company from playbook 0.5.0.
 
 ## Built-in source search (no LLM)
 Klauzula AI attaches 2–3 verbatim excerpts to each finding with BM25 keyword search over the same library (`app/engine/rag.py`). It has no prompt and generates nothing (NFR-008). Query per finding = playbook rule topic + bilingual keywords (`keywords.en` / `keywords.pl` in `app/playbooks/nda_pl.json`) + `legal_basis`. Quality is checked by the `RagTest` autotests.

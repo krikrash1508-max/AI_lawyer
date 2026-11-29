@@ -1,0 +1,30 @@
+UMOWA O ZACHOWANIU POUFNOŚCI
+(fikcyjny wzór do testów — wszystkie nazwy i dane są zmyślone; na podstawie typowego NDA do zapytania ofertowego)
+
+zawarta w Katowicach pomiędzy:
+Gamma Termo sp. z o.o., KRS 0000000000, NIP 000-000-00-00, reprezentowaną przez Prezesa Zarządu Adama Przykładowego („Strona Ujawniająca”),
+a
+Alfa Logistics sp. z o.o., KRS 0000000000, NIP 000-000-00-00 („Strona Otrzymująca”).
+
+Zważywszy, że Strona Otrzymująca przygotowuje ofertę na wykonanie prototypów obudowy urządzenia wentylacyjnego w odpowiedzi na zapytanie ofertowe Strony Ujawniającej, a pełny opis przedmiotu zamówienia stanowi tajemnicę przedsiębiorstwa, Strony postanawiają, co następuje:
+
+§ 1. Przedmiot umowy
+Każda ze Stron zobowiązuje się zachować w tajemnicy Informacje Poufne drugiej Strony, nie ujawniać ich Osobom Trzecim bez uprzedniej pisemnej zgody drugiej Strony i nie wykorzystywać ich w innym celu niż przygotowanie oferty. Osobami Uprawnionymi są członkowie organów, pracownicy, współpracownicy oraz doradcy prawni i biznesowi Stron, jeżeli dostęp jest im niezbędny. Każda ze Stron odpowiada za Osoby Uprawnione jak za własne działania.
+
+§ 2. Informacje Poufne
+Informacjami Poufnymi są wszelkie informacje finansowe, techniczne, operacyjne i handlowe przekazane w ramach Umowy w jakiejkolwiek formie. Informacjami Poufnymi nie są informacje: (a) dostępne publicznie lub które staną się publicznie dostępne bez naruszenia Umowy; (b) które w chwili ujawnienia były już w posiadaniu Strony i nie były objęte obowiązkiem poufności; (c) otrzymane zgodnie z prawem od osób trzecich bez naruszenia obowiązku poufności; (d) co do których Strona oświadczy na piśmie, że nie uznaje ich za poufne. Ujawnienie wymagane przepisami prawa, na wezwanie sądu lub organu albo w wykonaniu obowiązków informacyjnych spółki publicznej nie narusza Umowy, jeżeli Strona przed ujawnieniem zawiadomi drugą Stronę o jego zakresie i celu.
+
+§ 3. Ochrona informacji
+Strony przechowują Informacje Poufne w bezpiecznym środowisku i nie kopiują ich poza potrzeby przygotowania oferty. Na żądanie Strony Ujawniającej Strona Otrzymująca niezwłocznie zwróci otrzymane materiały, zniszczy ich kopie i usunie je ze swoich systemów, z zastrzeżeniem prawa do zachowania materiałów w celach dowodowych.
+
+§ 4. Odpowiedzialność
+W razie naruszenia Umowy druga Strona może żądać natychmiastowego zaniechania naruszeń i usunięcia ich skutków. Za każde udokumentowane naruszenie obowiązku poufności Strona, która się go dopuściła, zapłaci drugiej Stronie karę umowną w wysokości 50 000 zł w terminie 7 dni od wezwania do zapłaty.
+
+§ 5. Kontakt
+Osobą do kontaktów ze strony Strony Ujawniającej jest Pani Ewa Przykładowa, e-mail: ewa.przykladowa@example.com, tel. +48 600 200 300. Osobą do kontaktów ze strony Strony Otrzymującej jest Pan Piotr Testowy, e-mail: piotr.testowy@example.org.
+
+§ 6. Czas trwania
+Obowiązek zachowania poufności trwa do wcześniejszej z dat: pisemnego zwolnienia Strony z tego obowiązku albo upływu 5 lat od dnia zawarcia Umowy.
+
+§ 7. Prawo właściwe i spory
+Umowa podlega prawu polskiemu. Spory Strony będą starały się rozwiązać w drodze negocjacji, a w razie ich niepowodzenia rozstrzygnie je sąd powszechny właściwy dla siedziby Strony Ujawniającej.

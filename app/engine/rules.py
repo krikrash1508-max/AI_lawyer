@@ -16,6 +16,7 @@ FOREIGN_LAW = re.compile(
     re.I,
 )
 POLISH = re.compile(r"Poland|Polish|polsk|Rzeczypospolitej", re.I)
+POLISH_ARBITRATION = re.compile(r"Polish Chamber of Commerce|Krajowej Izbie Gospodarczej|\bKIG\b|Lewiatan", re.I)
 FOREIGN_COURT = re.compile(r"courts? of (London|England|Berlin|Paris|Zurich|New York|Dublin|Vienna)|LCIA|ICC arbitration|Swiss Chambers", re.I)
 NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
              "eight": 8, "nine": 9, "ten": 10, "fifteen": 15, "twenty": 20}
@@ -56,7 +57,9 @@ def _governing_law(rule, clauses):
     pat = r"governed by|governing law|prawo właściwe|podlega prawu"
     c = _find(clauses, pat)
     if not c:
-        return _finding(rule, "review", missing=True, explanation="No governing law clause found.")
+        return _finding(rule, "review", missing=True, explanation=(
+            "No governing law clause found. If both parties have their seat in Poland, Polish law applies "
+            "anyway (Rome I art. 4) — confirm the seats and add the clause."))
     q = _sentence(c["text"], pat)
     if FOREIGN_LAW.search(q):
         return _finding(rule, "risk", c, q, "Foreign law chosen; playbook requires Polish law.")
@@ -73,7 +76,19 @@ def _jurisdiction(rule, clauses):
     q = _sentence(c["text"], pat)
     if FOREIGN_COURT.search(q):
         return _finding(rule, "risk", c, q, "Disputes go to a foreign forum — costly for us.")
-    if POLISH.search(q) or re.search(r"registered seat|common court|Warsaw|Warszaw", q, re.I):
+    if POLISH_ARBITRATION.search(q):
+        return _finding(rule, "ok", c, q, "Arbitration in Poland — acceptable under the playbook.")
+    if re.search(r"defendant|pozwan", q, re.I):
+        return _finding(rule, "ok", c, q, "Court of the defendant's seat — acceptable under the playbook.")
+    seat = re.search(r"(?:seat|siedzib\w*)\s+(?:of\s+)?(.{1,80})", q, re.I)
+    if seat:
+        ours = rule.get("our_company") or {}
+        names = [ours.get("name", "")] + ours.get("aliases", [])
+        if any(n and re.search(r"\b" + re.escape(n) + r"\b", seat.group(1)) for n in names):
+            return _finding(rule, "ok", c, q, "Court at our seat ({}) — matches the playbook.".format(ours.get("name")))
+        return _finding(rule, "review", c, q, "Court at the seat of another party, not {} — the playbook prefers "
+                        "our seat (Review).".format(ours.get("name") or "our company"))
+    if POLISH.search(q) or re.search(r"common court|sąd powszechny", q, re.I):
         return _finding(rule, "ok", c, q, "Polish court — matches the playbook.")
     return _finding(rule, "review", c, q, "Forum is unclear — check manually.")
 
@@ -107,10 +122,15 @@ def _exclusions(rule, clauses):
         "already known": r"known to|in (its|the) possession|prior to disclosure|before disclosure",
         "independently developed": r"independently developed",
         "received from a third party": r"third party",
+        "disclosed with prior written consent": r"consent|zgod",
     }
-    present = [k for k, p in checks.items() if re.search(p, c["text"], re.I)]
+    # Look only at the text from the exclusions wording onwards, so that "consent" or "third party"
+    # elsewhere in the clause is not counted as an exclusion.
+    start = re.search(r"shall not include|does not include|exclusions|nie obejmuj|shall not apply to", c["text"], re.I)
+    tail = c["text"][start.start():] if start else c["text"]
+    present = [k for k, p in checks.items() if re.search(p, tail, re.I)]
     absent = [k for k in checks if k not in present]
-    if len(present) >= 4:
+    if not absent:
         return _finding(rule, "ok", c, q, "All standard exclusions present.")
     level = "risk" if len(present) <= 1 else "review"
     return _finding(rule, level, c, q, "Missing exclusions: " + ", ".join(absent) + ".")
@@ -140,7 +160,9 @@ def _penalty(rule, clauses):
     if amount and amount > 100000:
         problems.append("PLN {:,} exceeds the PLN 100,000 limit".format(amount))
     if one_sided:
-        problems.append("penalty binds only one Party")
+        extra = re.search(r"exceed|above the|in addition to|przewyższ|uzupełniaj", c["text"], re.I)
+        problems.append("penalty binds only one Party" +
+                        (", and damages above the penalty are also reserved (KC art. 484 § 1)" if extra else ""))
     if problems:
         text = "; ".join(problems)
         return _finding(rule, "risk", c, q, text[0].upper() + text[1:] + ".")
@@ -173,7 +195,7 @@ def _return(rule, clauses):
 
 
 def _gdpr(rule, clauses):
-    pat = r"personal data|GDPR|RODO|2016/679|dane osobowe"
+    pat = r"personal data|GDPR|\bRODO\b|2016/679|dane osobowe"
     c = _find(clauses, pat)
     if not c:
         return _finding(rule, "review", missing=True, explanation="No personal data (GDPR) clause.")
@@ -197,6 +219,8 @@ LEVEL_ORDER = {"risk": 0, "review": 1, "ok": 2}
 
 
 def check(clauses, playbook):
-    findings = [EVALUATORS[r["id"]](r, clauses) for r in playbook["rules"] if r["id"] in EVALUATORS]
+    # Each rule also sees our company (ADR-0012) — NDA-02 compares the court's seat with it.
+    findings = [EVALUATORS[r["id"]](dict(r, our_company=playbook.get("our_company")), clauses)
+                for r in playbook["rules"] if r["id"] in EVALUATORS]
     findings.sort(key=lambda f: (LEVEL_ORDER[f["level"]], f["rule_id"]))
     return findings
