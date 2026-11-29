@@ -1,7 +1,7 @@
 {
   "id": "nda_pl",
   "title": "NDA — company playbook (Poland)",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "status": "draft — example rules, must be validated by a Polish lawyer (radca prawny)",
   "our_side": "Both parties disclose and receive information (mutual NDA).",
   "scope": "Mutual NDAs only (ADR-0011). A one-way NDA is out of scope and is reviewed as if it were mutual.",
@@ -99,8 +99,8 @@
       "id": "NDA-04",
       "topic": "Exclusions from Confidential Information",
       "why": "Without exclusions we could breach the NDA by using information that is public, already ours or received lawfully from someone else.",
-      "standard": "At least: public domain, already known, independently developed, lawfully received from a third party, and disclosed with the prior written consent of the Disclosing Party. Missing 'independently developed' or another item is Review. A duty to prove an exclusion (e.g. 'as the Receiving Party can show') is acceptable.",
-      "red_flag": "No exclusions at all.",
+      "standard": "At least: public domain, already known, independently developed, lawfully received from a third party, and disclosed with the prior written consent of the Disclosing Party. Two to four of these items (e.g. no 'independently developed') is Review. A duty to prove an exclusion (e.g. 'as the Receiving Party can show') is acceptable.",
+      "red_flag": "No exclusions, or only one (e.g. only the public-domain exclusion).",
       "suggested_edit": "Confidential Information shall not include information which: (a) is or becomes publicly available other than through a breach of this Agreement; (b) was lawfully known to the Receiving Party before disclosure; (c) is independently developed by the Receiving Party; (d) is lawfully received from a third party without a duty of confidentiality; or (e) is disclosed with the prior written consent of the Disclosing Party.",
       "legal_basis": "UZNK, art. 11 sec. 2 — definition of a trade secret (information not generally known, protected by reasonable steps).",
       "keywords": {
@@ -126,7 +126,7 @@
       "topic": "Disclosure required by law",
       "why": "Courts and authorities can order us to disclose documents; without this exception obeying the law would be a breach of the NDA.",
       "standard": "Disclosure allowed if required by law or a competent authority, with prior notice where lawful.",
-      "red_flag": "No such exception.",
+      "red_flag": "None. A missing exception is Review: add the clause.",
       "suggested_edit": "The Receiving Party may disclose Confidential Information to the extent required by law or by a decision of a competent court or authority, provided that it notifies the Disclosing Party in advance where legally permitted.",
       "legal_basis": "Statutory duties to disclose, e.g. KPC art. 248 (duty to produce documents to the court).",
       "keywords": {
@@ -231,7 +231,7 @@
       "topic": "Return or destruction of information",
       "why": "Without a return / destruction clause the other party may keep our information after the talks end.",
       "standard": "Return or destroy on request or at termination; archival copies allowed if required by law.",
-      "red_flag": "Missing.",
+      "red_flag": "None. A missing clause is Review: add the clause.",
       "suggested_edit": "Upon the Disclosing Party's written request or termination of this Agreement, the Receiving Party shall return or destroy all Confidential Information, except copies it is required to retain by law.",
       "legal_basis": "KC, art. 353¹ — freedom of contract; statutory retention duties (e.g. accounting records).",
       "keywords": {
@@ -255,7 +255,7 @@
       "topic": "Personal data (GDPR / RODO)",
       "why": "If personal data is exchanged, GDPR requires a legal basis and, for processing on our behalf, a data processing agreement.",
       "standard": "Clause on personal data under Regulation (EU) 2016/679, or a statement that no personal data is shared.",
-      "red_flag": "Missing when personal data may be exchanged.",
+      "red_flag": "None. A missing clause is Review: add the clause, or a statement that no personal data is shared.",
       "suggested_edit": "If Confidential Information includes personal data, the Parties shall process it in accordance with Regulation (EU) 2016/679 (GDPR) and, where required, conclude a data processing agreement.",
       "legal_basis": "GDPR (RODO), art. 6 and 28; Polish Personal Data Protection Act of 10 May 2018.",
       "keywords": {
