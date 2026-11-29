@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import engine  # noqa: E402
-from engine import limits, parser, report  # noqa: E402
+from engine import limits, parser, redline, report  # noqa: E402
 
 APP_DIR = Path(__file__).resolve().parent
 STATIC = APP_DIR / "static"
@@ -148,6 +148,20 @@ class Handler(BaseHTTPRequestHandler):
                                       {"Content-Disposition": 'attachment; filename="klauzula-report.md"'})
                 return self._send(200, report.to_word_html(review, decisions, verdict), "application/msword",
                                   {"Content-Disposition": 'attachment; filename="klauzula-report.doc"'})
+            if self.path == "/api/contract":
+                # The contract with the accepted edits as a .docx with Word track changes (FR-012, FR-025).
+                # The round's files come again (nothing is stored); an uploaded .docx is edited in place.
+                docs = documents(payload)
+                if docs:
+                    for d, f in zip(docs, payload["files"]):
+                        d["docx"] = base64.b64decode(f["file_b64"]) if d["filename"].lower().endswith(".docx") else None
+                else:
+                    docs = [{"filename": payload.get("filename", ""), "text": document_text(payload)}]
+                name, body, ctype, not_placed = redline.to_docx(
+                    docs, payload["review"], payload.get("decisions", {}), payload.get("style") != "clean")
+                return self._send(200, body, ctype, {
+                    "Content-Disposition": 'attachment; filename="{}"'.format(name),
+                    "X-Not-Placed": json.dumps(["{} — {}".format(*x) for x in not_placed])})
             return self._send(404, {"error": "Not found"})
         except (ValueError, KeyError) as exc:
             return self._send(400, {"error": str(exc)})

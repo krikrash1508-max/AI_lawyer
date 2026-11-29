@@ -8,6 +8,7 @@ let current = null;      // review of the current round
 let decisions = {};      // rule_id -> {decision, edit}
 let verdict = "";        // "sign" | "edits" — the lawyer's decision for this round
 let samples = null;
+let source = null;       // the files of the current round — sent again to build the contract with edits
 
 async function api(path, body) {
   const res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
@@ -31,6 +32,7 @@ async function runReview(payload, nextRound = false) {
   if (nextRound && current) payload.previous = { round: current.round, clauses: current.clauses, findings: current.findings };
   try {
     current = await api("/api/review", payload);
+    source = payload.files ? { files: payload.files } : { text: payload.text, filename: payload.filename };
     decisions = {};
     verdict = "";
     renderReview();
@@ -348,6 +350,7 @@ function renderDecision() {
   $("#dp-hint").textContent = `${accepted} edit${accepted === 1 ? "" : "s"} accepted` + (openRisk ? ` · ${openRisk} red flag${openRisk === 1 ? "" : "s"} without an accepted edit` : "") + ". You decide.";
   document.querySelectorAll(".verdict").forEach((b) => b.classList.toggle("primary", b.dataset.verdict === verdict));
   $("#dp-out").hidden = !verdict;
+  $("#contract-hint").textContent = `Contract with ${accepted} accepted edit${accepted === 1 ? "" : "s"}:`;
   $("#next-round").hidden = verdict !== "edits";
   if (verdict === "sign") {
     $("#dp-result").innerHTML = "<strong>Ready for signing.</strong> " +
@@ -365,6 +368,23 @@ document.querySelectorAll("[data-export]").forEach((b) => b.addEventListener("cl
   const res = await fetch("/api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ review: current, decisions, verdict, format: fmt }) });
   const blob = await res.blob();
   const name = `klauzula-report-round${current.round}.${fmt === "md" ? "md" : "doc"}`;
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+  a.click();
+  URL.revokeObjectURL(a.href);
+}));
+
+// The contract with the accepted edits as a .docx with Word track changes (author "Alpha Logistics"),
+// placed on the original text (real names, not placeholders); an uploaded .docx keeps its formatting.
+document.querySelectorAll("[data-contract]").forEach((b) => b.addEventListener("click", async () => {
+  const res = await fetch("/api/contract", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...source, review: current, decisions, style: b.dataset.contract }) });
+  if (!res.ok) { alert((await res.json().catch(() => ({}))).error || "Server error " + res.status); return; }
+  const name = (/filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "") || [])[1] || "contract.docx";
+  const notPlaced = JSON.parse(res.headers.get("X-Not-Placed") || "[]");
+  const note = $("#contract-note");
+  note.textContent = notPlaced.length ? `Not placed automatically — add by hand in Word: ${notPlaced.join("; ")}.` : "";
+  note.hidden = !notPlaced.length;
+  const blob = await res.blob();
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
   a.click();
   URL.revokeObjectURL(a.href);

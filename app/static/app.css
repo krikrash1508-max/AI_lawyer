@@ -195,3 +195,4 @@ table.pb { border-collapse: collapse; width: 100%; font-size: .88rem; }
 .obs .meta { font: .75rem var(--font-mono); color: var(--muted); }
 .obs blockquote { margin: 4px 0; font-family: var(--font-doc); font-style: italic; }
 .obs p { margin: 4px 0 0; font-size: .9rem; }
+.contract-dl { align-items: center; margin-top: 8px; }

@@ -1,6 +1,6 @@
 ---
 title: Requirements and specification v0.2
-version: 0.7.0
+version: 0.9.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -49,7 +49,8 @@ Process: TO-BE from [03_architecture.md](03_architecture.md), section 2. v0.2 sc
 | FR-024 | Observations outside the playbook: gaps left in the template that no rule is about (term of the Agreement, Purpose, dates, `[●]`, `_____`) and, in Claude mode, other points (missing annexes, inconsistent names) are listed for the lawyer without a level and without an edit from the Product; such gaps are never filled by the Product. The lawyer can edit the quoted text right in the observation card and accept it — the wording then goes into "Edits to send to the counterparty" in the report. A rule deals only with its own subject (e.g. NDA-03 — survival of confidentiality, not the Agreement's term) (prompt-v4) | F3 | Must | ✅ gaps — both modes; other points — Claude mode, not run on the test set |
 | FR-015 | "Any red flags?" decision block: number of red flags, accepted edits and flags without an edit; two buttons — "ready for signing" / "send edits to the counterparty". The Product does not decide on its own | F4 | Must | ✅ |
 | FR-011 | Report export: lawyer's decision, summary, legal provisions, decision table; with "send edits" — an "Edits to send to the counterparty" section for the business. Word (.doc), Markdown | F4 | Must | ✅ |
-| FR-012 | Export edits as track changes in .docx | F4 | Should | ⬜ |
+| FR-012 | Export edits as track changes in .docx: real Word revisions (`w:ins` / `w:del`), author "Alpha Logistics"; an uploaded .docx is edited in place and keeps its formatting; pasted text / .txt becomes a plain .docx | F4 | Should | ✅ (via FR-025) |
+| FR-025 | Download the contract with the accepted edits (findings and observations) applied to the original, unmasked text: .docx "with track changes" (FR-012) or "clean"; a contract with annexes — a .zip with one .docx per file. A quote is replaced in its clause; "delete" removes the clause with its heading; a missing clause goes to the end of the main contract; edits that cannot be placed are shown under the buttons | F4 | Must | ✅ |
 | FR-016 | Upload a new version from the report screen as the next round (Round 2, 3…) | F5 | Must | ✅ |
 | FR-009 | Clause changes since the previous round: added / removed / modified, word-level diff directly in the contract text | F5 | Must | ✅ |
 | FR-010 | Risk changes since the previous round (New risk / Improved) — from the findings of the same mode (rules or Claude) | F5 | Must | ✅ |
