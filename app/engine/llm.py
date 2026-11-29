@@ -2,7 +2,7 @@
 
 Enabled only when the `anthropic` package is installed and credentials are available
 (ANTHROPIC_API_KEY or `ant auth login`). Text is masked before it is sent.
-Instructions for the model live in skills/nda-review/SKILL.md (prompt-v4.1 in docs/04_ai_prompts.md).
+Instructions for the model live in skills/nda-review/SKILL.md (prompt-v4.2 in docs/04_ai_prompts.md).
 Edits are drafted over the counterparty's own text; the server checks them against the playbook
 (edit_warning) — the model never has the last word on numbers.
 
@@ -42,10 +42,12 @@ FINDING_SCHEMA = {
                     "explanation": {"type": "string"},
                     "suggested_edit": {"type": "string"},
                     "edit_type": {"type": "string", "enum": EDIT_TYPES},
+                    # prompt-v4.2: title of a new clause (add_clause), without the number; "" otherwise
+                    "clause_title": {"type": "string"},
                     "note_for_counterparty": {"type": "string"},
                 },
                 "required": ["rule_id", "level", "missing", "clause_ref", "quote", "explanation", "suggested_edit",
-                             "edit_type", "note_for_counterparty"],
+                             "edit_type", "clause_title", "note_for_counterparty"],
                 "additionalProperties": False,
             },
         },

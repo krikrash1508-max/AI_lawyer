@@ -8,7 +8,7 @@ import json
 import time
 from pathlib import Path
 
-from . import compare, llm, masking, observations, parser, rag, rules
+from . import compare, llm, masking, new_clause, observations, parser, rag, rules
 
 PLAYBOOK_DIR = Path(__file__).resolve().parents[1] / "playbooks"
 
@@ -76,6 +76,8 @@ def review(text, filename="", playbook_id="nda_pl", use_claude=None, previous=No
             model_obs = []
     if findings is None:
         findings = rules.check(clauses, playbook)
+    # A new clause gets its number and a heading in the contract's style (FR-025).
+    new_clause.annotate(findings, clauses, documents[0]["text"] if documents else text, playbook)
 
     # Polish law: every finding carries the legal basis of its playbook rule and 2–3 verbatim
     # excerpts from the source library found by BM25 search (ADR-0009) — never from the model.

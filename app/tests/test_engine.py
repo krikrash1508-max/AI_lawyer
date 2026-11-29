@@ -650,6 +650,63 @@ class TrackChangesDocxTest(unittest.TestCase):
         self.assertIsNotNone(new_p[0].find("{0}pPr/{0}ind".format(Wn)))  # same indent as the other items
         self.assertIsNotNone(new_p[0].find("{0}pPr/{0}rPr/{0}ins".format(Wn)))  # inserted paragraph mark
 
+class NewClauseHeadingTest(unittest.TestCase):
+    """A new clause: numbered after the last clause, with a title, before the signature block (FR-025)."""
+    EN = ("MUTUAL NON-DISCLOSURE AGREEMENT\nbetween Alfa Logistics sp. z o.o. and Beta Ltd.\n"
+          "1. Purpose\nThe Parties will discuss a cooperation.\n"
+          "2. Governing Law\nThis Agreement shall be governed by the laws of the Republic of Poland.\n"
+          "IN WITNESS WHEREOF the Parties have executed this Agreement as of the date first above written.\n"
+          "For and on behalf of Alfa Logistics")
+
+    def _download(self, text, accept=None):
+        from engine import redline
+        r = engine.review(text, use_claude=False)
+        adds = [f for f in r["findings"] if f["edit_type"] == "add_clause"]
+        chosen = adds if accept is None else [adds[i] for i in accept]
+        docs, not_placed, _ = redline.apply([{"filename": "a.txt", "text": text}], r,
+                                            {f["rule_id"]: {"decision": "accepted", "edit": ""} for f in chosen})
+        self.assertEqual(not_placed, [])
+        return adds, "".join(t for op, t in docs[0]["segments"] if op != "-")
+
+    def test_review_numbers_new_clauses_with_titles(self):
+        adds, _ = self._download(self.EN, accept=[])
+        heads = [f["suggested_edit"].split("\n")[0] for f in adds]
+        self.assertEqual(heads[0][:2], "3.")
+        self.assertEqual([h.split(".")[0] for h in heads], [str(n) for n in range(3, 3 + len(adds))])
+        self.assertIn("8. Personal Data", heads)  # NDA-10 title from the playbook
+
+    def test_several_new_clauses_before_in_witness(self):
+        """User request 2026-11-29: new sections go before "IN WITNESS WHEREOF…", numbered, with a title."""
+        adds, out = self._download(self.EN, accept=[1, 5])  # the lawyer accepts only two of them
+        self.assertLess(out.index("3. Dispute Resolution"), out.index("4. Personal Data"))
+        self.assertLess(out.index("4. Personal Data"), out.index("IN WITNESS WHEREOF"))
+        self.assertGreater(out.index("3. Dispute Resolution"), out.index("Republic of Poland."))
+
+    def test_numbered_signature_clause_moves_down(self):
+        text = self.EN.replace("IN WITNESS WHEREOF", "3. Signatures\nIN WITNESS WHEREOF")
+        adds, out = self._download(text, accept=[0, 1])
+        self.assertTrue(adds[0]["suggested_edit"].startswith("3. "))
+        self.assertLess(out.index("4. Dispute Resolution"), out.index("5. Signatures"))
+        self.assertNotIn("3. Signatures", out)
+
+    def test_polish_style_and_upper_case(self):
+        text = ("UMOWA O ZACHOWANIU POUFNOŚCI\nzawarta pomiędzy Alfa Logistics sp. z o.o. a Beta sp. z o.o.\n"
+                "§ 1. CEL\nStrony prowadzą rozmowy o współpracy i wymieniają informacje poufne.\n"
+                "§ 2. PRAWO WŁAŚCIWE\nUmowa podlega prawu polskiemu, a spory rozstrzyga sąd właściwy.\n"
+                "Podpisy Stron:\nza Alfa Logistics sp. z o.o.")
+        adds, out = self._download(text)
+        nda10 = next(f for f in adds if f["rule_id"] == "NDA-10")
+        self.assertTrue(re.match(r"§ \d+\. DANE OSOBOWE\n", nda10["suggested_edit"]), nda10["suggested_edit"])
+        self.assertLess(out.index("DANE OSOBOWE"), out.index("Podpisy Stron"))
+
+    def test_heading_helpers(self):
+        from engine import new_clause
+        self.assertEqual(new_clause.with_heading("9. Survival\nText.", 3, "x", ("{n}. ", False)), "3. Survival\nText.")
+        self.assertEqual(new_clause.with_heading("Text.", 3, "Personal Data", ("{n}) ", False)), "3) Personal Data\nText.")
+        self.assertEqual(new_clause.language("Strony zobowiązują się zachować poufność."), "pl")
+        self.assertEqual(new_clause.language("The Parties shall keep it confidential."), "en")
+
+
 class PromptV4Test(unittest.TestCase):
     """prompt-v4: a gap no rule is about is an observation; edits use the contract's own terms."""
     CONTRACT = ("Mutual NDA between Alfa Logistics sp. z o.o. and Beta Ltd. (each the \"Owner\" of its information).\n"
