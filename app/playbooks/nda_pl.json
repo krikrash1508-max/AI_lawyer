@@ -1,8 +1,8 @@
 {
   "id": "nda_pl",
   "title": "NDA — company playbook (Poland)",
-  "version": "0.6.0",
-  "status": "draft — example rules, must be validated by a Polish lawyer (radca prawny)",
+  "version": "0.6.1",
+  "status": "draft — example rules, must be validated by a Polish attorney-at-law",
   "our_side": "Both parties disclose and receive information (mutual NDA).",
   "scope": "Mutual NDAs only (ADR-0011). A one-way NDA is out of scope and is reviewed as if it were mutual.",
   "our_company": {
@@ -11,7 +11,7 @@
       "Alfa Logistics",
       "Alfa"
     ],
-    "seat": "Warszawa",
+    "seat": "Warsaw",
     "note": "Fictional company for the public demo and the test set (ADR-0012). Replace with your company before a pilot."
   },
   "rules": [
@@ -53,10 +53,10 @@
         "pl": "Rozstrzyganie sporów"
       },
       "why": "A foreign court or arbitration makes any dispute slow and expensive; a court at our seat keeps enforcement simple.",
-      "standard": "Common court competent for our registered seat in Poland. Also acceptable: the court of the defendant's seat, or arbitration in Poland (e.g. the Court of Arbitration at the Polish Chamber of Commerce (SA KIG) or at Lewiatan). A Polish common court at the counterparty's seat is Review.",
+      "standard": "Common court competent for our registered seat in Poland. Also acceptable: the court of the defendant's seat, or arbitration in Poland (e.g. the Court of Arbitration at the Polish Chamber of Commerce or the Lewiatan Court of Arbitration). A Polish common court at the counterparty's seat is Review.",
       "red_flag": "Foreign courts or foreign arbitration.",
       "suggested_edit": "Any disputes arising out of this Agreement shall be resolved by the common court competent for the registered seat of [Our Company].",
-      "legal_basis": "Polish Code of Civil Procedure (KPC), art. 46 § 1 — written choice of court between parties in Poland; for cross-border cases: Brussels I bis Regulation (EU) 1215/2012, art. 25 and KPC art. 1104 (choice of Polish courts); KPC art. 1105 — choice of foreign courts (red flag).",
+      "legal_basis": "Polish Code of Civil Procedure, art. 46 § 1 — written choice of court between parties in Poland; for cross-border cases: Brussels I bis Regulation (EU) 1215/2012, art. 25 and Code of Civil Procedure, art. 1104 (choice of Polish courts); art. 1105 — choice of foreign courts (red flag).",
       "keywords": {
         "en": [
           "jurisdiction",
@@ -87,7 +87,7 @@
       "standard": "2–5 years after disclosure or termination.",
       "red_flag": "Perpetual / indefinite obligation, or more than 10 years.",
       "suggested_edit": "The obligations of confidentiality shall survive for a period of three (3) years following the termination or expiry of this Agreement.",
-      "legal_basis": "Polish Civil Code (KC), art. 365¹ — an open-ended continuing obligation can be terminated by notice; Act on Combating Unfair Competition (UZNK), art. 11 — trade secret.",
+      "legal_basis": "Polish Civil Code, art. 365¹ — an open-ended continuing obligation can be terminated by notice; Polish Act on Combating Unfair Competition, art. 11 — trade secret.",
       "keywords": {
         "en": [
           "duration",
@@ -118,7 +118,7 @@
       "standard": "At least: public domain, already known, independently developed, lawfully received from a third party, and disclosed with the prior written consent of the Disclosing Party. Two to four of these items (e.g. no 'independently developed') is Review. Only one item (e.g. only the public-domain exclusion) is a Red flag, not Review. A duty to prove an exclusion (e.g. 'as the Receiving Party can show') is acceptable.",
       "red_flag": "No exclusions, or only one (e.g. only the public-domain exclusion).",
       "suggested_edit": "Confidential Information shall not include information which: (a) is or becomes publicly available other than through a breach of this Agreement; (b) was lawfully known to the Receiving Party before disclosure; (c) is independently developed by the Receiving Party; (d) is lawfully received from a third party without a duty of confidentiality; or (e) is disclosed with the prior written consent of the Disclosing Party.",
-      "legal_basis": "UZNK, art. 11 sec. 2 — definition of a trade secret (information not generally known, protected by reasonable steps).",
+      "legal_basis": "Polish Act on Combating Unfair Competition, art. 11 sec. 2 — definition of a trade secret (information not generally known, protected by reasonable steps).",
       "keywords": {
         "en": [
           "exclusions",
@@ -148,7 +148,7 @@
       "standard": "Disclosure allowed if required by law or a competent authority, with prior notice where lawful.",
       "red_flag": "None. A missing exception is Review: add the clause.",
       "suggested_edit": "The Receiving Party may disclose Confidential Information to the extent required by law or by a decision of a competent court or authority, provided that it notifies the Disclosing Party in advance where legally permitted.",
-      "legal_basis": "Statutory duties to disclose, e.g. KPC art. 248 (duty to produce documents to the court).",
+      "legal_basis": "Statutory duties to disclose, e.g. Polish Code of Civil Procedure, art. 248 (duty to produce documents to the court).",
       "keywords": {
         "en": [
           "required by law",
@@ -168,16 +168,16 @@
     },
     {
       "id": "NDA-06",
-      "topic": "Contractual penalty (kara umowna)",
+      "topic": "Contractual penalty",
       "heading": {
         "en": "Contractual Penalty",
         "pl": "Kara umowna"
       },
-      "why": "A kara umowna is due without proving damage, so a high or one-sided penalty is a real financial exposure; if the contract also reserves damages above the penalty, the paying party bears both. The court may reduce a grossly excessive penalty, but only in a dispute.",
+      "why": "A contractual penalty is due without proving damage, so a high or one-sided penalty is a real financial exposure; if the contract also reserves damages above the penalty, the paying party bears both. The court may reduce a grossly excessive penalty, but only in a dispute.",
       "standard": "None, or mutual and not higher than PLN 100,000 per breach.",
       "red_flag": "One-sided penalty (worse if damages above the penalty are also reserved) or more than PLN 100,000 per breach.",
       "suggested_edit": "In the event of a breach of this Agreement, the breaching Party shall pay the other Party a contractual penalty of PLN 50,000 per breach. The aggrieved Party may claim damages exceeding the contractual penalty.",
-      "legal_basis": "KC, art. 483–484 — contractual penalty; art. 484 § 1 — damages above the penalty only if the contract reserves them; art. 484 § 2 — the court may reduce a grossly excessive penalty.",
+      "legal_basis": "Polish Civil Code, art. 483–484 — contractual penalty; art. 484 § 1 — damages above the penalty only if the contract reserves them; art. 484 § 2 — the court may reduce a grossly excessive penalty.",
       "keywords": {
         "en": [
           "contractual penalty",
@@ -208,7 +208,7 @@
       "standard": "Liability under general rules of the Polish Civil Code; no indemnities. No liability clause at all is OK: the Civil Code applies.",
       "red_flag": "Unlimited liability, indemnification for all losses, or liability for indirect losses.",
       "suggested_edit": "Each Party shall be liable for breach of this Agreement in accordance with the Polish Civil Code. Neither Party shall be liable for lost profits or indirect losses, except for damage caused intentionally.",
-      "legal_basis": "KC, art. 471 — contractual liability; art. 361 — adequate causation and scope of damage (incl. lost profits); art. 473 § 2 — liability for intentional damage cannot be excluded.",
+      "legal_basis": "Polish Civil Code, art. 471 — contractual liability; art. 361 — adequate causation and scope of damage (incl. lost profits); art. 473 § 2 — liability for intentional damage cannot be excluded.",
       "keywords": {
         "en": [
           "liability",
@@ -241,7 +241,7 @@
       "standard": "Not part of an NDA.",
       "red_flag": "Non-solicitation of employees or non-compete hidden in the NDA.",
       "suggested_edit": "Delete the clause. Non-solicitation, if needed, belongs in the main commercial agreement.",
-      "legal_basis": "UZNK, art. 12 — inducing employees to breach duties; Labour Code (KP), art. 101¹–101⁴ — non-compete with employees.",
+      "legal_basis": "Polish Act on Combating Unfair Competition, art. 12 — inducing employees to breach duties; Polish Labour Code, art. 101¹–101⁴ — non-compete with employees.",
       "keywords": {
         "en": [
           "non-solicitation",
@@ -269,7 +269,7 @@
       "standard": "Return or destroy on request or at termination. An exception for copies that must be kept by law is acceptable but not required: a return / destruction clause without it is OK.",
       "red_flag": "None. No return / destruction clause at all is Review: add the clause.",
       "suggested_edit": "Upon the Disclosing Party's written request or termination of this Agreement, the Receiving Party shall return or destroy all Confidential Information, except copies it is required to retain by law.",
-      "legal_basis": "KC, art. 353¹ — freedom of contract; statutory retention duties (e.g. accounting records).",
+      "legal_basis": "Polish Civil Code, art. 353¹ — freedom of contract; statutory retention duties (e.g. accounting records).",
       "keywords": {
         "en": [
           "return",
@@ -288,7 +288,7 @@
     },
     {
       "id": "NDA-10",
-      "topic": "Personal data (GDPR / RODO)",
+      "topic": "Personal data (GDPR)",
       "heading": {
         "en": "Personal Data",
         "pl": "Dane osobowe"
@@ -297,7 +297,7 @@
       "standard": "Clause on personal data under Regulation (EU) 2016/679, or a statement that no personal data is shared.",
       "red_flag": "None. A missing clause is Review: add the clause, or a statement that no personal data is shared.",
       "suggested_edit": "If Confidential Information includes personal data, the Parties shall process it in accordance with Regulation (EU) 2016/679 (GDPR) and, where required, conclude a data processing agreement.",
-      "legal_basis": "GDPR (RODO), art. 6 and 28; Polish Personal Data Protection Act of 10 May 2018.",
+      "legal_basis": "GDPR — Regulation (EU) 2016/679, art. 6 and 28; Polish Personal Data Protection Act of 10 May 2018.",
       "keywords": {
         "en": [
           "personal data",
@@ -316,5 +316,5 @@
       }
     }
   ],
-  "legal_basis_status": "References to Polish and EU law are examples for the prototype and must be verified by a radca prawny."
+  "legal_basis_status": "References to Polish and EU law are examples for the prototype and must be verified by a Polish attorney-at-law."
 }

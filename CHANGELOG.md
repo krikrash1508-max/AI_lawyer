@@ -33,6 +33,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 - Docs: `01_requirements.md` → 0.5.0 (FR-021, FR-022; FR-001 clarified), `02_user_stories.md` → 0.4.0 (US-011), `03_architecture.md` → 0.9.0 (data flow, API), `08_design.md` → 0.4.0 (Upload and Round 2 screens).
 
 ### Changed
+- **Playbook tab fully in English** (playbook → 0.6.1, `app/playbooks/nda_pl.json`, `docs/06_playbook/nda.md`): Polish terms and abbreviations in the shown fields replaced — "kara umowna" → "Contractual penalty", RODO → GDPR, radca prawny → Polish attorney-at-law, KC / KPC / UZNK / KP → Civil Code / Code of Civil Procedure / Act on Combating Unfair Competition / Labour Code, Warszawa → Warsaw; also the NDA-06 finding note in `app/engine/rules.py`. Polish clause titles (`heading.pl`) and PL search keywords stay — the engine uses them for Polish contracts. Rules and levels unchanged; `docs/rag/sources/01_playbook_nda.md` regenerated.
 - Choosing or dropping a file **no longer starts the review** right away (round 1 and "Upload new version").
 - Upload errors are specific: "Not a valid .docx file.", "The file has no text.", "The file is larger than 5 MB.".
 
