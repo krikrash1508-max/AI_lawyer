@@ -518,7 +518,7 @@ class TrackChangesDocxTest(unittest.TestCase):
         self.assertIn('w:author="Alpha Logistics"', xml)
         self.assertIn("<w:del ", xml)
         self.assertIn("<w:ins ", xml)
-        self.assertIn("PLN 500,000", xml)  # still there, as deleted text
+        self.assertIn(">500,000.</w:delText>", xml)  # only the changed words are deleted
         accepted = self._accepted(data)
         self.assertNotIn("PLN 500,000", accepted)
         self.assertNotIn("Non-solicitation", accepted)  # NDA-08: clause deleted with its heading
@@ -588,6 +588,67 @@ class TrackChangesDocxTest(unittest.TestCase):
         self.assertEqual(self._accepted(data), "1. Penalty\nFor each breach, Alfa shall pay a contractual penalty of PLN 50,000.")
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             self.assertEqual(z.read("word/styles.xml"), b"<keep/>")  # the other parts are untouched
+
+    EXCLUSIONS = ["3. Exclusions",
+                  "The provisions of paragraph 2 shall not apply to information concerning Owner that:",
+                  "(a) is or becomes part of the public domain without violation of this Agreement,",
+                  "(b) can be shown to have been in possession of Recipient prior to any disclosure, or",
+                  "(c) Recipient is required to disclose by law."]
+
+    def _exclusions_docx(self):
+        W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+        item = '<w:pPr><w:ind w:left="720"/></w:pPr>'
+        body = "".join("<w:p>{}<w:r><w:t>{}</w:t></w:r></w:p>".format(item if t.startswith("(") else "", t)
+                       for t in self.EXCLUSIONS)
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("word/document.xml", "<w:document {}><w:body>{}</w:body></w:document>".format(W, body))
+        return buf.getvalue()
+
+    def _exclusions_edit(self, quote, edit):
+        from engine import redline
+        src = self._exclusions_docx()
+        text = parser.docx_to_text(src)
+        r = {"round": 1, "observations": [], "findings": [{
+            "rule_id": "NDA-04", "topic": "Exclusions", "level": "review", "clause_ref": "3", "quote": quote,
+            "edit_type": "amend", "suggested_edit": edit}]}
+        _, data, _, not_placed = redline.to_docx([{"filename": "nda.docx", "text": text, "docx": src}], r,
+                                                 {"NDA-04": {"decision": "accepted", "edit": ""}})
+        self.assertEqual(not_placed, [])
+        return data
+
+    def test_edit_marks_only_changed_words(self):
+        """User report 2026-11-29: a rewritten lead-in showed as the whole sentence deleted and inserted again."""
+        lead = self.EXCLUSIONS[1]
+        data = self._exclusions_edit(lead, lead.replace("Owner that:", "Owner that is independently developed by "
+                                                                       "Recipient, or that:"))
+        root = ElementTree.fromstring(self._xml(data))
+        Wn = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        deleted = "".join(t.text or "" for t in root.iter(Wn + "delText"))
+        inserted = "".join(t.text or "" for i in root.iter(Wn + "ins") for t in i.iter(Wn + "t"))
+        self.assertEqual(deleted, "")
+        self.assertEqual(inserted.strip(), "is independently developed by Recipient, or that")
+        self.assertIn("concerning Owner that is independently developed by Recipient, or that:", self._accepted(data))
+
+    def test_new_list_item_is_a_paragraph(self):
+        """A missing exclusion goes in as the next item "(d)", in its own paragraph with the list's indent."""
+        quote = self.EXCLUSIONS[3] + "\n" + self.EXCLUSIONS[4]
+        edit = (self.EXCLUSIONS[3][:-3] + "\n(c) Recipient is required to disclose by law; or\n"
+                "(d) is independently developed by Recipient without use of or reference to Confidential Information.")
+        data = self._exclusions_edit(quote, edit)
+        root = ElementTree.fromstring(self._xml(data))
+        Wn = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        deleted = "".join(t.text or "" for t in root.iter(Wn + "delText"))
+        self.assertNotIn("Recipient", deleted)  # items (b) and (c) are not deleted and inserted again
+        accepted = self._accepted(data).split("\n")
+        self.assertEqual(accepted[-3:], [
+            "(b) can be shown to have been in possession of Recipient prior to any disclosure,",
+            "(c) Recipient is required to disclose by law; or",
+            "(d) is independently developed by Recipient without use of or reference to Confidential Information."])
+        new_p = [p for p in root.iter(Wn + "p") if "(d) is independently" in "".join(t.text or "" for t in p.iter(Wn + "t"))]
+        self.assertEqual(len(new_p), 1)
+        self.assertIsNotNone(new_p[0].find("{0}pPr/{0}ind".format(Wn)))  # same indent as the other items
+        self.assertIsNotNone(new_p[0].find("{0}pPr/{0}rPr/{0}ins".format(Wn)))  # inserted paragraph mark
 
 class PromptV4Test(unittest.TestCase):
     """prompt-v4: a gap no rule is about is an observation; edits use the contract's own terms."""
