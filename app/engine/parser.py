@@ -25,6 +25,12 @@ def docx_to_text(data: bytes) -> str:
     return "\n".join(lines)
 
 
+def is_heading(line):
+    """A numbered clause heading: short and does not end like a sentence."""
+    m = HEADING_RE.match(line)
+    return m if m and len(m.group(3)) <= 80 and not m.group(3).rstrip().endswith((".", ";", ",")) else None
+
+
 def split_clauses(text: str):
     """Split text into clauses by top-level numbering.
 
@@ -36,9 +42,8 @@ def split_clauses(text: str):
     current = {"ref": "preamble", "heading": "Preamble", "lines": []}
     found_heading = False
     for line in text.splitlines():
-        m = HEADING_RE.match(line)
-        # A heading is short and does not end like a sentence.
-        if m and len(m.group(3)) <= 80 and not m.group(3).rstrip().endswith((".", ";", ",")):
+        m = is_heading(line)
+        if m:
             found_heading = True
             if current["lines"] or current["ref"] != "preamble":
                 clauses.append(current)

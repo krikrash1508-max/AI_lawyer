@@ -528,6 +528,40 @@ class TrackChangesDocxTest(unittest.TestCase):
         self.assertNotIn("<w:del ", self._xml(clean))
         self.assertEqual(parser.docx_to_text(clean).replace("\n\n", "\n"), accepted.replace("\n\n", "\n"))
 
+    def test_new_clause_goes_before_signatures_as_heading(self):
+        """User report 2026-11-29: clause 8 landed after the stamps, as plain text instead of "Heading 1"."""
+        from engine import redline
+        W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+        para = lambda text, style="": "<w:p>{}<w:r><w:t>{}</w:t></w:r></w:p>".format(  # noqa: E731
+            '<w:pPr><w:pStyle w:val="{}"/></w:pPr>'.format(style) if style else "", text)
+        xml = "<w:document {}><w:body>{}</w:body></w:document>".format(W, "".join([
+            para("Mutual NDA between Alfa Logistics sp. z o.o. and Beta Ltd."),
+            para("1. Purpose", "Heading1"), para("The Parties discuss a cooperation."),
+            para("2. Governing Law", "Heading1"), para("The laws of Poland govern this Agreement."),
+            para("IN WITNESS WHEREOF the Parties have executed this Agreement."),
+            para("Signed for and on behalf of Alfa Logistics"), para("(company stamp)")]))
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("word/document.xml", xml)
+        text = parser.docx_to_text(buf.getvalue())
+        r = {"round": 1, "observations": [], "findings": [{
+            "rule_id": "NDA-03", "topic": "Duration", "level": "risk", "clause_ref": None, "quote": "",
+            "edit_type": "add_clause", "suggested_edit": "3. Duration of Confidentiality\nThe obligations survive 3 years."}]}
+        _, data, _, not_placed = redline.to_docx([{"filename": "nda.docx", "text": text, "docx": buf.getvalue()}], r,
+                                                 {"NDA-03": {"decision": "accepted", "edit": ""}})
+        self.assertEqual(not_placed, [])
+        root = ElementTree.fromstring(self._xml(data))
+        Wn = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        rows = []
+        for p in root.iter(Wn + "p"):
+            style = p.find("{0}pPr/{0}pStyle".format(Wn))
+            rows.append(("".join(t.text or "" for t in p.iter(Wn + "t")), style.get(Wn + "val") if style is not None else ""))
+        texts = [t for t, _ in rows]
+        self.assertEqual(texts.index("3. Duration of Confidentiality"), texts.index("The laws of Poland govern this Agreement.") + 1)
+        self.assertLess(texts.index("The obligations survive 3 years."), texts.index("IN WITNESS WHEREOF the Parties have executed this Agreement."))
+        self.assertIn(("3. Duration of Confidentiality", "Heading1"), rows)
+        self.assertIn(("The obligations survive 3 years.", ""), rows)
+
     def test_uploaded_docx_keeps_formatting(self):
         from engine import redline
         W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'

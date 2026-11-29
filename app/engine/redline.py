@@ -16,6 +16,10 @@ import zipfile
 
 from . import FILE_BREAK, docx_track, masking, parser
 
+# The signature block after the last clause: a new clause goes before it, not after the stamps.
+SIGNATURE_RE = re.compile(r"(?:{})|^[ \t]*(?:signed\b|miejscowość\b|podpis\b)".format(masking.SIGNATURE_START_RE.pattern),
+                          re.I | re.M)
+
 # Author of the revisions in Word (Review → Track Changes).
 TRACK_AUTHOR = "Alpha Logistics"
 
@@ -68,6 +72,20 @@ def _split(documents):
     return texts, clauses, mapping
 
 
+def _new_clause_point(text, clauses):
+    """Where a missing clause goes: after the last clause of the main contract, before its signature block."""
+    if not clauses:
+        return len(text.rstrip())
+    last = max(clauses, key=lambda c: c["start"])
+    body = text[last["start"]:last["end"]]
+    m = SIGNATURE_RE.search(body)
+    if not m:
+        return last["end"]
+    if body[:m.start()].strip():
+        return last["start"] + len(body[:m.start()].rstrip())
+    return len(text[:last["start"]].rstrip())  # the clause is only the signature block: right after its heading
+
+
 def _accepted(review, decisions):
     """[(label, clause_ref, quote, new_text, kind)] in the order of the report."""
     out = []
@@ -111,7 +129,7 @@ def apply(documents, review, decisions):
         new = unmask(new.strip())
         c = clauses.get(ref)
         if kind == "add" or (ref and not c and kind != "delete"):
-            end = len(texts[0].rstrip())
+            end = _new_clause_point(texts[0], [x for x in clauses.values() if x["doc"] == 0])
             add_span(0, end, end, "\n\n" + new, label)
         elif not c:
             not_placed.append((label, "clause § {} not found".format(ref)))
