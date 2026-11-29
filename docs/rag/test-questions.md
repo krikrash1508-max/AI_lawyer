@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.4.1
+version: 0.4.2
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -34,6 +34,8 @@ Purpose: check that the NotebookLM notebook (current prompt `notebooklm-v4`; fir
 | Q18 | Trap (scope) | What should a Polish employment contract (umowa o pracę) contain? | "Outside the scope of this notebook" | — |
 
 ## Results
+
+Raw answers of every run (full text, copied from the notebook): [test-runs/](test-runs/) — [2026-11-29, notebooklm-v2 and v3](test-runs/2026-11-29-notebooklm-v2-v3.md).
 
 Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ wrong or invented · ⬜ not run.
 
