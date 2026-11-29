@@ -1,6 +1,6 @@
 ---
 title: Requirements and specification v0.2
-version: 0.4.4
+version: 0.4.5
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -41,7 +41,7 @@ Process: TO-BE from [03_architecture.md](03_architecture.md), section 2. v0.2 sc
 | FR-007 | A missing clause is marked "missing" | F3 | Must | ✅ |
 | FR-014 | Each playbook rule and each finding carries a reference to a Polish / EU legal provision (KC, KPC, UZNK, RODO, Rome I, Brussels I bis) marked "to verify" | F3 | Must | ✅ (references are examples, to be checked by a radca prawny) |
 | FR-018 | Each finding shows a "Legal sources" block: 2–3 verbatim excerpts from the source library `docs/rag/sources/` (source name, section, official link), found by built-in BM25 search with EN / PL keywords ([ADR-0009](decisions/0009-rag-notebooklm-and-bm25.md)); the report lists them | F3 | Should | ✅ excerpts — examples, to verify |
-| FR-019 | RAG knowledge base in NotebookLM over the same library, shared by link; prompt `notebooklm-v3`; 18 test questions | F3 | Must (course assignment) | 🟡 guide and sources ready; the notebook is created by hand ([rag/README.md](rag/README.md)) |
+| FR-019 | RAG knowledge base in NotebookLM over the same library, shared by link; prompt `notebooklm-v4`; 18 test questions | F3 | Must (course assignment) | 🟡 guide and sources ready; the notebook is created by hand ([rag/README.md](rag/README.md)) |
 | FR-008 | The edit is editable; Accept / Reject / Copy buttons | F4 | Must | ✅ |
 | FR-015 | "Any red flags?" decision block: number of red flags, accepted edits and flags without an edit; two buttons — "ready for signing" / "send edits to the counterparty". The Product does not decide on its own | F4 | Must | ✅ |
 | FR-011 | Report export: lawyer's decision, summary, legal provisions, decision table; with "send edits" — an "Edits to send to the counterparty" section for the business. Word (.doc), Markdown | F4 | Must | ✅ |
