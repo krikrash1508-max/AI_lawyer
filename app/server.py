@@ -22,6 +22,9 @@ CONTENT_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset
                  ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml",
                  ".png": "image/png"}
 CLAUDE_DAILY_LIMIT = int(os.environ.get("AI_LAWYER_CLAUDE_DAILY_LIMIT", 15))
+# Shared NotebookLM notebook for follow-up questions (ADR-0009); buttons are hidden when unset. Only https links.
+_nb = os.environ.get("NOTEBOOKLM_URL", "").strip()
+NOTEBOOKLM_URL = _nb if _nb.startswith("https://") else ""
 claude_limit = limits.DailyLimit(CLAUDE_DAILY_LIMIT)
 LIMIT_NOTE = ("Daily limit of {} Claude reviews reached; used the rule-based check. "
               "Claude mode is available again tomorrow.").format(CLAUDE_DAILY_LIMIT)
@@ -104,7 +107,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {p.stem: p.read_text(encoding="utf-8") for p in sorted(SAMPLES.glob("*.txt"))})
         if path == "/api/status":
             return self._send(200, {"claude_available": engine.llm.available(), "model": engine.llm.MODEL,
-                                    "claude_daily_limit": CLAUDE_DAILY_LIMIT})
+                                    "claude_daily_limit": CLAUDE_DAILY_LIMIT,
+                                    "notebooklm_url": NOTEBOOKLM_URL})
         file = STATIC / ("index.html" if path == "/" else path.lstrip("/"))
         if file.resolve().parent != STATIC.resolve() or not file.is_file():
             return self._send(404, {"error": "Not found"})

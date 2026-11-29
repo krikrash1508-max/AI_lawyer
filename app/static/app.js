@@ -8,6 +8,7 @@ let current = null;      // review of the current round
 let decisions = {};      // rule_id -> {decision, edit}
 let verdict = "";        // "sign" | "edits" — the lawyer's decision for this round
 let samples = null;
+let notebookUrl = "";   // shared NotebookLM notebook (/api/status); empty → no NotebookLM buttons
 let source = null;       // the files of the current round — sent again to build the contract with edits
 
 async function api(path, body) {
@@ -383,15 +384,43 @@ function findingCard(f) {
         <button class="btn" data-act="accepted">Accept edit</button>
         <button class="btn" data-act="rejected">Reject</button>
         <button class="btn" data-act="copy">Copy</button>
+        ${askButton(f)}
         <span class="decision"></span>
-      </div>` : ""}
+      </div>` : askButton(f) ? `<div class="decide">${askButton(f)}<span class="decision"></span></div>` : ""}
   </div>`;
+}
+
+// ---------- NotebookLM: follow-up questions on a Red flag / Review ----------
+// NotebookLM cannot take a question in the link, so the button copies a ready question and opens the notebook.
+// No contract text goes to NotebookLM (Google) — only the rule, level, clause number and playbook position
+// (05_legal_compliance: never a contract or a party's name; masking does not hide company names).
+function askButton(f) {
+  if (!notebookUrl || (f.level !== "risk" && f.level !== "review")) return "";
+  return `<a class="btn ask-nb" href="${esc(notebookUrl)}" target="_blank" rel="noopener" data-ask="${esc(f.rule_id)}"
+    title="Copies a question about this finding and opens the shared NotebookLM notebook — paste it there (⌘V / Ctrl+V)">Ask NotebookLM ↗</a>`;
+}
+function notebookQuestion(f) {
+  const where = f.clause_ref ? `in clause § ${f.clause_ref} of a mutual NDA` : "because a mutual NDA has no such clause";
+  return `${f.rule_id} ${f.topic} — Klauzula AI rated this ${LEVEL[f.level]} ${where}. Our playbook: ${f.standard} ` +
+    `Explain why this is a ${f.level === "review" ? "point to review" : "risk"} ` +
+    `under Polish and EU law, cite the sources, and suggest wording that matches our playbook.`;
 }
 
 function bindFindings() {
   document.querySelectorAll(".finding").forEach((card) => {
     const rule = card.dataset.rule;
     card.querySelector("header").addEventListener("click", () => highlightClause(card.dataset.ref));
+    const ask = card.querySelector("[data-ask]");
+    if (ask) ask.addEventListener("click", async () => {   // the link itself opens the notebook in a new tab
+      const f = current.findings.find((x) => x.rule_id === rule);
+      const msg = card.querySelector(".decision");
+      try {
+        await navigator.clipboard.writeText(notebookQuestion(f));
+        msg.textContent = "Question copied — paste it into NotebookLM (⌘V / Ctrl+V)";
+      } catch {
+        msg.textContent = "NotebookLM opened — the question could not be copied, type it there.";
+      }
+    });
     card.querySelectorAll("[data-act]").forEach((btn) => btn.addEventListener("click", async () => {
       const ta = card.querySelector("textarea");
       if (btn.dataset.act === "copy") {
@@ -467,5 +496,7 @@ async function loadPlaybook() {
 
 api("/api/status").then((s) => {
   reviewMode = s.claude_available ? "claude" : "rules";
+  notebookUrl = s.notebooklm_url || "";
+  document.querySelectorAll(".nb-open").forEach((a) => { a.href = notebookUrl; a.hidden = !notebookUrl; });
   $("#mode-badge").textContent = s.claude_available ? `Claude mode · ${s.model}` : "Demo mode · rule-based";
 }).catch(() => ($("#mode-badge").textContent = "Server offline"));

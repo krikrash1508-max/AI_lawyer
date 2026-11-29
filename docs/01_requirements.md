@@ -1,6 +1,6 @@
 ---
 title: Requirements and specification v0.2
-version: 0.10.1
+version: 0.11.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -51,6 +51,7 @@ Process: TO-BE from [03_architecture.md](03_architecture.md), section 2. v0.2 sc
 | FR-011 | Report export: lawyer's decision, summary, legal provisions, decision table; with "send edits" — an "Edits to send to the counterparty" section for the business. Word (.doc), Markdown | F4 | Must | ✅ |
 | FR-012 | Export edits as track changes in .docx: real Word revisions (`w:ins` / `w:del`), author "Alpha Logistics"; an uploaded .docx is edited in place and keeps its formatting; pasted text / .txt becomes a plain .docx | F4 | Should | ✅ (via FR-025) |
 | FR-025 | Download the contract with the accepted edits (findings and observations) applied to the original, unmasked text: .docx "with track changes" (FR-012) or "clean"; a contract with annexes — a .zip with one .docx per file. A quote is replaced in its clause, with revisions only on the words that differ, paragraph by paragraph — a paragraph end is never deleted inside an edit (a new list item becomes its own paragraph, formatted like the other items; a renumbered item changes only its letter); "delete" removes the clause with its heading; a missing clause goes after the last clause of the main contract, before the signature block ("IN WITNESS WHEREOF…", "Signed for and on behalf of", "Podpisy Stron", "Executed as…"), and always starts with a heading "<number> <title>" in the contract's style ("8. Personal Data", "§ 8. DANE OSOBOWE"): numbered after the last clause, several new clauses one after another, a numbered signature clause moves down; the title is the model's `clause_title` or the playbook rule's `heading` in the contract's language; the heading is visible and editable on the card; edits that cannot be placed are shown under the buttons | F4 | Must | ✅ |
+| FR-026 | Follow-up questions in NotebookLM: every Red flag / Review card has "Ask NotebookLM ↗" — it copies a ready question (rule, topic, level, clause number or "no such clause", playbook position; **no contract text**) and opens the shared notebook in a new tab, where the lawyer pastes it; "Open NotebookLM ↗" above the report and on the Playbook tab opens the notebook for free questions. The link is the `NOTEBOOKLM_URL` setting (https only); without it the buttons are hidden | F3 | Should | ✅ |
 | FR-016 | Upload a new version from the report screen as the next round (Round 2, 3…) | F5 | Must | ✅ |
 | FR-009 | Clause changes since the previous round: added / removed / modified, word-level diff directly in the contract text | F5 | Must | ✅ |
 | FR-010 | Risk changes since the previous round (New risk / Improved) — from the findings of the same mode (rules or Claude) | F5 | Must | ✅ |
