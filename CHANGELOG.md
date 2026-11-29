@@ -6,6 +6,9 @@ versioning — [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-11-29
+Claude mode on Claude Sonnet 5.5 (ADR-0010), scope mutual NDAs only (ADR-0011), our company in the playbook (ADR-0012), playbook NDA 0.5.3 after a review against Polish law, Polish test NDAs, NotebookLM prompt `notebooklm-v4` tested on 20 questions (Q20 full review 10 / 10). Open: Claude API processing region (NFR-002), Claude mode not yet run on the test set.
+
 ### Added
 - Run of **Q20 with `notebooklm-v4` on playbook source 0.5.3** (`docs/rag/test-questions.md` → 0.9.0, `docs/04_ai_prompts.md` → 0.8.5): ✅ 10 / 10 (was 7 / 10 on 0.5.2, 6 / 10 on 0.5.1); only gap — blocks instead of the table of all rules. No `notebooklm-v5` needed. Raw answer: `docs/rag/test-runs/2026-11-29-notebooklm-v4-q20-playbook-0.5.3.md`.
 - Re-run of **Q20 and Q10 with `notebooklm-v4` on playbook source 0.5.2** (`docs/rag/test-questions.md` → 0.8.0, `docs/04_ai_prompts.md` → 0.8.4): Q10 ✅ (was 🟡); Q20 🟡 7 / 10 (was 6 / 10) — all rules covered, but NDA-04, NDA-07, NDA-09 marked Review without a basis. Raw answers: `docs/rag/test-runs/2026-11-29-notebooklm-v4-rerun-q10-q20.md`.
