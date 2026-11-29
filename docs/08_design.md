@@ -1,6 +1,6 @@
 ---
 title: Name, visual style and mock-ups
-version: 0.4.0
+version: 0.5.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -11,6 +11,8 @@ updated: 2026-11-29
 Interactive version (process, style, screen mock-ups, specification, observations): [`docs/mockups/klauzula-design.html`](mockups/klauzula-design.html) — open in a browser.
 
 > **0.3.0:** the mock-ups were rebuilt around the TO-BE process ([ADR-0007](decisions/0007-scope-v0-2-to-be-process.md)): screens Upload → Report → Decision → Round 2 → Playbook; the Compare tab and the Word add-in screen were removed from the mock-ups; the logo was redrawn as SVG and is used in the prototype; the name "Klauzula AI" appears in all mock-ups and in the interface.
+
+> **0.5.0:** analysis progress in the file card. While a file is checked — a spinner. After **Start analysis** — a ring with an **estimated** percentage, the stage ("Reading and masking names…" → "Checking against the playbook…" / "Claude is checking…" → "Preparing the report…", after 1.5× the usual time "Taking longer than usual…") and seconds passed; a thin bar on the button "Analysing… N%". The server reports no progress (one request), so the % is estimated from the last runs in this browser (per mode, default 45 s Claude / 3 s rule-based), stops at 95% and reaches 100% (green) when the answer arrives. Reduced motion: no animation, numbers stay. The sample, the pasted text and Round 2 via the sample button have no ring.
 
 ## 1. Name
 **Klauzula AI** (Klauzula — Polish for "clause, contract provision"): [ADR-0006](decisions/0006-product-name-klauzula-ai.md), proposed. Supersedes "Klauzula" from ADR-0005.
@@ -46,7 +48,7 @@ Screens follow the order of the TO-BE steps ([03_architecture.md](03_architectur
 
 | # | Screen | TO-BE step | What is on it | In v0.2 |
 |---|--------|------------|---------------|---------|
-| 1 | Upload | The lawyer uploads the file | "Task from sales / purchasing · round 1", drag-and-drop of several files (contract + annexes), a list with a status per file (✓ Uploaded · N clauses / ! Error, role Main contract / Annex N, Make main, ✕), **Start analysis** button with "will be analysed as one contract" hint; paste text, "Try the sample NDA" (ADR-0013) | ✅ |
+| 1 | Upload | The lawyer uploads the file | "Task from sales / purchasing · round 1", drag-and-drop of several files (contract + annexes), a list with a status per file (spinner while checking, ✓ Uploaded · N clauses / ! Error, progress ring with stage while analysing, role Main contract / Annex N, Make main, ✕), **Start analysis** button with "will be analysed as one contract" hint; paste text, "Try the sample NDA" (ADR-0013) | ✅ |
 | 2 | Report | Masks → analyses → generates the report | Summary (N Red flag / Review / OK, what was masked, including NAME), contract sheet with highlighting, cards: quote, explanation, playbook, **legal provision**, edit with Accept / Reject | ✅ |
 | 3 | Decision | Reviews the report → "Any red flags?" | "Your decision" block: number of flags and accepted edits; "No — ready for signing" / "Yes — send edits"; report export; list of edits for the business | ✅ |
 | 4 | Round 2 | New version — back to review | "Upload new version" (several files, same list and Start analysis) → "Since round 1" block (New risk / Improved), changed clauses in the text | ✅ (replaces the Compare tab) |
