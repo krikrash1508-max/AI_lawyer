@@ -1,6 +1,6 @@
 ---
 title: Requirements and specification v0.2
-version: 0.9.2
+version: 0.10.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -50,7 +50,7 @@ Process: TO-BE from [03_architecture.md](03_architecture.md), section 2. v0.2 sc
 | FR-015 | "Any red flags?" decision block: number of red flags, accepted edits and flags without an edit; two buttons — "ready for signing" / "send edits to the counterparty". The Product does not decide on its own | F4 | Must | ✅ |
 | FR-011 | Report export: lawyer's decision, summary, legal provisions, decision table; with "send edits" — an "Edits to send to the counterparty" section for the business. Word (.doc), Markdown | F4 | Must | ✅ |
 | FR-012 | Export edits as track changes in .docx: real Word revisions (`w:ins` / `w:del`), author "Alpha Logistics"; an uploaded .docx is edited in place and keeps its formatting; pasted text / .txt becomes a plain .docx | F4 | Should | ✅ (via FR-025) |
-| FR-025 | Download the contract with the accepted edits (findings and observations) applied to the original, unmasked text: .docx "with track changes" (FR-012) or "clean"; a contract with annexes — a .zip with one .docx per file. A quote is replaced in its clause, with revisions only on the words that differ (a new list item becomes its own paragraph, formatted like the other items); "delete" removes the clause with its heading; a missing clause goes after the last clause of the main contract, before the signature block, with the heading formatted like the contract's own clause headings; edits that cannot be placed are shown under the buttons | F4 | Must | ✅ |
+| FR-025 | Download the contract with the accepted edits (findings and observations) applied to the original, unmasked text: .docx "with track changes" (FR-012) or "clean"; a contract with annexes — a .zip with one .docx per file. A quote is replaced in its clause, with revisions only on the words that differ (a new list item becomes its own paragraph, formatted like the other items); "delete" removes the clause with its heading; a missing clause goes after the last clause of the main contract, before the signature block ("IN WITNESS WHEREOF…", "Signed for and on behalf of", "Podpisy Stron", "Executed as…"), and always starts with a heading "<number> <title>" in the contract's style ("8. Personal Data", "§ 8. DANE OSOBOWE"): numbered after the last clause, several new clauses one after another, a numbered signature clause moves down; the title is the model's `clause_title` or the playbook rule's `heading` in the contract's language; the heading is visible and editable on the card; edits that cannot be placed are shown under the buttons | F4 | Must | ✅ |
 | FR-016 | Upload a new version from the report screen as the next round (Round 2, 3…) | F5 | Must | ✅ |
 | FR-009 | Clause changes since the previous round: added / removed / modified, word-level diff directly in the contract text | F5 | Must | ✅ |
 | FR-010 | Risk changes since the previous round (New risk / Improved) — from the findings of the same mode (rules or Claude) | F5 | Must | ✅ |

@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.10.2
+version: 0.11.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -38,7 +38,14 @@ The reference was compiled by the team from playbook 0.4.0, **not by a lawyer** 
 
 ## Prompt versions
 
-### prompt-v4.1 — 2026-11-29 (current)
+### prompt-v4.2 — 2026-11-29 (current)
+- **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md) (`add_clause`, output format, Polish example), schema `FINDING_SCHEMA` in `app/engine/llm.py`.
+- **Why:** user request: a new section must go before the signature block / "IN WITNESS WHEREOF the Parties have executed this Agreement as of the date first above written", and after its number it must have a title fitting the context.
+- **What changed (vs v4.1):** new required field **`clause_title`** (title of a new clause without the number; `""` for other edit types); `add_clause` starts with a heading line "<number> <title>" in the contract's language and heading style; the model is told that the application checks the number and inserts new clauses before the signatures.
+- **Server side (both modes):** `app/engine/new_clause.py` — numbering after the last clause (a signature-only clause "9. Signatures" moves down), several new clauses numbered one after another, heading style copied from the contract ("§ 8.", "8)", UPPER CASE), title from `clause_title` or the playbook `heading` (EN/PL by the contract's language); applied at review (card) and again at download (only the accepted ones are numbered). More signature-block cues: "Executed…", "As witness", "Signed…", "Podpisy Stron", "Strona Ujawniająca:". Fixed: a second new clause used to be rejected as "overlaps another accepted edit".
+- **Result:** 5 autotests (`NewClauseHeadingTest`) — 53 in total. Not run on the test set / in Claude mode yet.
+
+### prompt-v4.1 — 2026-11-29 (superseded by prompt-v4.2)
 - **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md), "How to draft an edit"; everything else as in prompt-v4.
 - **Why:** user report on the .docx with track changes, NDA-04 (exclusions): the model added "independently developed" to the **lead-in sentence** ("…concerning Owner that is independently developed by Recipient…, or that:") instead of adding it to the list (a)–(d). Inconsistent drafting, and Word showed the whole lead-in deleted and inserted again.
 - **What changed (vs v4):** new rule for a clause with a list — a missing item is added as **the next item on a new line** ((d) → (e)); `quote` = the last item (from the item that carries "or"/"and" if the conjunction moves); the lead-in is not rewritten; to change one item, quote only that item.

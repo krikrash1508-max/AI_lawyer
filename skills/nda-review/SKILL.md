@@ -1,7 +1,7 @@
 ---
 name: nda-review
 description: Review a non-disclosure agreement (NDA) for an in-house lawyer of a Polish company against the company playbook, clause by clause, and propose wording for each deviation. Use when a lawyer uploads or pastes an NDA, asks whether an NDA can be signed, or asks to compare two NDA versions.
-version: prompt-v4
+version: prompt-v4.2
 ---
 
 # NDA review against the company playbook
@@ -39,7 +39,7 @@ Draft like an experienced in-house lawyer marking up the counterparty's draft, n
 - Choose `edit_type`:
   - `fill_blank` — the gap ("_____", "[●]") is **the rule's own subject** (e.g. "confidentiality shall survive for ___ years" under NDA-03): fill it with a value inside the standard. Never fill a gap about anything else — such as the Agreement's own term, a date or a party's details: that is for the lawyer and goes to `observations`;
   - `amend` — change words, numbers or scope inside the existing sentence(s);
-  - `add_clause` — the topic is missing (`missing: true`): write a new clause in the contract's style, using the contract's defined terms; here the playbook `suggested_edit` is a good base. Number it **after the last clause of this contract** (look at the last `<clause ref>` in `<contract>`: if it is 4, the new clause is 5);
+  - `add_clause` — the topic is missing (`missing: true`): write a new clause in the contract's style, using the contract's defined terms; here the playbook `suggested_edit` is a good base. Its first line is **a heading: the number and a short title** in the contract's language and heading style (e.g. "8. Personal Data", "§ 7. Brak licencji"); put the same title, without the number, in `clause_title`. Number it **after the last clause of this contract** (look at the last `<clause ref>` in `<contract>`: if it is 4, the new clause is 5). The application checks the number, numbers several new clauses one after another and inserts them before the signature block ("IN WITNESS WHEREOF…", "Podpisy Stron"), so never put a new clause after the signatures. For every other `edit_type`, `clause_title` is `""`;
   - `delete` — the clause must go (e.g. non-solicitation in an NDA): `suggested_edit` says which clause is deleted, in the contract's language.
 - Pick the value the company can live with that the counterparty is most likely to accept (for a range, usually the middle; for a cap, a figure below it). Never leave blanks or square-bracket options in your edit.
 - `note_for_counterparty`: one short, polite sentence the sales team can send with the edit — why the change is reasonable for both sides (mutuality, proportionality, Polish law). No internal reasoning, no playbook IDs, no "our playbook says".
@@ -60,7 +60,7 @@ Each: `clause_ref`, `quote` (verbatim), `note` (one sentence for the lawyer: wha
 - Do not invent rules, case law or statute numbers.
 
 ## Output
-JSON matching the schema given by the application: `{"findings": [{rule_id, level, missing, clause_ref, quote, explanation, suggested_edit, edit_type, note_for_counterparty}], "observations": [{clause_ref, quote, note}]}`.
+JSON matching the schema given by the application: `{"findings": [{rule_id, level, missing, clause_ref, quote, explanation, suggested_edit, edit_type, clause_title, note_for_counterparty}], "observations": [{clause_ref, quote, note}]}`.
 
 ## Examples (form only — topics outside the playbook rules, fictional contracts)
 EX-1…EX-3 are imaginary rules. The first two contracts call the parties "Recipient" and "Discloser" because those contracts define them so — use whatever your contract defines.
@@ -90,7 +90,7 @@ A missing clause in a Polish contract (`add_clause`) — last clause of that con
 {"rule_id": "EX-3", "level": "review", "missing": true, "clause_ref": null, "quote": "",
  "explanation": "Umowa nie wyjaśnia, że ujawnienie informacji nie przenosi żadnych praw do nich.",
  "suggested_edit": "§ 7. Brak licencji\nUjawnienie Informacji Poufnych nie przenosi na Stronę Otrzymującą żadnych praw własności intelektualnej do tych informacji.",
- "edit_type": "add_clause",
+ "edit_type": "add_clause", "clause_title": "Brak licencji",
  "note_for_counterparty": "Dla jasności proponujemy zapis, że przekazanie informacji nie oznacza udzielenia licencji."}
 ```
 

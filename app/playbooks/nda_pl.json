@@ -1,7 +1,7 @@
 {
   "id": "nda_pl",
   "title": "NDA — company playbook (Poland)",
-  "version": "0.5.3",
+  "version": "0.6.0",
   "status": "draft — example rules, must be validated by a Polish lawyer (radca prawny)",
   "our_side": "Both parties disclose and receive information (mutual NDA).",
   "scope": "Mutual NDAs only (ADR-0011). A one-way NDA is out of scope and is reviewed as if it were mutual.",
@@ -18,6 +18,10 @@
     {
       "id": "NDA-01",
       "topic": "Governing law",
+      "heading": {
+        "en": "Governing Law",
+        "pl": "Prawo właściwe"
+      },
       "why": "Foreign law means our lawyers cannot assess the contract without outside counsel, and Polish mandatory rules (e.g. reduction of a contractual penalty) may not protect us.",
       "standard": "Polish law. If the contract has no governing law clause and both parties have their seat in Poland, Polish law applies anyway (Rome I art. 4) — Review: confirm the seats and add the clause.",
       "red_flag": "Foreign law (e.g. English, German, US state law).",
@@ -44,6 +48,10 @@
     {
       "id": "NDA-02",
       "topic": "Jurisdiction / disputes",
+      "heading": {
+        "en": "Dispute Resolution",
+        "pl": "Rozstrzyganie sporów"
+      },
       "why": "A foreign court or arbitration makes any dispute slow and expensive; a court at our seat keeps enforcement simple.",
       "standard": "Common court competent for our registered seat in Poland. Also acceptable: the court of the defendant's seat, or arbitration in Poland (e.g. the Court of Arbitration at the Polish Chamber of Commerce (SA KIG) or at Lewiatan). A Polish common court at the counterparty's seat is Review.",
       "red_flag": "Foreign courts or foreign arbitration.",
@@ -71,6 +79,10 @@
     {
       "id": "NDA-03",
       "topic": "Duration of confidentiality",
+      "heading": {
+        "en": "Duration of Confidentiality",
+        "pl": "Okres zachowania poufności"
+      },
       "why": "A perpetual obligation never lets us close the file; in Polish law an open-ended continuing obligation can be terminated by notice, so 'indefinite' wording also creates uncertainty. A trade secret is protected by law as long as it stays secret anyway.",
       "standard": "2–5 years after disclosure or termination.",
       "red_flag": "Perpetual / indefinite obligation, or more than 10 years.",
@@ -98,6 +110,10 @@
     {
       "id": "NDA-04",
       "topic": "Exclusions from Confidential Information",
+      "heading": {
+        "en": "Exclusions from Confidential Information",
+        "pl": "Wyłączenia z Informacji Poufnych"
+      },
       "why": "Without exclusions we could breach the NDA by using information that is public, already ours or received lawfully from someone else.",
       "standard": "At least: public domain, already known, independently developed, lawfully received from a third party, and disclosed with the prior written consent of the Disclosing Party. Two to four of these items (e.g. no 'independently developed') is Review. Only one item (e.g. only the public-domain exclusion) is a Red flag, not Review. A duty to prove an exclusion (e.g. 'as the Receiving Party can show') is acceptable.",
       "red_flag": "No exclusions, or only one (e.g. only the public-domain exclusion).",
@@ -124,6 +140,10 @@
     {
       "id": "NDA-05",
       "topic": "Disclosure required by law",
+      "heading": {
+        "en": "Disclosure Required by Law",
+        "pl": "Ujawnienie wymagane przez prawo"
+      },
       "why": "Courts and authorities can order us to disclose documents; without this exception obeying the law would be a breach of the NDA.",
       "standard": "Disclosure allowed if required by law or a competent authority, with prior notice where lawful.",
       "red_flag": "None. A missing exception is Review: add the clause.",
@@ -149,6 +169,10 @@
     {
       "id": "NDA-06",
       "topic": "Contractual penalty (kara umowna)",
+      "heading": {
+        "en": "Contractual Penalty",
+        "pl": "Kara umowna"
+      },
       "why": "A kara umowna is due without proving damage, so a high or one-sided penalty is a real financial exposure; if the contract also reserves damages above the penalty, the paying party bears both. The court may reduce a grossly excessive penalty, but only in a dispute.",
       "standard": "None, or mutual and not higher than PLN 100,000 per breach.",
       "red_flag": "One-sided penalty (worse if damages above the penalty are also reserved) or more than PLN 100,000 per breach.",
@@ -176,6 +200,10 @@
     {
       "id": "NDA-07",
       "topic": "Liability and indemnities",
+      "heading": {
+        "en": "Liability",
+        "pl": "Odpowiedzialność"
+      },
       "why": "An indemnity or liability for indirect losses and lost profits goes beyond what the Civil Code would give the other party and can exceed the value of the deal.",
       "standard": "Liability under general rules of the Polish Civil Code; no indemnities. No liability clause at all is OK: the Civil Code applies.",
       "red_flag": "Unlimited liability, indemnification for all losses, or liability for indirect losses.",
@@ -205,6 +233,10 @@
     {
       "id": "NDA-08",
       "topic": "Non-solicitation / non-compete",
+      "heading": {
+        "en": "Non-solicitation",
+        "pl": "Zakaz zatrudniania pracowników"
+      },
       "why": "A non-solicitation or non-compete limits our business beyond confidentiality and is easy to miss inside an NDA; it belongs in the main commercial agreement.",
       "standard": "Not part of an NDA.",
       "red_flag": "Non-solicitation of employees or non-compete hidden in the NDA.",
@@ -229,6 +261,10 @@
     {
       "id": "NDA-09",
       "topic": "Return or destruction of information",
+      "heading": {
+        "en": "Return or Destruction of Information",
+        "pl": "Zwrot lub zniszczenie informacji"
+      },
       "why": "Without a return / destruction clause the other party may keep our information after the talks end.",
       "standard": "Return or destroy on request or at termination. An exception for copies that must be kept by law is acceptable but not required: a return / destruction clause without it is OK.",
       "red_flag": "None. No return / destruction clause at all is Review: add the clause.",
@@ -253,6 +289,10 @@
     {
       "id": "NDA-10",
       "topic": "Personal data (GDPR / RODO)",
+      "heading": {
+        "en": "Personal Data",
+        "pl": "Dane osobowe"
+      },
       "why": "If personal data is exchanged, GDPR requires a legal basis and, for processing on our behalf, a data processing agreement.",
       "standard": "Clause on personal data under Regulation (EU) 2016/679, or a statement that no personal data is shared.",
       "red_flag": "None. A missing clause is Review: add the clause, or a statement that no personal data is shared.",

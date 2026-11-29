@@ -5,8 +5,10 @@ files come again with the request (nothing is stored between calls), are masked 
 exactly as in the review, and every accepted edit is placed on the ORIGINAL text:
 - an edit with a quote replaces that quote inside its clause — only the words that differ
   (`_minimal`), so Word shows "insert 'or (e) …'" rather than "delete the sentence, insert it again";
-- `delete` removes the clause; a missing clause (`add_clause`, no clause) goes to the end
-  of the main contract; an edit for a clause without a quote is added at its end;
+- `delete` removes the clause; a missing clause (`add_clause`, no clause) goes after the last
+  clause of the main contract, before its signature block, with a numbered heading
+  (`new_clause`: accepted new clauses are numbered one after another; a numbered signature
+  clause moves down); an edit for a clause without a quote is added at its end;
 - placeholders ([NAME_1], [EMAIL_2] …) in the edit get back their original text.
 The result is a .docx with real Word track changes by our company (`docx_track`); an
 uploaded .docx keeps its formatting. Edits that cannot be placed are returned to the UI.
@@ -16,11 +18,9 @@ import io
 import re
 import zipfile
 
-from . import FILE_BREAK, docx_track, masking, parser
+from . import FILE_BREAK, docx_track, masking, new_clause, parser
 
-# The signature block after the last clause: a new clause goes before it, not after the stamps.
-SIGNATURE_RE = re.compile(r"(?:{})|^[ \t]*(?:signed\b|miejscowość\b|podpis\b)".format(masking.SIGNATURE_START_RE.pattern),
-                          re.I | re.M)
+SIGNATURE_RE = new_clause.SIGNATURE_RE
 
 # Author of the revisions in Word (Review → Track Changes).
 TRACK_AUTHOR = "Alpha Logistics"
@@ -85,7 +85,7 @@ def _new_clause_point(text, clauses):
         return last["end"]
     if body[:m.start()].strip():
         return last["start"] + len(body[:m.start()].rstrip())
-    return len(text[:last["start"]].rstrip())  # the clause is only the signature block: right after its heading
+    return len(text[:last["head"]].rstrip())  # the clause is only the signature block: before its heading
 
 
 TOKEN = re.compile(r"\s+|\d+(?:[.,]\d+)*|\w+|[^\w\s]")  # "500,000" is one word
@@ -143,7 +143,7 @@ def _minimal(old, new):
 
 
 def _accepted(review, decisions):
-    """[(label, clause_ref, quote, new_text, kind)] in the order of the report."""
+    """[(label, clause_ref, quote, new_text, kind, clause_title)] in the order of the report."""
     out = []
     for f in review.get("findings", []):
         d = decisions.get(f["rule_id"], {})
@@ -154,12 +154,12 @@ def _accepted(review, decisions):
         kind = "delete" if f.get("edit_type") == "delete" or DELETE_WORDING.match(new) else (
             "add" if f.get("edit_type") == "add_clause" or not f.get("clause_ref") else "replace")
         out.append(("{} {}".format(f["rule_id"], f.get("topic", "")), f.get("clause_ref") or "", f.get("quote") or "",
-                    new, kind))
+                    new, kind, f.get("clause_title") or ""))
     for n, o in enumerate(review.get("observations") or [], 1):
         d = decisions.get("OBS-{}".format(n), {})
         if d.get("decision") == "accepted" and (d.get("edit") or "").strip():
             out.append(("Observation § {}".format(o.get("clause_ref") or "—"), o.get("clause_ref") or "",
-                        o.get("quote") or "", d["edit"], "replace" if o.get("clause_ref") else "add"))
+                        o.get("quote") or "", d["edit"], "replace" if o.get("clause_ref") else "add", ""))
     return out
 
 
@@ -183,12 +183,16 @@ def apply(documents, review, decisions):
         spans[doc].extend(parts)
         applied += 1
 
-    for label, ref, quote, new, kind in _accepted(review, decisions):
+    main = sorted((dict(x, ref=r, text=texts[0][x["start"]:x["end"]]) for r, x in clauses.items() if x["doc"] == 0),
+                  key=lambda x: x["start"])
+    number, moved = new_clause.numbering(main)
+    style = new_clause.heading_style(texts[0])
+    new_clauses = []  # all go to one point, one after another: a single insertion
+    for label, ref, quote, new, kind, title in _accepted(review, decisions):
         new = unmask(new.strip())
         c = clauses.get(ref)
         if kind == "add" or (ref and not c and kind != "delete"):
-            end = _new_clause_point(texts[0], [x for x in clauses.values() if x["doc"] == 0])
-            add_span(0, end, end, "\n\n" + new, label)
+            new_clauses.append(new_clause.with_heading(new, number + len(new_clauses), title, style))
         elif not c:
             not_placed.append((label, "clause § {} not found".format(ref)))
         elif kind == "delete":
@@ -210,6 +214,18 @@ def apply(documents, review, decisions):
                     not_placed.append((label, "the edit does not change the text of § {}".format(ref)))
             else:
                 not_placed.append((label, "the quoted text was not found in § {}".format(ref)))
+
+    added = len(new_clauses)
+    if new_clauses:
+        end = _new_clause_point(texts[0], main)
+        spans[0].append((end, end, "".join("\n\n" + x for x in new_clauses)))
+        applied += added
+    if moved and added:  # "9. Signatures" → "10. Signatures" after one new clause
+        c = clauses[moved]
+        head = texts[0][c["head"]:c["start"]]
+        m = re.search(r"(?m)^\s*(?:§\s*)?({})(?=[.)\s])".format(moved), head)
+        if m:
+            spans[0].append((c["head"] + m.start(1), c["head"] + m.end(1), str(int(moved) + added)))
 
     docs = []
     for i, text in enumerate(texts):

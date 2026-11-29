@@ -1,6 +1,6 @@
 ---
 title: "NDA — company playbook (Poland)"
-version: 0.5.3
+version: 0.6.0
 status: draft
 owner: TBD
 updated: 2026-11-29
