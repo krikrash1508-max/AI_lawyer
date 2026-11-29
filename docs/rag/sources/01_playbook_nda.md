@@ -1,6 +1,6 @@
 ---
 title: "NDA — company playbook (Poland)"
-version: 0.5.1
+version: 0.5.2
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -59,9 +59,9 @@ Keywords: EN — duration, term, indefinite, perpetual, survive, termination by 
 
 ## NDA-04 — Exclusions from Confidential Information
 
-Rule: At least: public domain, already known, independently developed, lawfully received from a third party, and disclosed with the prior written consent of the Disclosing Party. Missing 'independently developed' or another item is Review. A duty to prove an exclusion (e.g. 'as the Receiving Party can show') is acceptable.
+Rule: At least: public domain, already known, independently developed, lawfully received from a third party, and disclosed with the prior written consent of the Disclosing Party. Two to four of these items (e.g. no 'independently developed') is Review. A duty to prove an exclusion (e.g. 'as the Receiving Party can show') is acceptable.
 
-Red flag: No exclusions at all.
+Red flag: No exclusions, or only one (e.g. only the public-domain exclusion).
 
 Why it matters: Without exclusions we could breach the NDA by using information that is public, already ours or received lawfully from someone else.
 
@@ -75,7 +75,7 @@ Keywords: EN — exclusions, confidential information, publicly available, gener
 
 Rule: Disclosure allowed if required by law or a competent authority, with prior notice where lawful.
 
-Red flag: No such exception.
+Red flag: None. A missing exception is Review: add the clause.
 
 Why it matters: Courts and authorities can order us to disclose documents; without this exception obeying the law would be a breach of the NDA.
 
@@ -131,7 +131,7 @@ Keywords: EN — non-solicitation, non-compete, employees, inducing, unfair comp
 
 Rule: Return or destroy on request or at termination; archival copies allowed if required by law.
 
-Red flag: Missing.
+Red flag: None. A missing clause is Review: add the clause.
 
 Why it matters: Without a return / destruction clause the other party may keep our information after the talks end.
 
@@ -145,7 +145,7 @@ Keywords: EN — return, destroy, destruction, freedom of contract, retention; P
 
 Rule: Clause on personal data under Regulation (EU) 2016/679, or a statement that no personal data is shared.
 
-Red flag: Missing when personal data may be exchanged.
+Red flag: None. A missing clause is Review: add the clause, or a statement that no personal data is shared.
 
 Why it matters: If personal data is exchanged, GDPR requires a legal basis and, for processing on our behalf, a data processing agreement.
 

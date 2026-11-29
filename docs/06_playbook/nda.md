@@ -1,6 +1,6 @@
 ---
 title: "Playbook: NDA (Poland)"
-version: 0.5.1
+version: 0.5.2
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -26,6 +26,7 @@ Replace with your company before a pilot (JSON field `our_company`).
 > **0.4.0:** scope — **mutual NDAs only** ([ADR-0011](../decisions/0011-scope-mutual-nda-only.md)); review against Polish law and 7 public NDA templates: NDA-01 — missing clause with both parties in Poland is Review (Rome I art. 4); NDA-02 — defendant's court and arbitration in Poland acceptable, Polish court at the counterparty's seat is Review, legal basis KPC art. 46 § 1; NDA-04 — consent exclusion added to the standard, burden of proof acceptable; NDA-06 — KC art. 484 § 1 (damages above the penalty); NDA-07 — intentional damage cannot be excluded (KC art. 473 § 2).
 > **0.5.0:** "Our company" block (`our_company`) — ADR-0012.
 > **0.5.1:** NDA-02 legal basis fixed — choice of Polish courts in cross-border cases is KPC art. 1104, not art. 1105 (art. 1105 is choice of foreign courts); found in the NotebookLM test run (Q4). To verify against ISAP.
+> **0.5.2:** the rule texts in the JSON (`standard` / `red_flag`, also seen by NotebookLM and the Claude mode) aligned with this table and the rule-based engine: NDA-04 — 0–1 exclusions is a red flag, 2–4 is Review; NDA-05, NDA-09, NDA-10 — a missing clause is Review, not a red flag. Found in the NotebookLM test run (Q20).
 > Machine-readable version: [`app/playbooks/nda_pl.json`](../../app/playbooks/nda_pl.json) — edit both files when changing either.
 
 | ID | Contract clause | Standard position | Acceptable deviations | Red flag | Recommended edit | Legal basis (to verify) |

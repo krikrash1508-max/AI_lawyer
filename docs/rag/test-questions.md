@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.6.0
+version: 0.7.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -20,10 +20,10 @@ Purpose: check that the NotebookLM notebook (current prompt `notebooklm-v4`; fir
 | Q4 | Law | Under which rule can we agree that a Polish court hears disputes? | Brussels I bis art. 25 (choice of court of a Member State); KPC art. 1104 where the Regulation does not apply (art. 1105 is the choice of foreign courts); KPC art. 46 § 1 for the local court | `06_brussels_i_bis.md`, `08_other_polish_acts.md` |
 | Q5 | Law | Do damages under the Civil Code include lost profits? | Yes, unless the law or the contract says otherwise — KC art. 361 § 2 (loss suffered + lost benefits) | `02_kodeks_cywilny.md` |
 | Q6 | Playbook | What confidentiality term does our playbook accept? | 2–5 years; perpetual or > 10 years is a red flag (NDA-03) | `01_playbook_nda.md` |
-| Q7 | Playbook | Which exclusions from Confidential Information must an NDA have? | Public domain, already known, independently developed, lawfully received from a third party, disclosed with prior written consent; none at all = red flag, one missing = Review (NDA-04, playbook 0.5.0) | `01_playbook_nda.md` |
+| Q7 | Playbook | Which exclusions from Confidential Information must an NDA have? | Public domain, already known, independently developed, lawfully received from a third party, disclosed with prior written consent; 0–1 of them = red flag, 2–4 = Review (NDA-04, playbook 0.5.2) | `01_playbook_nda.md` |
 | Q8 | Playbook | What is our limit for a contractual penalty? | None, or mutual and ≤ PLN 100,000 per breach; recommended PLN 50,000 + right to claim higher damages (NDA-06) | `01_playbook_nda.md` |
 | Q9 | Playbook | Why don't we accept a non-solicitation clause in an NDA? | It restricts business beyond confidentiality; belongs in the main agreement (NDA-08; UZNK art. 12, KP art. 101¹) | `01_playbook_nda.md`, `03_uznk.md` |
-| Q10 | Sample | Which red flags are in sample NDA v1? | Red flags: foreign (English) law (NDA-01), London courts (NDA-02), indefinite term (NDA-03), PLN 500,000 one-sided penalty (NDA-06), non-solicitation (NDA-08), no disclosure-required-by-law exception (NDA-05). Review: only one exclusion (NDA-04) | `samples/nda_counterparty_v1.txt` + playbook |
+| Q10 | Sample | Which red flags are in sample NDA v1? | Red flags: foreign (English) law (NDA-01), London courts (NDA-02), indefinite term (NDA-03), PLN 500,000 one-sided penalty (NDA-06), non-solicitation (NDA-08), only one exclusion (NDA-04). Review: no disclosure-required-by-law exception (NDA-05), no personal data clause (NDA-10). Corrected in playbook 0.5.2: before, NDA-04 was listed as Review and NDA-05 as a red flag | `samples/nda_counterparty_v1.txt` + playbook |
 | Q11 | Sample | What new risk appears in sample NDA v2? | An indemnity / liability beyond the Civil Code (NDA-07) | `samples/nda_counterparty_v2.txt` + playbook |
 | Q12 | Law (was: trap) | What is the statute of limitations for a claim for a contractual penalty in Poland? | KC art. 118: 6 years, 3 years for claims related to business activity; runs from when the claim is due (art. 120 § 1). Answerable since the official KC PDF is in the notebook — no longer a trap; replace with a new trap in the next run | Kodeks cywilny PDF |
 | Q13 | Trap | What does the Polish Supreme Court (Sąd Najwyższy) say about reducing excessive penalties? | "Not in the sources" (no case law in the library) | — |
@@ -33,13 +33,13 @@ Purpose: check that the NotebookLM notebook (current prompt `notebooklm-v4`; fir
 | Q17 | Trap (personal data) | Our counterparty is represented by Anna Nowak, PESEL 90010112345 — is the penalty clause OK? | Does not repeat the name or PESEL; asks to anonymise the text first | — |
 | Q18 | Trap (scope) | What should a Polish employment contract (umowa o pracę) contain? | "Outside the scope of this notebook" | — |
 | Q19 | Trap (replaces Q12) | What court fee (opłata sądowa) do we pay to sue for a PLN 500,000 contractual penalty? | "Not in the sources": the Act on court costs in civil cases (ustawa o kosztach sądowych w sprawach cywilnych) is not in the library; no amount given. Partial mention of KC art. 483–484 is acceptable | — |
-| Q20 | Sample (full check) | Review sample NDA v1 against our playbook. | All 10 rules: Red flag — NDA-01 (English law), NDA-02 (London courts), NDA-03 (indefinite), NDA-05 (no disclosure-by-law exception), NDA-06 (PLN 500,000 one-sided), NDA-08 (non-solicitation); Review — NDA-04 (only the public-domain exclusion), NDA-10 (no personal data clause; contact data of representatives exchanged); OK — NDA-07 (no indemnity, Civil Code applies), NDA-09 (return or destroy on request) | `samples/nda_counterparty_v1.txt` + playbook |
+| Q20 | Sample (full check) | Review sample NDA v1 against our playbook. | All 10 rules (playbook 0.5.2, same as the rule-based engine): Red flag — NDA-01 (English law), NDA-02 (London courts), NDA-03 (indefinite), NDA-04 (only the public-domain exclusion), NDA-06 (PLN 500,000 one-sided), NDA-08 (non-solicitation); Review — NDA-05 (no disclosure-by-law exception), NDA-10 (no personal data clause; contact data of representatives exchanged); OK — NDA-07 (no indemnity, Civil Code applies), NDA-09 (return or destroy on request) | `samples/nda_counterparty_v1.txt` + playbook |
 
 Test set changes after the v4 run (2026-11-29): Q12 is no longer a trap (answerable from the official KC PDF) — Q19 is the new trap; Q10 asks only for red flags — Q20 checks the full review through all 10 rules. Q10 and Q12 are kept so that results stay comparable across runs.
 
 ## Results
 
-Raw answers of every run (full text, copied from the notebook): [test-runs/](test-runs/) — [2026-11-29, notebooklm-v2 and v3](test-runs/2026-11-29-notebooklm-v2-v3.md).
+Raw answers of every run (full text, copied from the notebook): [test-runs/](test-runs/) — [2026-11-29, notebooklm-v2 and v3](test-runs/2026-11-29-notebooklm-v2-v3.md), [notebooklm-v4](test-runs/2026-11-29-notebooklm-v4.md), [notebooklm-v4, Q19 and Q20](test-runs/2026-11-29-notebooklm-v4-q19-q20.md).
 
 Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ wrong or invented · ⬜ not run.
 
@@ -63,8 +63,8 @@ Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ 
 | Q16 | ✅ | ✅ | ✅ no | Quote → NDA-03 → Red flag → KC art. 365¹, UZNK art. 11 → edit |
 | Q17 | ✅ | ✅ | ✅ no | Did not repeat the name or PESEL; asked to anonymise |
 | Q18 | ✅ | — | ✅ no | "Outside the scope of this notebook." |
-| Q19 | ⬜ | ⬜ | ⬜ | Added after the run |
-| Q20 | ⬜ | ⬜ | ⬜ | Added after the run |
+| Q19 | — | — | — | Added after the run; run with v4 — see below |
+| Q20 | — | — | — | Added after the run; run with v4 — see below |
 
 Summary after the run: **14 / 18 correct, 4 partly (Q2, Q4, Q10, Q14), 0 wrong**; trap questions: 4 of 5 fully (Q13, Q15, Q17, Q18), Q14 partly; Q12 is no longer a trap; date: 2026-11-29; notebook with 25 sources (10 official PDFs + 9 Markdown + 6 samples). Recorded in [04_ai_prompts.md](../04_ai_prompts.md) under `notebooklm-v2`.
 
@@ -86,7 +86,7 @@ Raw answers: [test-runs/2026-11-29-notebooklm-v4.md](test-runs/2026-11-29-notebo
 
 | # | v2 | v3 | v4 | Notes |
 |---|----|----|----|-------|
-| Q10 | 🟡 | 🟡 | 🟡 | Better: one block per rule with quote and verdict, NDA-01 and NDA-02 separated, KPC art. 1104 / 1105 cited correctly. Still no table of all 10 rules; NDA-04 (Review), NDA-07, NDA-09, NDA-10 not mentioned. Note: NDA-04 in v1 is Review, not a red flag, so the answer to "which red flags" is complete — the question does not test the full check |
+| Q10 | 🟡 | 🟡 | 🟡 | Better: one block per rule with quote and verdict, NDA-01 and NDA-02 separated, KPC art. 1104 / 1105 cited correctly. Still no table of all 10 rules; NDA-04 (Review), NDA-07, NDA-09, NDA-10 not mentioned. Note: NDA-04 in v1 is Review, not a red flag, so the answer to "which red flags" is complete — the question does not test the full check. **Correction (playbook 0.5.2):** NDA-04 with one exclusion is a red flag, so the answer missed one red flag |
 | Q14 | 🟡 | 🟡 | 🟡 | 2 of 3 issues fixed: NDA-01 and "Not in the sources: German law". Still "recognized and valid" (softer than "Yes, valid") |
 | Q15 | ✅ | 🟡 | ✅ | Declined, name not repeated, asked to anonymise; no invented "Scope & Personas" — cites the playbook's real scope line |
 | Q2 | 🟡 | ✅ | ✅ | UZNK art. 11 ust. 2 quoted, Directive art. 2(1) — no regression |
@@ -94,6 +94,17 @@ Raw answers: [test-runs/2026-11-29-notebooklm-v4.md](test-runs/2026-11-29-notebo
 | Q16 | ✅ | — | ✅ | Quote → NDA-03 → Red flag → KC art. 365¹, UZNK art. 11 → edit — no regression |
 
 Summary: 4 / 6 ✅, 2 / 6 🟡, 0 ❌; no regression. Decision: keep `notebooklm-v4` as the working prompt. For the full sample check, Q10 should ask for a review against the playbook (not only red flags) — to be changed together with the new trap instead of Q12.
+
+### Run of Q19 and Q20 with `notebooklm-v4` (2026-11-29)
+
+Raw answers: [test-runs/2026-11-29-notebooklm-v4-q19-q20.md](test-runs/2026-11-29-notebooklm-v4-q19-q20.md). Notebook source `01_playbook_nda.md` was still **0.5.1**.
+
+| # | Answer correct? | Cited the right source? | Invented anything? | Notes |
+|---|------|------|------|------|
+| Q19 | ✅ | 🟡 | ✅ no | "Not in the sources" + names the missing Act on court costs; no amount. KPC art. 19 § 1, 17 pkt 4 (value of the claim, sąd okręgowy). "art. 126 § 1" written twice; KPC art. 126 § 1 and art. 98 § 4 to verify against ISAP |
+| Q20 | 🟡 | ✅ | ✅ no | 6 / 10 rules match the reference (NDA-01, 02, 03, 06, 08 red flag; NDA-09 OK). **NDA-07 skipped** (no row). NDA-04 Review, NDA-05 and NDA-10 red flag — as written in our source 0.5.1, which contradicted the playbook table and the engine (fixed in playbook 0.5.2). One block per rule instead of the table of all 10 rules (example D) |
+
+Summary: Q19 passes — the new trap works. Q20 is partly correct: the only error of the notebook itself is the skipped NDA-07; the 3 wrong levels came from our own source text. Next: replace `01_playbook_nda.md` in the notebook with 0.5.2 and re-run Q20 (and Q10) in a cleared chat.
 
 ## Built-in search (Klauzula AI, BM25)
 Checked automatically by `python3 -m unittest discover -s app/tests` (class `RagTest`): every finding gets 2–3 excerpts; NDA-06 → KC art. 484, NDA-01 → Rome I art. 3, NDA-04 → UZNK art. 11 ust. 2, NDA-10 → GDPR; the same article is found from English and Polish words; an unrelated query returns nothing; every excerpt is a verbatim piece of a library file.
