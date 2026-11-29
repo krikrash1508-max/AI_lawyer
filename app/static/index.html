@@ -37,10 +37,15 @@
           <h1>Check a contract against your playbook and Polish law</h1>
           <p class="lead">Upload the counterparty's draft. Klauzula AI masks names and identifiers, checks every clause against your playbook with references to Polish law and prepares a report. You decide: sign, or send edits.</p>
           <label class="drop" id="drop" for="file-input">
-            <input type="file" id="file-input" accept=".docx,.txt,.md">
-            <strong>Drop a .docx or .txt file</strong>
-            <span>or click to choose · max 5 MB</span>
+            <input type="file" id="file-input" accept=".docx,.txt,.md" multiple>
+            <strong>Drop the contract and its annexes</strong>
+            <span>.docx or .txt · up to 10 files, 5 MB in total · or click to choose</span>
           </label>
+          <ul class="uploads" id="uploads" aria-live="polite" hidden></ul>
+          <div class="start-row" id="start-row" hidden>
+            <button class="btn primary" id="start" disabled>Start analysis</button>
+            <span class="hint" id="start-hint"></span>
+          </div>
           <details>
             <summary>Paste text instead</summary>
             <textarea id="paste" rows="8" placeholder="Paste the contract text here…"></textarea>
@@ -86,8 +91,13 @@
             </div>
             <div class="next-round" id="next-round" hidden>
               <span class="hint">Counterparty answered with a new version?</span>
-              <label class="btn" for="next-file"><input type="file" id="next-file" accept=".docx,.txt,.md" hidden>Upload new version</label>
+              <label class="btn" for="next-file"><input type="file" id="next-file" accept=".docx,.txt,.md" multiple hidden>Upload new version</label>
               <button class="btn" id="next-sample">Try sample version 2</button>
+              <ul class="uploads" id="next-uploads" aria-live="polite" hidden></ul>
+              <div class="start-row" id="next-start-row" hidden>
+                <button class="btn primary" id="next-start" disabled>Start analysis</button>
+                <span class="hint" id="next-start-hint"></span>
+              </div>
             </div>
           </div>
         </div>

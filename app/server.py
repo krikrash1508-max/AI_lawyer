@@ -27,17 +27,53 @@ LIMIT_NOTE = ("Daily limit of {} Claude reviews reached; used the rule-based che
               "Claude mode is available again tomorrow.").format(CLAUDE_DAILY_LIMIT)
 
 
+MAX_FILES = 10  # main contract + up to 9 annexes, 5 MB in total (ADR-0013)
+
+
+def file_text(file_b64, filename):
+    """Text of one uploaded file; ValueError with a reason the lawyer can act on."""
+    try:
+        data = base64.b64decode(file_b64 or "", validate=True)
+    except ValueError:
+        raise ValueError("The file could not be read.")
+    if len(data) > MAX_UPLOAD:
+        raise ValueError("The file is larger than 5 MB.")
+    name = (filename or "").lower()
+    if name.endswith(".docx"):
+        try:
+            text = parser.docx_to_text(data)
+        except Exception:  # not a zip, no word/document.xml, broken XML
+            raise ValueError("Not a valid .docx file.")
+    elif name.endswith((".txt", ".md")):
+        text = data.decode("utf-8", errors="replace")
+    else:
+        raise ValueError("Upload a .docx or .txt file, or paste the text.")
+    if not text.strip():
+        raise ValueError("The file has no text.")
+    return text
+
+
 def document_text(payload, prefix=""):
     """Get contract text from {text} or {file_b64, filename}."""
     if payload.get(prefix + "text"):
         return payload[prefix + "text"]
-    data = base64.b64decode(payload.get(prefix + "file_b64", ""))
-    name = payload.get(prefix + "filename", "").lower()
-    if name.endswith(".docx"):
-        return parser.docx_to_text(data)
-    if name.endswith((".txt", ".md")):
-        return data.decode("utf-8", errors="replace")
-    raise ValueError("Upload a .docx or .txt file, or paste the text.")
+    return file_text(payload.get(prefix + "file_b64", ""), payload.get(prefix + "filename", ""))
+
+
+def documents(payload):
+    """The main contract and its annexes from {files: [{file_b64, filename}]} (ADR-0013)."""
+    files = payload.get("files") or []
+    if not files:
+        return None
+    if len(files) > MAX_FILES:
+        raise ValueError("Upload at most {} files: the contract and its annexes.".format(MAX_FILES))
+    docs = []
+    for f in files:
+        try:
+            docs.append({"filename": f.get("filename", ""), "text": file_text(f.get("file_b64"), f.get("filename"))})
+        except ValueError as exc:
+            raise ValueError("{}: {}".format(f.get("filename", "file"), exc))
+    return docs
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -80,15 +116,26 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(413, {"error": "File is larger than 5 MB."})
         try:
             payload = json.loads(self.rfile.read(length) or b"{}")
+            if self.path == "/api/parse":
+                # Upload check only (ADR-0013): read and split; no masking, no LLM, nothing stored,
+                # only counts go back.
+                text = document_text(payload)
+                return self._send(200, {"filename": payload.get("filename", ""), "chars": len(text),
+                                        "clauses": len(parser.split_clauses(text))})
             if self.path == "/api/review":
                 # A new version from the counterparty is the next round: pass the previous round.
-                text = document_text(payload)
+                docs = documents(payload)
+                text = "" if docs else document_text(payload)
+                filename = payload.get("filename", "")
+                if docs and not filename:
+                    filename = docs[0]["filename"] + (" + {} annex{}".format(len(docs) - 1, "es" if len(docs) > 2 else "")
+                                                      if len(docs) > 1 else "")
                 use_claude = payload.get("use_claude")
                 if use_claude is None:
                     use_claude = engine.llm.available()
                 limited = use_claude and engine.llm.available() and not claude_limit.allow(self._visitor())
-                result = engine.review(text, payload.get("filename", ""), use_claude=use_claude and not limited,
-                                       previous=payload.get("previous"))
+                result = engine.review(text, filename, use_claude=use_claude and not limited,
+                                       previous=payload.get("previous"), documents=docs)
                 if limited:
                     result["note"] = LIMIT_NOTE
                 return self._send(200, result)

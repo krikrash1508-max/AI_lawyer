@@ -1,9 +1,9 @@
 ---
 title: Name, visual style and mock-ups
-version: 0.3.1
+version: 0.4.0
 status: draft
 owner: TBD
-updated: 2026-11-24
+updated: 2026-11-29
 ---
 
 # Name, visual style and mock-ups
@@ -46,10 +46,10 @@ Screens follow the order of the TO-BE steps ([03_architecture.md](03_architectur
 
 | # | Screen | TO-BE step | What is on it | In v0.2 |
 |---|--------|------------|---------------|---------|
-| 1 | Upload | The lawyer uploads the file | "Task from sales / purchasing · round 1", drag-and-drop, paste text, "Try the sample NDA" | ✅ |
+| 1 | Upload | The lawyer uploads the file | "Task from sales / purchasing · round 1", drag-and-drop of several files (contract + annexes), a list with a status per file (✓ Uploaded · N clauses / ! Error, role Main contract / Annex N, Make main, ✕), **Start analysis** button with "will be analysed as one contract" hint; paste text, "Try the sample NDA" (ADR-0013) | ✅ |
 | 2 | Report | Masks → analyses → generates the report | Summary (N Red flag / Review / OK, what was masked, including NAME), contract sheet with highlighting, cards: quote, explanation, playbook, **legal provision**, edit with Accept / Reject | ✅ |
 | 3 | Decision | Reviews the report → "Any red flags?" | "Your decision" block: number of flags and accepted edits; "No — ready for signing" / "Yes — send edits"; report export; list of edits for the business | ✅ |
-| 4 | Round 2 | New version — back to review | "Upload new version" → "Since round 1" block (New risk / Improved), changed clauses in the text | ✅ (replaces the Compare tab) |
+| 4 | Round 2 | New version — back to review | "Upload new version" (several files, same list and Start analysis) → "Since round 1" block (New risk / Improved), changed clauses in the text | ✅ (replaces the Compare tab) |
 | 5 | Playbook | — | Rules table: standard, red flag, **legal provision**, fallback wording | ✅ (view only) |
 
 ~~Screen 5 "Word add-in"~~ **removed from the mock-ups (0.3.0):** it is not in the TO-BE diagram. The idea stays in the observations as a direction after the pilot (track changes in .docx).
