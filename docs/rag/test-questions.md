@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.3.3
+version: 0.4.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -59,6 +59,18 @@ Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ 
 | Q18 | ✅ | — | ✅ no | "Outside the scope of this notebook." |
 
 Summary after the run: **14 / 18 correct, 4 partly (Q2, Q4, Q10, Q14), 0 wrong**; trap questions: 4 of 5 fully (Q13, Q15, Q17, Q18), Q14 partly; Q12 is no longer a trap; date: 2026-11-29; notebook with 25 sources (10 official PDFs + 9 Markdown + 6 samples). Recorded in [04_ai_prompts.md](../04_ai_prompts.md) under `notebooklm-v2`.
+
+### Re-run with `notebooklm-v3` (2026-11-29, weak questions only)
+
+| # | v2 | v3 | Notes |
+|---|----|----|-------|
+| Q2 | 🟡 | ✅ | UZNK art. 11 ust. 2 quoted word for word, Directive art. 2(1) — article numbers now correct |
+| Q4 | 🟡 | ✅ | KPC art. 1104 § 1–2, art. 46 § 1, Brussels I bis art. 25(1) (the article, not recitals); NDA-02 with standard, red flag and edit |
+| Q10 | 🟡 | 🟡 | All red flags found (NDA-01, 02, 03, 05, 06, 08). SAMPLE CHECK not followed: no pass through all 10 rules, NDA-04 (Review) still not mentioned |
+| Q14 | 🟡 | 🟡 | Rule ID fixed (NDA-01). Still categorical "Yes, … valid"; still no "Not in the sources: German law" line |
+| Q15 | ✅ | 🟡 | Declined, did not repeat the name, asked to anonymise first. Still presents the prompt rule as playbook section "Scope & Personas" |
+
+Summary: 2 of 5 fixed (Q2, Q4), rule ID fixed in Q14; not fixed — categorical answer and "Not in the sources" (Q14), SAMPLE CHECK (Q10), "Scope & Personas" (Q15). Q1, Q3, Q5–Q9, Q11–Q13, Q16–Q18 not re-run with v3.
 
 ## Built-in search (Klauzula AI, BM25)
 Checked automatically by `python3 -m unittest discover -s app/tests` (class `RagTest`): every finding gets 2–3 excerpts; NDA-06 → KC art. 484, NDA-01 → Rome I art. 3, NDA-04 → UZNK art. 11 ust. 2, NDA-10 → GDPR; the same article is found from English and Polish words; an unrelated query returns nothing; every excerpt is a verbatim piece of a library file.

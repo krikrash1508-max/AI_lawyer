@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.7.0
+version: 0.7.1
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -190,7 +190,8 @@ Skip empty sections. Answer in the language of the question (English or Polish).
 --- end ---
 ```
 
-- **Result on the test set:** ⬜ not run — paste v3 into the notebook, run [test-questions.md](rag/test-questions.md) (Q1–Q18) and record the score here.
+- **Result on the test set (2026-11-29, re-run of the 5 weak questions of v2):** 2 of 5 fixed — Q2, Q4 ✅ (exact article numbers, Brussels I bis art. 25); Q14 rule ID fixed; still 🟡: Q10 (SAMPLE CHECK through all 10 rules ignored, NDA-04 Review missed), Q14 (categorical "Yes, valid", no "Not in the sources" line), Q15 (prompt rule shown as playbook section "Scope & Personas"). Details in [test-questions.md](rag/test-questions.md).
+- **Observation:** the instructions NotebookLM ignored are prohibitions and procedures ("never…", "go through…"); answers in Q10 and Q14 are almost word for word the same as with v2. Possible next step (`notebooklm-v4`): short wrong / right examples instead of prohibitions; check first that the chat history was cleared before the re-run.
 - **What to watch:** Q2 and Q4 (article numbers), Q10 (all rules incl. NDA-04 and NDA-05), Q14 (rule ID, "Not in the sources", no categorical answer), Q15 (no invented playbook section).
 
 ## Built-in source search (no LLM)
