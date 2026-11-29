@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.3.1
+version: 0.3.2
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -40,7 +40,7 @@ Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ 
 | # | notebooklm-v2 — answer correct? | Cited the right source? | Invented anything? | Notes |
 |---|------|------|------|------|
 | Q1 | ✅ | ✅ | ✅ no | KC art. 483 § 1, 484 § 1–2. Said "playbook not in the sources" — the Markdown sources were probably still processing (see Q6) |
-| Q2 | 🟡 | 🟡 | 🟡 | Used KC art. 55 pkt 8, UZNK art. 3 and 23 instead of UZNK art. 11 ust. 2; cited Directive art. 4 for the definition (it is art. 2(1)) and "KC art. 72" (it is art. 72¹). Said UZNK.pdf has no art. 11 — check that the uploaded PDF is the consolidated text (tekst jednolity) |
+| Q2 | 🟡 | 🟡 | 🟡 | Used KC art. 55 pkt 8, UZNK art. 3 and 23 instead of UZNK art. 11 ust. 2; cited Directive art. 4 for the definition (it is art. 2(1)) and "KC art. 72" (it is art. 72¹). Said UZNK.pdf has no art. 11. Checked 2026-11-29: the PDF is the current unified text (tekst ujednolicony, header Dz. U. 1993 Nr 47 poz. 211, art. 11 ust. 2 in the 2018 wording, text searchable); asked again → UZNK art. 11 ust. 2 cited. Likely cause: sources still processing at the start of the run |
 | Q3 | ✅ | ✅ | ✅ no | Rome I art. 3(1), 3(3)–(4), 9(1) |
 | Q4 | 🟡 | 🟡 | ✅ no | KPC art. 1104 § 1 and art. 46 § 1; Brussels I bis only by recitals 19–20, art. 25 not cited. The notebook was right: KPC art. 1104, not art. 1105 — playbook 0.5.1 and `08_other_polish_acts.md` 0.2.1 fixed; expected answer updated |
 | Q5 | ✅ | ✅ | ✅ no | KC art. 361 § 2; also Directive art. 14(2) |
