@@ -399,6 +399,19 @@ class PromptV3Test(unittest.TestCase):
         for rule in engine.load_playbook()["rules"]:
             self.assertNotIn(rule["suggested_edit"], skill)
 
+    def test_examples_are_form_only(self):
+        """prompt-v3.1: the model copied the examples, so they must not be about playbook rules."""
+        skill = llm.SKILL_PATH.read_text(encoding="utf-8")
+        examples = skill.split("## Examples", 1)[1]
+        ids = {r["id"] for r in engine.load_playbook()["rules"]}
+        self.assertFalse([i for i in ids if i in examples])           # no NDA-xx example
+        self.assertIn("Never copy their wording", skill)
+        self.assertIn("after the last clause of this contract", skill)  # numbering rule
+        # Phrases the model copied from the v3 examples on the demo (2026-11-29).
+        for copied in ("filled in the term", "proportionate to a preliminary NDA", "a further three (3) years",
+                       "breaching Party shall pay the other Party"):
+            self.assertNotIn(copied, skill)
+
     def test_server_checks_model_edits(self):
         f = {x["rule_id"]: x for x in llm.check(parser.split_clauses(V1), engine.load_playbook())}
         self.assertIn("10 years", f["NDA-03"]["edit_warning"])
