@@ -182,10 +182,32 @@ function renderReview() {
 
   const open = r.findings.filter((f) => f.level !== "ok");
   const ok = r.findings.filter((f) => f.level === "ok");
-  $("#findings").innerHTML = open.map(findingCard).join("") +
+  $("#findings").innerHTML = observationsBlock(r.observations) + open.map(findingCard).join("") +
     (ok.length ? `<details class="ok-group"><summary>${ok.length} rules met the playbook</summary>${ok.map(findingCard).join("")}</details>` : "");
   bindFindings();
+  document.querySelectorAll(".obs li[data-ref]").forEach((li) => {
+    li.addEventListener("click", () => highlightClause(li.dataset.ref));
+    li.addEventListener("keydown", (e) => { if (e.key === "Enter") highlightClause(li.dataset.ref); });
+  });
   renderDecision();
+}
+
+// prompt-v4: points outside the playbook (gaps left in the template, etc.) — for the lawyer, no level, no edit
+function observationsBlock(obs) {
+  if (!obs || !obs.length) return "";
+  return `<div class="obs">
+    <div class="eyebrow">Observations outside the playbook · ${obs.length}</div>
+    <p class="hint">Not checked against a rule and not edited — decide yourself before signing.</p>
+    <ul>${obs.map((o) => `<li ${o.clause_ref ? `data-ref="${esc(o.clause_ref)}" tabindex="0"` : ""}>
+      <span class="meta">${o.clause_ref ? `§ ${esc(o.clause_ref)}` : "whole contract"}</span>
+      ${o.quote ? `<blockquote>${highlightPII(o.quote)}</blockquote>` : ""}
+      <p>${esc(o.note)}</p></li>`).join("")}</ul></div>`;
+}
+
+function highlightClause(ref) {
+  document.querySelectorAll(".clause.active").forEach((c) => c.classList.remove("active"));
+  const target = ref && document.getElementById("clause-" + ref);
+  if (target) { target.classList.add("active"); target.scrollIntoView({ behavior: "smooth", block: "center" }); }
 }
 
 // What changed since the previous round (the counterparty's new version)
@@ -271,11 +293,7 @@ function findingCard(f) {
 function bindFindings() {
   document.querySelectorAll(".finding").forEach((card) => {
     const rule = card.dataset.rule;
-    card.querySelector("header").addEventListener("click", () => {
-      document.querySelectorAll(".clause.active").forEach((c) => c.classList.remove("active"));
-      const target = card.dataset.ref && document.getElementById("clause-" + card.dataset.ref);
-      if (target) { target.classList.add("active"); target.scrollIntoView({ behavior: "smooth", block: "center" }); }
-    });
+    card.querySelector("header").addEventListener("click", () => highlightClause(card.dataset.ref));
     card.querySelectorAll("[data-act]").forEach((btn) => btn.addEventListener("click", async () => {
       const ta = card.querySelector("textarea");
       if (btn.dataset.act === "copy") {

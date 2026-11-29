@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.9.1
+version: 0.10.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -38,9 +38,25 @@ The reference was compiled by the team from playbook 0.4.0, **not by a lawyer** 
 
 ## Prompt versions
 
-### prompt-v3.1 — 2026-11-29 (current)
+### prompt-v4 — 2026-11-29 (current)
+- **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md); model and effort unchanged (ADR-0010).
+- **Why:** the lawyer's review of the v3.1 run on the demo (contract with § 6 "Term & Enurement": "This Agreement will continue for a period of _____ years…"):
+  1. **Wrong subject.** The model filled the blank term *of the Agreement* under NDA-03. NDA-03 is how long *confidentiality* lasts after the Agreement ends — a different subject. The Agreement's term must stay blank for the lawyer to decide and be shown as an observation; the missing survival period is the NDA-03 finding.
+  2. **Terminology.** New wording must use the contract's existing terms (here "Owner", "Parties"), not terms from the playbook or the examples ("Recipient", "Discloser").
+- **What changed (vs v3.1):**
+  - "How to review", step 2: find the clause on **exactly the rule's subject**; NDA-03 example spelled out — a clause on the Agreement's own term is not a survival clause; without a survival period NDA-03 is `missing: true` and the term clause is not quoted or changed.
+  - `fill_blank` only when the gap is the rule's own subject; any other gap (term of the Agreement, dates, the Purpose, party details) is never filled.
+  - New section **"Use the contract's own terminology"**: collect the contract's defined terms first and use exactly them; never coin a defined term the contract does not use; describe in plain words if there is no term.
+  - New output field **`observations`** `[{clause_ref, quote, note}]` — points outside the playbook (gaps left in the template, references to missing annexes, inconsistent party names); no level, no edit, at most 5. One example added (a blank Purpose).
+- **Server side (both modes):**
+  - `app/engine/observations.py` finds template gaps without an LLM — `_____`, `[●]`, `[describe …]`, `[Austria]`; skips signature lines and masking placeholders `[EMAIL_1]`; no false positives on the 6 samples. In Claude mode the model's note replaces the server's for the same clause; a gap a finding fills (`fill_blank`) is not repeated.
+  - `terminology_warning` (`app/engine/llm.py`): an edit that uses a common NDA term ("Recipient", "Receiving Party", "Discloser", "Disclosing Party", "Owner", "Confidential Information", "Agreement", "Strona Otrzymująca", "Informacje Poufne", "Umowa"…) that the contract does not use → "⚠" on the card and "Check:" in the report.
+- **Interface and report:** block "Observations outside the playbook · N" above the findings (click → the clause is highlighted); report section "Observations outside the playbook (for the lawyer, not edited)".
+- **Result:** 4 autotests with a fake model — 40 in total. Not run on the real model yet; the same § 6 contract on the demo is the first check (expected: § 6 blank kept and listed as an observation; NDA-03 `missing` + `add_clause` in the contract's terms).
+
+### prompt-v3.1 — 2026-11-29 (superseded by prompt-v4)
 - **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md); everything else as in prompt-v3.
-- **What changed (vs v3):** the first run of v3 on the public demo (fictional NDA with a blank term) showed that the model **copied the examples**: the notes for NDA-03 and NDA-06 repeated the example notes almost word for word, the NDA-06 edit equalled the example, and a new clause was numbered "8." in a contract with 4 clauses (the number came from the example).
+- **What changed (vs v3):** the first run of v3 on the public demo (fictional NDA with a blank term) showed that the model **copied the examples**: the notes for NDA-03 and NDA-06 repeated the example notes almost word for word, the NDA-06 edit equalled the example, and a new clause was numbered "8." in a contract with 4 clauses. **Correction (2026-11-29):** the numbering was right — the model added four clauses (5–8) and NDA-10 was the last; the numbering rule below is kept as a safeguard, not as a fix.
   - The 3 examples now cover topics **outside the playbook rules** (blank notification period, disclosure to affiliates, "no licence" clause in Polish), so there is nothing to copy for NDA-01…10.
   - New sentence: the examples show form only — never copy their wording, figures or notes.
   - New rule for `add_clause`: number the new clause after the last `<clause ref>` of this contract.

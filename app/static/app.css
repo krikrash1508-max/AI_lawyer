@@ -181,3 +181,13 @@ table.pb { border-collapse: collapse; width: 100%; font-size: .88rem; }
 .edit-warning { margin: 4px 0; padding: 6px 10px; border-radius: var(--radius); background: var(--review-soft); color: var(--review); font-size: .85rem; }
 .note-cp { margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid var(--stamp); background: var(--stamp-soft); font-size: .85rem; }
 .note-cp .eyebrow { display: block; margin-bottom: 2px; }
+
+/* prompt-v4: observations outside the playbook */
+.obs { border: 1px dashed var(--line); border-radius: var(--radius); background: var(--sheet); padding: 12px 14px; margin-bottom: 12px; }
+.obs ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.obs li { padding: 8px 10px; border-left: 3px solid var(--muted); background: var(--paper); border-radius: 0 var(--radius) var(--radius) 0; }
+.obs li[data-ref] { cursor: pointer; }
+.obs li[data-ref]:hover, .obs li[data-ref]:focus-visible { border-left-color: var(--stamp); }
+.obs .meta { font: .75rem var(--font-mono); color: var(--muted); }
+.obs blockquote { margin: 4px 0; font-family: var(--font-doc); font-style: italic; }
+.obs p { margin: 0; font-size: .9rem; }

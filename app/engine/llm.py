@@ -2,7 +2,7 @@
 
 Enabled only when the `anthropic` package is installed and credentials are available
 (ANTHROPIC_API_KEY or `ant auth login`). Text is masked before it is sent.
-Instructions for the model live in skills/nda-review/SKILL.md (prompt-v3 in docs/04_ai_prompts.md).
+Instructions for the model live in skills/nda-review/SKILL.md (prompt-v4 in docs/04_ai_prompts.md).
 Edits are drafted over the counterparty's own text; the server checks them against the playbook
 (edit_warning) — the model never has the last word on numbers.
 
@@ -48,9 +48,23 @@ FINDING_SCHEMA = {
                              "edit_type", "note_for_counterparty"],
                 "additionalProperties": False,
             },
-        }
+        },
+        # prompt-v4: what the lawyer should see that no playbook rule covers (no level, no edit)
+        "observations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "clause_ref": {"type": ["string", "null"]},
+                    "quote": {"type": "string"},
+                    "note": {"type": "string"},
+                },
+                "required": ["clause_ref", "quote", "note"],
+                "additionalProperties": False,
+            },
+        },
     },
-    "required": ["findings"],
+    "required": ["findings", "observations"],
     "additionalProperties": False,
 }
 
@@ -85,6 +99,31 @@ def edit_warning(rule_id, edit):
         if bad:
             return "The edit sets a penalty of PLN {:,} — above the playbook cap of PLN 100,000.".format(bad[0])
     return ""
+
+
+# Defined terms NDAs commonly use (prompt-v4). An edit that uses one of them while the contract
+# does not is flagged: the edit must speak the contract's own language. Polish terms by stem (cases).
+TERMS = [
+    ("Recipient", r"\bRecipients?\b"), ("Receiving Party", r"\bReceiving Part(?:y|ies)\b"),
+    ("Discloser", r"\bDisclosers?\b"), ("Disclosing Party", r"\bDisclosing Part(?:y|ies)\b"),
+    ("Owner", r"\bOwners?\b"), ("Confidential Information", r"\bConfidential Information\b"),
+    ("Proprietary Information", r"\bProprietary Information\b"), ("Purpose", r"\bPurpose\b"),
+    ("Agreement", r"\bAgreement\b"), ("NDA", r"\bNDA\b"),
+    ("Strona Otrzymująca", r"\bStron\w* Otrzymując\w*"), ("Strona Ujawniająca", r"\bStron\w* Ujawniając\w*"),
+    ("Informacje Poufne", r"\bInformacj\w* Poufn\w*"), ("Umowa", r"\bUmow\w*"),
+]
+
+
+def terminology_warning(edit, contract_text):
+    """Defined terms used in the edit but absent from the contract, as a warning ("" when none)."""
+    if not edit:
+        return ""
+    foreign = [label for label, pat in TERMS
+               if re.search(pat, edit) and not re.search(pat, contract_text)]
+    if not foreign:
+        return ""
+    return "The edit uses {} — not a term of this contract; use the contract's own wording.".format(
+        ", ".join('"{}"'.format(t) for t in foreign))
 
 
 def available():
@@ -130,7 +169,8 @@ def _call_model(system, contract):
     return json.loads(text)
 
 
-def check(masked_clauses, playbook):
+def check(masked_clauses, playbook, observations=None):
+    """Findings from Claude; pass a list as `observations` to receive the model's observations too."""
     system = _skill_instructions() + "\n\n<playbook>\n" + json.dumps(_model_playbook(playbook), ensure_ascii=False, indent=1) + "\n</playbook>"
     contract = "\n\n".join(
         '<clause ref="{}" heading="{}">\n{}\n</clause>'.format(c["ref"], c["heading"], c["text"]) for c in masked_clauses
@@ -147,6 +187,9 @@ def check(masked_clauses, playbook):
     data = copy.deepcopy(data)  # callers add fields to findings; keep the cached copy clean
 
     rules_by_id = {r["id"]: r for r in playbook["rules"]}
+    contract_text = "\n".join(c["heading"] + "\n" + c["text"] for c in masked_clauses)
+    if observations is not None:
+        observations.extend(o for o in data.get("observations", []) if o.get("note"))
     headings = {c["ref"]: c["heading"] for c in masked_clauses}
     findings = []
     for f in data["findings"]:
@@ -159,6 +202,7 @@ def check(masked_clauses, playbook):
         f["edit_source"] = "model"
         if f["level"] == "ok":
             f["suggested_edit"], f["note_for_counterparty"], f["edit_type"] = "", "", "none"
-        f["edit_warning"] = edit_warning(f["rule_id"], f.get("suggested_edit", ""))
+        f["edit_warning"] = " ".join(w for w in (edit_warning(f["rule_id"], f.get("suggested_edit", "")),
+                                                 terminology_warning(f.get("suggested_edit", ""), contract_text)) if w)
         findings.append(f)
     return findings

@@ -8,7 +8,7 @@ import json
 import time
 from pathlib import Path
 
-from . import compare, llm, masking, parser, rag, rules
+from . import compare, llm, masking, observations, parser, rag, rules
 
 PLAYBOOK_DIR = Path(__file__).resolve().parents[1] / "playbooks"
 
@@ -66,12 +66,14 @@ def review(text, filename="", playbook_id="nda_pl", use_claude=None, previous=No
     if use_claude is None:
         use_claude = llm.available()
     findings = None
+    model_obs = []
     if use_claude:
         try:
-            findings = llm.check(clauses, playbook)
+            findings = llm.check(clauses, playbook, observations=model_obs)
             mode = "claude"
         except Exception as exc:  # keep the demo usable if the API is unavailable
             note = "Claude mode failed ({}); used the rule-based check.".format(type(exc).__name__)
+            model_obs = []
     if findings is None:
         findings = rules.check(clauses, playbook)
 
@@ -94,6 +96,8 @@ def review(text, filename="", playbook_id="nda_pl", use_claude=None, previous=No
         "masked": mask_counts,
         "clauses": clauses,
         "findings": findings,
+        # prompt-v4: gaps and other points outside the playbook, for the lawyer (no level, no edit)
+        "observations": observations.merge(observations.blanks(clauses), model_obs, findings),
         "counts": counts,
         "red_flags": counts["risk"],
         "seconds": round(time.time() - started, 2),
