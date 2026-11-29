@@ -9,6 +9,7 @@ import urllib.error
 import urllib.request
 import unittest
 import zipfile
+from xml.etree import ElementTree
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
@@ -442,6 +443,118 @@ class PromptV3Test(unittest.TestCase):
         self.assertIn("Check: The edit mentions 10 years", md)
 
 
+class ContractWithEditsTest(unittest.TestCase):
+    """Download of the contract with the lawyer's accepted edits, on the original (unmasked) text."""
+
+    def test_edits_on_original_text(self):
+        from engine import redline
+        r = engine.review(V1, use_claude=False)
+        f = {x["rule_id"]: x for x in r["findings"]}
+        penalty = next(k for k, x in f.items() if x["clause_ref"] == "5" and x["level"] != "ok")
+        decisions = {
+            # the lawyer's wording over the quote; the placeholder gets the real name back
+            penalty: {"decision": "accepted", "edit": "Each Party shall pay a penalty of PLN 50,000, notice to [NAME_1]."},
+            "OBS-1": {"decision": "accepted", "edit": "Notices go to the address in the preamble."},
+        }
+        r["observations"] = [{"clause_ref": "7", "quote": "", "note": "x"}]
+        docs, not_placed, applied = redline.apply([{"filename": "v1.txt", "text": V1}], r, decisions)
+        segs = docs[0]["segments"]
+        self.assertEqual((applied, not_placed), (2, []))
+        self.assertIn(("+", "Each Party shall pay a penalty of PLN 50,000, notice to Jan Przykładowy."), segs)
+        self.assertIn(("+", " Notices go to the address in the preamble."), segs)
+        self.assertTrue(any(op == "-" and "PLN 500,000" in t for op, t in segs))
+        clean = "".join(t for op, t in segs if op != "-")
+        self.assertIn("jan.przykladowy@example.com", clean)  # the rest of the text stays as uploaded
+        self.assertNotIn("PLN 500,000", clean)
+        # Rule-based NDA-08: the playbook wording "Delete the clause…" removes § 6 with its heading.
+        decisions["NDA-08"] = {"decision": "accepted", "edit": ""}
+        segs = redline.apply([{"filename": "v1.txt", "text": V1}], r, decisions)[0][0]["segments"]
+        clean = "".join(t for op, t in segs if op != "-")
+        self.assertNotIn("Non-solicitation", clean)
+        self.assertIn("7. Return of information", clean)
+
+    def test_quote_not_found_is_listed(self):
+        from engine import redline
+        r = engine.review(V1, use_claude=False)
+        r["observations"] = [{"clause_ref": "3", "quote": "text that is not there", "note": "x"}]
+        _, not_placed, applied = redline.apply([{"filename": "v1.txt", "text": V1}], r,
+                                               {"OBS-1": {"decision": "accepted", "edit": "New."}})
+        self.assertEqual(applied, 0)
+        self.assertIn("not found", not_placed[0][1])
+
+class TrackChangesDocxTest(unittest.TestCase):
+    """FR-012: the contract with edits as a .docx with real Word revisions by "Alpha Logistics"."""
+
+    @staticmethod
+    def _xml(data):
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            return z.read("word/document.xml").decode("utf-8")
+
+    @staticmethod
+    def _accepted(data):
+        """Text after "Accept all changes": w:t only (deleted text is w:delText), deleted paragraphs dropped."""
+        root = ElementTree.fromstring(TrackChangesDocxTest._xml(data))
+        W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        lines = []
+        for p in root.iter(W + "p"):
+            gone = p.find("{0}pPr/{0}rPr/{0}del".format(W)) is not None
+            text = "".join(t.text or "" for t in p.iter(W + "t"))
+            if not (gone and not text):
+                lines.append(text)
+        return "\n".join(lines)
+
+    def _review(self, text):
+        r = engine.review(text, use_claude=False)
+        f = {x["rule_id"]: x for x in r["findings"]}
+        decisions = {k: {"decision": "accepted", "edit": ""} for k, x in f.items() if x["level"] == "risk"}
+        return r, decisions
+
+    def test_txt_source_gets_tracked_docx(self):
+        from engine import redline
+        r, decisions = self._review(V1)
+        name, data, ctype, not_placed = redline.to_docx([{"filename": "nda_v1.txt", "text": V1}], r, decisions)
+        self.assertEqual((name, not_placed), ("nda_v1-tracked.docx", []))
+        xml = self._xml(data)
+        self.assertIn('w:author="Alpha Logistics"', xml)
+        self.assertIn("<w:del ", xml)
+        self.assertIn("<w:ins ", xml)
+        self.assertIn("PLN 500,000", xml)  # still there, as deleted text
+        accepted = self._accepted(data)
+        self.assertNotIn("PLN 500,000", accepted)
+        self.assertNotIn("Non-solicitation", accepted)  # NDA-08: clause deleted with its heading
+        self.assertIn("Republic of Poland", accepted)
+        self.assertIn("Jan Przykładowy", accepted)  # real names, not placeholders
+        _, clean, _, _ = redline.to_docx([{"filename": "nda_v1.txt", "text": V1}], r, decisions, tracked=False)
+        self.assertNotIn("<w:del ", self._xml(clean))
+        self.assertEqual(parser.docx_to_text(clean).replace("\n\n", "\n"), accepted.replace("\n\n", "\n"))
+
+    def test_uploaded_docx_keeps_formatting(self):
+        from engine import redline
+        W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+        xml = ('<w:document {} xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" '
+               'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="w14"><w:body>'
+               '<w:p><w:r><w:t>1. Penalty</w:t></w:r></w:p>'
+               '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">For each breach, Alfa shall pay </w:t></w:r>'
+               '<w:r><w:rPr><w:i/></w:rPr><w:t>a contractual penalty of PLN 500,000.</w:t></w:r></w:p>'
+               '<w:sectPr/></w:body></w:document>').format(W)
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("word/document.xml", xml)
+            zf.writestr("word/styles.xml", "<keep/>")
+        text = parser.docx_to_text(buf.getvalue())
+        r = engine.review(text, use_claude=False)
+        r["observations"] = [{"clause_ref": "1", "quote": "PLN 500,000", "note": "x"}]
+        name, data, _, _ = redline.to_docx([{"filename": "nda.docx", "text": text, "docx": buf.getvalue()}], r,
+                                          {"OBS-1": {"decision": "accepted", "edit": "PLN 50,000"}})
+        out = self._xml(data)
+        self.assertIn('mc:Ignorable="w14"', out)
+        self.assertIn('xmlns:w14=', out)  # declaration kept although no w14 element is used
+        self.assertIn("<w:b />", out.replace("<w:b/>", "<w:b />"))
+        self.assertIn("<w:delText", out)
+        self.assertEqual(self._accepted(data), "1. Penalty\nFor each breach, Alfa shall pay a contractual penalty of PLN 50,000.")
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            self.assertEqual(z.read("word/styles.xml"), b"<keep/>")  # the other parts are untouched
+
 class PromptV4Test(unittest.TestCase):
     """prompt-v4: a gap no rule is about is an observation; edits use the contract's own terms."""
     CONTRACT = ("Mutual NDA between Alfa Logistics sp. z o.o. and Beta Ltd. (each the \"Owner\" of its information).\n"
@@ -490,6 +603,10 @@ class PromptV4Test(unittest.TestCase):
         md = report.to_markdown(r, {}, "")
         self.assertIn("## Observations outside the playbook", md)
         self.assertIn("§ 6: The term of the Agreement is blank", md)
+        # The lawyer edits the observation's text in place and accepts it → it goes to the counterparty.
+        md = report.to_markdown(r, {"OBS-1": {"decision": "accepted", "edit": "for a period of 3 years"}}, "edits")
+        self.assertIn("Lawyer's wording: for a period of 3 years", md)
+        self.assertIn("- Outside the playbook (§ 6): for a period of 3 years", md)
 
     def test_gap_in_edited_clause_is_not_repeated(self):
         """Demo run 2026-11-29: "[Austria]" in § 7 showed up as a gap although NDA-01 already amends § 7."""

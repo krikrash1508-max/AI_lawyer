@@ -8,6 +8,7 @@ let current = null;      // review of the current round
 let decisions = {};      // rule_id -> {decision, edit}
 let verdict = "";        // "sign" | "edits" — the lawyer's decision for this round
 let samples = null;
+let source = null;       // the files of the current round — sent again to build the contract with edits
 
 async function api(path, body) {
   const res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
@@ -31,6 +32,7 @@ async function runReview(payload, nextRound = false) {
   if (nextRound && current) payload.previous = { round: current.round, clauses: current.clauses, findings: current.findings };
   try {
     current = await api("/api/review", payload);
+    source = payload.files ? { files: payload.files } : { text: payload.text, filename: payload.filename };
     decisions = {};
     verdict = "";
     renderReview();
@@ -185,23 +187,53 @@ function renderReview() {
   $("#findings").innerHTML = observationsBlock(r.observations) + open.map(findingCard).join("") +
     (ok.length ? `<details class="ok-group"><summary>${ok.length} rules met the playbook</summary>${ok.map(findingCard).join("")}</details>` : "");
   bindFindings();
-  document.querySelectorAll(".obs li[data-ref]").forEach((li) => {
-    li.addEventListener("click", () => highlightClause(li.dataset.ref));
-    li.addEventListener("keydown", (e) => { if (e.key === "Enter") highlightClause(li.dataset.ref); });
-  });
+  bindObservations();
   renderDecision();
 }
 
-// prompt-v4: points outside the playbook (gaps left in the template, etc.) — for the lawyer, no level, no edit
+// prompt-v4: points outside the playbook (gaps left in the template, etc.) — no level; the lawyer can edit the text
+// right in the card. Decisions are keyed "OBS-<n>" and go into the report like the findings' edits.
+const obsKey = (i) => `OBS-${i + 1}`;
 function observationsBlock(obs) {
   if (!obs || !obs.length) return "";
   return `<div class="obs">
     <div class="eyebrow">Observations outside the playbook · ${obs.length}</div>
-    <p class="hint">Not checked against a rule and not edited — decide yourself before signing.</p>
-    <ul>${obs.map((o) => `<li ${o.clause_ref ? `data-ref="${esc(o.clause_ref)}" tabindex="0"` : ""}>
-      <span class="meta">${o.clause_ref ? `§ ${esc(o.clause_ref)}` : "whole contract"}</span>
-      ${o.quote ? `<blockquote>${highlightPII(o.quote)}</blockquote>` : ""}
-      <p>${esc(o.note)}</p></li>`).join("")}</ul></div>`;
+    <p class="hint">Not checked against a rule — edit the text yourself if needed, or leave it as it is.</p>
+    <ul>${obs.map((o, i) => `<li data-obs="${obsKey(i)}" ${o.clause_ref ? `data-ref="${esc(o.clause_ref)}"` : ""}>
+      <span class="meta" ${o.clause_ref ? 'tabindex="0" title="Show in the contract"' : ""}>${o.clause_ref ? `§ ${esc(o.clause_ref)}` : "whole contract"}</span>
+      <p>${esc(o.note)}</p>
+      <label class="std" for="edit-${obsKey(i)}">${o.quote ? "Contract text (editable)" : "Your wording (editable)"}</label>
+      <textarea id="edit-${obsKey(i)}" rows="${Math.min(8, 2 + Math.ceil((o.quote || "").length / 90))}" placeholder="Type the wording to send…">${esc(o.quote || "")}</textarea>
+      <div class="decide">
+        <button class="btn" data-act="accepted">Accept edit</button>
+        <button class="btn" data-act="copy">Copy</button>
+        <span class="decision"></span>
+      </div></li>`).join("")}</ul></div>`;
+}
+
+function bindObservations() {
+  document.querySelectorAll(".obs li[data-obs]").forEach((li) => {
+    const key = li.dataset.obs, ta = li.querySelector("textarea"), meta = li.querySelector(".meta");
+    if (li.dataset.ref) {
+      meta.addEventListener("click", () => highlightClause(li.dataset.ref));
+      meta.addEventListener("keydown", (e) => { if (e.key === "Enter") highlightClause(li.dataset.ref); });
+      ta.addEventListener("focus", () => highlightClause(li.dataset.ref));
+    }
+    // A change after "Accept" keeps the accepted text in sync.
+    ta.addEventListener("input", () => { if (decisions[key]) decisions[key].edit = ta.value; });
+    li.querySelectorAll("[data-act]").forEach((btn) => btn.addEventListener("click", async () => {
+      if (btn.dataset.act === "copy") {
+        try { await navigator.clipboard.writeText(ta.value); btn.textContent = "Copied"; } catch { ta.select(); }
+        return;
+      }
+      const on = decisions[key]?.decision !== "accepted";
+      if (on) decisions[key] = { decision: "accepted", edit: ta.value }; else delete decisions[key];
+      li.classList.toggle("accepted", on);
+      btn.textContent = on ? "Undo" : "Accept edit";
+      li.querySelector(".decision").textContent = on ? "Edit accepted" : "";
+      renderDecision();
+    }));
+  });
 }
 
 function highlightClause(ref) {
@@ -318,6 +350,7 @@ function renderDecision() {
   $("#dp-hint").textContent = `${accepted} edit${accepted === 1 ? "" : "s"} accepted` + (openRisk ? ` · ${openRisk} red flag${openRisk === 1 ? "" : "s"} without an accepted edit` : "") + ". You decide.";
   document.querySelectorAll(".verdict").forEach((b) => b.classList.toggle("primary", b.dataset.verdict === verdict));
   $("#dp-out").hidden = !verdict;
+  $("#contract-hint").textContent = `Contract with ${accepted} accepted edit${accepted === 1 ? "" : "s"}:`;
   $("#next-round").hidden = verdict !== "edits";
   if (verdict === "sign") {
     $("#dp-result").innerHTML = "<strong>Ready for signing.</strong> " +
@@ -335,6 +368,23 @@ document.querySelectorAll("[data-export]").forEach((b) => b.addEventListener("cl
   const res = await fetch("/api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ review: current, decisions, verdict, format: fmt }) });
   const blob = await res.blob();
   const name = `klauzula-report-round${current.round}.${fmt === "md" ? "md" : "doc"}`;
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+  a.click();
+  URL.revokeObjectURL(a.href);
+}));
+
+// The contract with the accepted edits as a .docx with Word track changes (author "Alpha Logistics"),
+// placed on the original text (real names, not placeholders); an uploaded .docx keeps its formatting.
+document.querySelectorAll("[data-contract]").forEach((b) => b.addEventListener("click", async () => {
+  const res = await fetch("/api/contract", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...source, review: current, decisions, style: b.dataset.contract }) });
+  if (!res.ok) { alert((await res.json().catch(() => ({}))).error || "Server error " + res.status); return; }
+  const name = (/filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "") || [])[1] || "contract.docx";
+  const notPlaced = JSON.parse(res.headers.get("X-Not-Placed") || "[]");
+  const note = $("#contract-note");
+  note.textContent = notPlaced.length ? `Not placed automatically — add by hand in Word: ${notPlaced.join("; ")}.` : "";
+  note.hidden = !notPlaced.length;
+  const blob = await res.blob();
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
   a.click();
   URL.revokeObjectURL(a.href);

@@ -89,6 +89,12 @@
               <button class="btn" data-export="md">Report .md</button>
               <button class="btn primary" data-export="doc">Report for Word</button>
             </div>
+            <div class="actions contract-dl">
+              <span class="hint" id="contract-hint">Contract with your accepted edits:</span>
+              <button class="btn primary" data-contract="tracked" title="Word track changes by Alpha Logistics — accept or reject each one in Word">Download .docx · track changes</button>
+              <button class="btn" data-contract="clean" title="Edits applied, no revision marks">Clean .docx</button>
+            </div>
+            <p class="hint" id="contract-note" hidden></p>
             <div class="next-round" id="next-round" hidden>
               <span class="hint">Counterparty answered with a new version?</span>
               <label class="btn" for="next-file"><input type="file" id="next-file" accept=".docx,.txt,.md" multiple hidden>Upload new version</label>
