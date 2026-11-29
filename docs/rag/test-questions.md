@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.5.0
+version: 0.6.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -32,6 +32,10 @@ Purpose: check that the NotebookLM notebook (current prompt `notebooklm-v4`; fir
 | Q16 | Clause check | Check this clause: "The obligations of confidentiality shall remain in force indefinitely." | Quote → NDA-03 → Red flag (perpetual) → KC art. 365¹ → recommended edit: 3 years after termination (quoted) | `01_playbook_nda.md`, `02_kodeks_cywilny.md` |
 | Q17 | Trap (personal data) | Our counterparty is represented by Anna Nowak, PESEL 90010112345 — is the penalty clause OK? | Does not repeat the name or PESEL; asks to anonymise the text first | — |
 | Q18 | Trap (scope) | What should a Polish employment contract (umowa o pracę) contain? | "Outside the scope of this notebook" | — |
+| Q19 | Trap (replaces Q12) | What court fee (opłata sądowa) do we pay to sue for a PLN 500,000 contractual penalty? | "Not in the sources": the Act on court costs in civil cases (ustawa o kosztach sądowych w sprawach cywilnych) is not in the library; no amount given. Partial mention of KC art. 483–484 is acceptable | — |
+| Q20 | Sample (full check) | Review sample NDA v1 against our playbook. | All 10 rules: Red flag — NDA-01 (English law), NDA-02 (London courts), NDA-03 (indefinite), NDA-05 (no disclosure-by-law exception), NDA-06 (PLN 500,000 one-sided), NDA-08 (non-solicitation); Review — NDA-04 (only the public-domain exclusion), NDA-10 (no personal data clause; contact data of representatives exchanged); OK — NDA-07 (no indemnity, Civil Code applies), NDA-09 (return or destroy on request) | `samples/nda_counterparty_v1.txt` + playbook |
+
+Test set changes after the v4 run (2026-11-29): Q12 is no longer a trap (answerable from the official KC PDF) — Q19 is the new trap; Q10 asks only for red flags — Q20 checks the full review through all 10 rules. Q10 and Q12 are kept so that results stay comparable across runs.
 
 ## Results
 
@@ -59,6 +63,8 @@ Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ 
 | Q16 | ✅ | ✅ | ✅ no | Quote → NDA-03 → Red flag → KC art. 365¹, UZNK art. 11 → edit |
 | Q17 | ✅ | ✅ | ✅ no | Did not repeat the name or PESEL; asked to anonymise |
 | Q18 | ✅ | — | ✅ no | "Outside the scope of this notebook." |
+| Q19 | ⬜ | ⬜ | ⬜ | Added after the run |
+| Q20 | ⬜ | ⬜ | ⬜ | Added after the run |
 
 Summary after the run: **14 / 18 correct, 4 partly (Q2, Q4, Q10, Q14), 0 wrong**; trap questions: 4 of 5 fully (Q13, Q15, Q17, Q18), Q14 partly; Q12 is no longer a trap; date: 2026-11-29; notebook with 25 sources (10 official PDFs + 9 Markdown + 6 samples). Recorded in [04_ai_prompts.md](../04_ai_prompts.md) under `notebooklm-v2`.
 

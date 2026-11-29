@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.8.1
+version: 0.8.2
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -247,7 +247,7 @@ Skip empty sections. Answer in the language of the question. Be brief.
   - Fixed: Q15 (no invented playbook section), Q14 rule ID and "Not in the sources" line.
   - Better but 🟡: Q10 — one block per rule with verdicts, but no table of all 10 rules; Q14 — "recognized and valid" (softer, still a conclusion).
   - The examples worked better than prohibitions: v4 fixed what v3 did not.
-- **Decision:** v4 is the working prompt; no v5 for now. Q10 tests only red flags — change it to a full review question in the next test set update.
+- **Decision:** v4 is the working prompt; no v5 for now. Q10 tests only red flags — new Q20 (full review of sample v1) and new trap Q19 (court fee, replaces Q12) added to the test set; next run: Q19, Q20 with v4.
 
 ## Built-in source search (no LLM)
 Klauzula AI attaches 2–3 verbatim excerpts to each finding with BM25 keyword search over the same library (`app/engine/rag.py`). It has no prompt and generates nothing (NFR-008). Query per finding = playbook rule topic + bilingual keywords (`keywords.en` / `keywords.pl` in `app/playbooks/nda_pl.json`) + `legal_basis`. Quality is checked by the `RagTest` autotests.
