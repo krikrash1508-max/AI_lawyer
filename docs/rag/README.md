@@ -1,9 +1,9 @@
 ---
 title: RAG knowledge base — NotebookLM guide
-version: 0.1.2
+version: 0.1.3
 status: draft
 owner: TBD
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # RAG knowledge base — NotebookLM guide
@@ -31,7 +31,8 @@ Rules: **only anonymised or public material** goes to NotebookLM (Google). Never
 
 ### Step 1. Download the official texts (optional but recommended)
 1. Open `sources/00_official_links.md` (on GitHub or in any editor).
-2. For each Polish act (ISAP link): open the page → find **"Tekst jednolity"** (consolidated text) → click the **PDF** icon → save.
+2. For each Polish act (ISAP link): open the page → download the current wording: **"Tekst ujednolicony"** (unified text; its header still shows the original Dz.U. number) or the latest **"Akty tekstu jednolitego"** (t.j.) → click the **PDF** icon → save.
+   - Check: press Cmd+F in the PDF and search a word from the act (e.g. `tajemnic` in UZNK). If nothing is found, the PDF is a scan without text — NotebookLM cannot read it; download another version.
 3. For each EU act (EUR-Lex link): choose language **PL** or **EN** → click **PDF** → save.
 4. Put the PDFs in one folder on your computer (e.g. `Downloads/klauzula-sources`). Do not add them to git.
 

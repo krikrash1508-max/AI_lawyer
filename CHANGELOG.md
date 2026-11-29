@@ -32,6 +32,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 - `docs/rag/README.md` → 0.1.1, `docs/03_architecture.md` → 0.7.1, `docs/01_requirements.md` → 0.4.1, `docs/05_legal_compliance.md` → 0.4.1: references updated to `notebooklm-v2`.
 
 ### Fixed
+- `docs/rag/README.md` → 0.1.3: step 1 — which ISAP PDF to download (tekst ujednolicony or the latest t.j.) and how to check that the PDF has a text layer. `docs/rag/test-questions.md` → 0.3.2: UZNK.pdf checked (current wording, searchable); Q2 asked again cites UZNK art. 11 ust. 2.
 - **Playbook NDA → 0.5.1** (`app/playbooks/nda_pl.json`, `docs/06_playbook/nda.md`): NDA-02 legal basis — choice of Polish courts in cross-border cases is **KPC art. 1104**, not art. 1105 (art. 1105 is choice of foreign courts, the red flag). Found in the NotebookLM test run (Q4); to verify against ISAP. `docs/rag/sources/08_other_polish_acts.md` → 0.2.1 (separate excerpts for art. 1104 and 1105), `01_playbook_nda.md` regenerated, `docs/rag/test-questions.md` → 0.3.1 (Q4 expected answer), `docs/04_ai_prompts.md` → 0.6.2.
 - `app/engine/rules.py` NDA-10: "RODO" is matched as a whole word (it was found inside "środowisku", so a missing GDPR clause showed as OK).
 
