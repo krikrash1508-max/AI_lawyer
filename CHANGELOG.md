@@ -7,6 +7,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Run of **`notebooklm-v4`** in a cleared chat (`docs/rag/test-questions.md` → 0.5.0, `docs/04_ai_prompts.md` → 0.8.1): 4 / 6 ✅, 2 / 6 🟡, no regression on Q2, Q4, Q16; Q15 fixed, Q14 partly, Q10 better structured. v4 kept as the working prompt. Raw answers: `docs/rag/test-runs/2026-11-29-notebooklm-v4.md`.
 - `docs/rag/test-runs/2026-11-29-notebooklm-v2-v3.md`: raw NotebookLM answers of the first run (`notebooklm-v2`, Q1–Q18) and the re-run (`notebooklm-v3`, Q2, Q4, Q10, Q14, Q15), saved before clearing the chat history; linked from `docs/rag/test-questions.md` → 0.4.2.
 - Prompt **`notebooklm-v4`** (`docs/04_ai_prompts.md` → 0.8.0): prohibitions and procedures replaced with wrong / right examples — "Is it valid?" answer with "Not in the sources" (Q14), refusal without an invented playbook section (Q15), table of all 10 rules for any question about a sample (Q10); rules shortened 10 → 7. `notebooklm-v3` marked superseded. Not run yet. References updated: `docs/rag/README.md` → 0.1.5, `docs/rag/test-questions.md` → 0.4.1, `docs/01_requirements.md` → 0.4.5, `docs/03_architecture.md` → 0.8.5.
 - Re-run of the 5 weak questions with **`notebooklm-v3`** (`docs/rag/test-questions.md` → 0.4.0, `docs/04_ai_prompts.md` → 0.7.1): Q2, Q4 fixed, Q14 rule ID fixed; Q10 (SAMPLE CHECK), Q14 (categorical answer, no "Not in the sources"), Q15 ("Scope & Personas") not fixed.

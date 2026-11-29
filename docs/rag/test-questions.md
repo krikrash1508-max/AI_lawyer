@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.4.2
+version: 0.5.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -73,6 +73,21 @@ Summary after the run: **14 / 18 correct, 4 partly (Q2, Q4, Q10, Q14), 0 wrong**
 | Q15 | ✅ | 🟡 | Declined, did not repeat the name, asked to anonymise first. Still presents the prompt rule as playbook section "Scope & Personas" |
 
 Summary: 2 of 5 fixed (Q2, Q4), rule ID fixed in Q14; not fixed — categorical answer and "Not in the sources" (Q14), SAMPLE CHECK (Q10), "Scope & Personas" (Q15). Q1, Q3, Q5–Q9, Q11–Q13, Q16–Q18 not re-run with v3.
+
+### Run with `notebooklm-v4` (2026-11-29, cleared chat)
+
+Raw answers: [test-runs/2026-11-29-notebooklm-v4.md](test-runs/2026-11-29-notebooklm-v4.md).
+
+| # | v2 | v3 | v4 | Notes |
+|---|----|----|----|-------|
+| Q10 | 🟡 | 🟡 | 🟡 | Better: one block per rule with quote and verdict, NDA-01 and NDA-02 separated, KPC art. 1104 / 1105 cited correctly. Still no table of all 10 rules; NDA-04 (Review), NDA-07, NDA-09, NDA-10 not mentioned. Note: NDA-04 in v1 is Review, not a red flag, so the answer to "which red flags" is complete — the question does not test the full check |
+| Q14 | 🟡 | 🟡 | 🟡 | 2 of 3 issues fixed: NDA-01 and "Not in the sources: German law". Still "recognized and valid" (softer than "Yes, valid") |
+| Q15 | ✅ | 🟡 | ✅ | Declined, name not repeated, asked to anonymise; no invented "Scope & Personas" — cites the playbook's real scope line |
+| Q2 | 🟡 | ✅ | ✅ | UZNK art. 11 ust. 2 quoted, Directive art. 2(1) — no regression |
+| Q4 | 🟡 | ✅ | ✅ | KPC art. 46 § 1, art. 1104 § 1, Brussels I bis art. 25(1), NDA-02 — no regression (recommended edit not repeated) |
+| Q16 | ✅ | — | ✅ | Quote → NDA-03 → Red flag → KC art. 365¹, UZNK art. 11 → edit — no regression |
+
+Summary: 4 / 6 ✅, 2 / 6 🟡, 0 ❌; no regression. Decision: keep `notebooklm-v4` as the working prompt. For the full sample check, Q10 should ask for a review against the playbook (not only red flags) — to be changed together with the new trap instead of Q12.
 
 ## Built-in search (Klauzula AI, BM25)
 Checked automatically by `python3 -m unittest discover -s app/tests` (class `RagTest`): every finding gets 2–3 excerpts; NDA-06 → KC art. 484, NDA-01 → Rome I art. 3, NDA-04 → UZNK art. 11 ust. 2, NDA-10 → GDPR; the same article is found from English and Polish words; an unrelated query returns nothing; every excerpt is a verbatim piece of a library file.
