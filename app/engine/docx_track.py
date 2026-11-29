@@ -8,7 +8,7 @@ those positions:
   a paragraph whose line break is inside the range gets a deleted paragraph mark;
 - new text goes into a new run inside <w:ins> right after the deleted text, with the
   formatting of the run before it; text that starts with a line break becomes new paragraphs
-  (a new clause); at the end of a paragraph, the lines after a line break become paragraphs
+  (a new clause, "\n\n…"); at the end of a paragraph, the lines after a line break become paragraphs
   formatted like it, numbering included (a new list item "(e) …").
 With tracked=False the same edits are applied without revision marks (a clean copy).
 Standard library only (ADR-0004).
@@ -196,7 +196,7 @@ class _Doc:
         rpr_from = self.parent[before[-1]] if before else (self.parent[para["nodes"][0][0]] if para["nodes"] else None)
         rpr = rpr_from.find(q("rPr")) if rpr_from is not None else None
 
-        if new.startswith("\n"):  # new paragraphs after this one (a new clause)
+        if new.startswith("\n\n"):  # new paragraphs after this one (a new clause, after a blank line)
             # A heading line looks like the nearest clause heading above (e.g. "Heading 1"), other lines like
             # this paragraph (the clause text).
             text_of = lambda para_: "".join(t.text or "" for t, _, _ in para_["nodes"])  # noqa: E731

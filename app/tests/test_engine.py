@@ -650,6 +650,31 @@ class TrackChangesDocxTest(unittest.TestCase):
         self.assertIsNotNone(new_p[0].find("{0}pPr/{0}ind".format(Wn)))  # same indent as the other items
         self.assertIsNotNone(new_p[0].find("{0}pPr/{0}rPr/{0}ins".format(Wn)))  # inserted paragraph mark
 
+    def test_new_item_in_the_middle_keeps_paragraphs(self):
+        """User report 2026-11-29: a new item between two quoted items joined "(c) …, (d) …" in one paragraph
+        (the paragraph end of (c) was deleted)."""
+        b, c = self.EXCLUSIONS[3], self.EXCLUSIONS[4]
+        edit = (b[:-3] + "\n(c) is independently developed by Recipient, or\n(d)" + c[3:])
+        data = self._exclusions_edit(b + "\n" + c, edit)
+        root = ElementTree.fromstring(self._xml(data))
+        Wn = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        self.assertIsNone(root.find(".//{0}pPr/{0}rPr/{0}del".format(Wn)))  # no paragraph end deleted
+        deleted = "".join(t.text or "" for t in root.iter(Wn + "delText"))
+        self.assertEqual(deleted.replace(" ", ""), "orc")  # ", or" moved; "(c)" → "(d)": only the letter
+        self.assertEqual(self._accepted(data).split("\n")[-3:], [
+            "(b) can be shown to have been in possession of Recipient prior to any disclosure,",
+            "(c) is independently developed by Recipient, or",
+            "(d) Recipient is required to disclose by law."])
+
+    def test_one_line_edit_over_two_paragraphs_keeps_them(self):
+        """The model wrote two quoted items as one line: the paragraphs stay, only the changed words are marked."""
+        b, c = self.EXCLUSIONS[3], self.EXCLUSIONS[4]
+        data = self._exclusions_edit(b + "\n" + c, b + " " + c.replace("by law", "by mandatory law"))
+        root = ElementTree.fromstring(self._xml(data))
+        Wn = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        self.assertIsNone(root.find(".//{0}pPr/{0}rPr/{0}del".format(Wn)))
+        self.assertEqual(self._accepted(data).split("\n")[-1], "(c) Recipient is required to disclose by mandatory law.")
+
 class NewClauseHeadingTest(unittest.TestCase):
     """A new clause: numbered after the last clause, with a title, before the signature block (FR-025)."""
     EN = ("MUTUAL NON-DISCLOSURE AGREEMENT\nbetween Alfa Logistics sp. z o.o. and Beta Ltd.\n"

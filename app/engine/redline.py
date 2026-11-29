@@ -94,45 +94,25 @@ TOKEN = re.compile(r"\s+|\d+(?:[.,]\d+)*|\w+|[^\w\s]")  # "500,000" is one word
 MAX_CHANGED = 0.6
 
 
-def _minimal(old, new):
-    """[(start, end, text)] inside `old` that turn it into `new`, word by word.
+def _words(old, new):
+    """[(start, end, text)] inside one line `old` that turn it into `new`, word by word.
 
-    Runs of spaces count as equal, and so do line breaks (one paragraph per line in .docx text). Changes split only by one or two words are joined into one.
+    Runs of spaces count as equal. Changes split only by one or two words are joined into one.
     """
     a, b = TOKEN.findall(old), TOKEN.findall(new)
-    key = lambda toks: [("\n" if "\n" in t else " ") if t.isspace() else t for t in toks]  # noqa: E731
-    ops = [list(o) for o in difflib.SequenceMatcher(None, key(a), key(b), autojunk=False).get_opcodes()]
-    for o in ops:  # only spacing differs (the edit wrote a space where a paragraph ends): keep the original
-        if o[0] == "replace" and all(t.isspace() for t in a[o[1]:o[2]] + b[o[3]:o[4]]):
-            o[0] = "equal"
-    # A change that adds a line break (a new list item) runs to the end of its line in the original, so
-    # the new lines become paragraphs after it: "law." → "law; or" + "(d) …", not "law; or (d) … ." in one.
-    i = 0
-    while i < len(ops):
-        o = ops[i]
-        if o[0] != "equal" and any("\n" in t for t in b[o[3]:o[4]]):
-            line_end = next((k for k in range(o[2], len(a)) if "\n" in a[k]), len(a))
-            while i + 1 < len(ops) and o[2] < line_end:
-                n = ops[i + 1]
-                if n[0] == "equal" and n[2] > line_end:  # take only the part of it up to the line end
-                    k = line_end - n[1]
-                    o[2], o[4] = line_end, o[4] + k
-                    n[1], n[3] = line_end, n[3] + k
-                    break
-                o[2], o[4] = n[2], n[4]
-                ops.pop(i + 1)
-            o[0] = "replace"
-        i += 1
-    changed = [o for o in ops if o[0] != "equal"]
+    key = lambda toks: [" " if t.isspace() else t for t in toks]  # noqa: E731
+    ops = difflib.SequenceMatcher(None, key(a), key(b), autojunk=False).get_opcodes()
+    changed = [list(o) for o in ops if o[0] != "equal"
+               and not all(t.isspace() for t in a[o[1]:o[2]] + b[o[3]:o[4]])]
     if not changed:
         return []
-    groups = [changed[0][:]]
+    groups = [changed[0]]
     for o in changed[1:]:
         between = a[groups[-1][2]:o[1]]
         if sum(1 for t in between if not t.isspace()) <= 2:
             groups[-1][2], groups[-1][4] = o[2], o[4]
         else:
-            groups.append(o[:])
+            groups.append(o)
     words = sum(1 for t in a if not t.isspace()) or 1
     if sum(1 for g in groups for t in a[g[1]:g[2]] if not t.isspace()) / words > MAX_CHANGED:
         groups = [["replace", 0, len(a), 0, len(b)]]
@@ -140,6 +120,97 @@ def _minimal(old, new):
     for t in a:
         offsets.append(offsets[-1] + len(t))
     return [(offsets[g[1]], offsets[g[2]], "".join(b[g[3]:g[4]])) for g in groups]
+
+
+LABEL = re.compile(r"^\s*(?:\(?[a-z]{1,2}\)|\(?\d{1,2}[.)]|[ivx]{1,4}\))\s*", re.I)
+
+
+def _similar(x, y):
+    """How alike two lines are, ignoring the list label: "(d) Recipient is…" ≈ "(e) Recipient is…"."""
+    x, y = LABEL.sub("", " ".join(x.split())), LABEL.sub("", " ".join(y.split()))
+    return difflib.SequenceMatcher(None, x, y, autojunk=False).ratio() if x or y else 1.0
+
+
+def _pair_lines(a, b):
+    """Pairs (i, j) of matching lines, in order (best total similarity, each pair at least 0.5)."""
+    n, m = len(a), len(b)
+    best = [[0.0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            r = _similar(a[i], b[j])
+            best[i][j] = max(best[i + 1][j], best[i][j + 1], best[i + 1][j + 1] + r if r >= 0.5 else 0)
+    pairs, i, j = [], 0, 0
+    while i < n and j < m:
+        r = _similar(a[i], b[j])
+        if r >= 0.5 and best[i][j] == best[i + 1][j + 1] + r:
+            pairs.append((i, j))
+            i, j = i + 1, j + 1
+        elif best[i][j] == best[i + 1][j]:
+            i += 1
+        else:
+            j += 1
+    return pairs
+
+
+def _minimal(old, new):
+    """[(start, end, text)] inside `old` that turn it into `new`.
+
+    Paragraph by paragraph first (one line = one paragraph in .docx text), so a change never runs
+    across a paragraph end — Word would join the paragraphs ("(c) …, (d) …" in one). Matching lines
+    are compared word by word; a new line becomes a new paragraph after the line before it (a new
+    list item, formatted like it); a line that is gone is deleted as a whole paragraph.
+    If the edit has no line breaks where the quote has some (the model wrote it as one line), the
+    paragraphs are kept: words are compared over the whole text and no paragraph end is deleted.
+    """
+    starts, pos = [], 0
+    a = old.split("\n")
+    for line in a:
+        starts.append(pos)
+        pos += len(line) + 1
+    b = new.strip("\n").split("\n")
+    if len(a) > 1 and len(b) == 1:
+        spans = []
+        for s, e, t in _words(old, new):
+            breaks = [k for k in range(s, e) if old[k] == "\n"]
+            if not breaks:
+                spans.append((s, e, t))
+                continue
+            spans.append((s, breaks[0], t))  # the new words go into the first paragraph
+            for k, nxt in zip(breaks, breaks[1:] + [e]):
+                if nxt > k + 1:
+                    spans.append((k + 1, nxt, ""))  # the rest of the text, but not the paragraph end
+        return spans
+    pairs = _pair_lines(a, b)
+    spans = []
+    for i, j in pairs:
+        spans += [(starts[i] + s, starts[i] + e, t) for s, e, t in _words(a[i], b[j])]
+    # Lines of the edit without a pair: new paragraphs after the paragraph before them.
+    paired_new = {j: i for i, j in pairs}
+    prev_old, pending = None, []
+
+    def flush(after):
+        if not pending:
+            return
+        if after is None:  # before the first line of the quote: in front of it, in the same paragraph
+            spans.append((0, 0, " ".join(pending) + " "))
+        else:
+            at = starts[after] + len(a[after])
+            spans.append((at, at, "".join("\n" + x for x in pending)))
+        pending.clear()
+
+    for j, line in enumerate(b):
+        if j in paired_new:
+            flush(prev_old)
+            prev_old = paired_new[j]
+        else:
+            pending.append(line)
+    flush(prev_old)
+    # Lines of the quote without a pair: deleted, each with its paragraph end (before it).
+    paired_old = {i for i, _ in pairs}
+    for i, line in enumerate(a):
+        if i not in paired_old:
+            spans.append((starts[i] - 1, starts[i] + len(line), "") if i else (0, len(line) + (len(a) > 1), ""))
+    return sorted(spans)
 
 
 def _accepted(review, decisions):
