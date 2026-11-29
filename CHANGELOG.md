@@ -7,6 +7,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Re-run of **Q20 and Q10 with `notebooklm-v4` on playbook source 0.5.2** (`docs/rag/test-questions.md` → 0.8.0, `docs/04_ai_prompts.md` → 0.8.4): Q10 ✅ (was 🟡); Q20 🟡 7 / 10 (was 6 / 10) — all rules covered, but NDA-04, NDA-07, NDA-09 marked Review without a basis. Raw answers: `docs/rag/test-runs/2026-11-29-notebooklm-v4-rerun-q10-q20.md`.
 - Run of **Q19 and Q20 with `notebooklm-v4`** (`docs/rag/test-questions.md` → 0.7.0, `docs/04_ai_prompts.md` → 0.8.3): Q19 ✅ (new trap works), Q20 🟡 — 6 / 10 rules, NDA-07 skipped; 3 wrong levels came from our own source (see Fixed, playbook 0.5.2). Raw answers: `docs/rag/test-runs/2026-11-29-notebooklm-v4-q19-q20.md`.
 - Test set → 20 questions (`docs/rag/test-questions.md` → 0.6.0): **Q19** — new trap (court fee for a penalty claim; the Act on court costs is not in the library), replaces Q12 as a trap; **Q20** — full review of sample NDA v1 through all 10 rules (Q10 asks only for red flags). Q10 and Q12 kept for comparison. References: `docs/rag/README.md` → 0.1.6, `docs/01_requirements.md` → 0.4.6, `docs/04_ai_prompts.md` → 0.8.2.
 - Run of **`notebooklm-v4`** in a cleared chat (`docs/rag/test-questions.md` → 0.5.0, `docs/04_ai_prompts.md` → 0.8.1): 4 / 6 ✅, 2 / 6 🟡, no regression on Q2, Q4, Q16; Q15 fixed, Q14 partly, Q10 better structured. v4 kept as the working prompt. Raw answers: `docs/rag/test-runs/2026-11-29-notebooklm-v4.md`.

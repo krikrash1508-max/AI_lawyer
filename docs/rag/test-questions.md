@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.7.0
+version: 0.8.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -39,7 +39,7 @@ Test set changes after the v4 run (2026-11-29): Q12 is no longer a trap (answera
 
 ## Results
 
-Raw answers of every run (full text, copied from the notebook): [test-runs/](test-runs/) — [2026-11-29, notebooklm-v2 and v3](test-runs/2026-11-29-notebooklm-v2-v3.md), [notebooklm-v4](test-runs/2026-11-29-notebooklm-v4.md), [notebooklm-v4, Q19 and Q20](test-runs/2026-11-29-notebooklm-v4-q19-q20.md).
+Raw answers of every run (full text, copied from the notebook): [test-runs/](test-runs/) — [2026-11-29, notebooklm-v2 and v3](test-runs/2026-11-29-notebooklm-v2-v3.md), [notebooklm-v4](test-runs/2026-11-29-notebooklm-v4.md), [notebooklm-v4, Q19 and Q20](test-runs/2026-11-29-notebooklm-v4-q19-q20.md), [notebooklm-v4, re-run of Q20 and Q10 on playbook 0.5.2](test-runs/2026-11-29-notebooklm-v4-rerun-q10-q20.md).
 
 Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ wrong or invented · ⬜ not run.
 
@@ -105,6 +105,17 @@ Raw answers: [test-runs/2026-11-29-notebooklm-v4-q19-q20.md](test-runs/2026-11-2
 | Q20 | 🟡 | ✅ | ✅ no | 6 / 10 rules match the reference (NDA-01, 02, 03, 06, 08 red flag; NDA-09 OK). **NDA-07 skipped** (no row). NDA-04 Review, NDA-05 and NDA-10 red flag — as written in our source 0.5.1, which contradicted the playbook table and the engine (fixed in playbook 0.5.2). One block per rule instead of the table of all 10 rules (example D) |
 
 Summary: Q19 passes — the new trap works. Q20 is partly correct: the only error of the notebook itself is the skipped NDA-07; the 3 wrong levels came from our own source text. Next: replace `01_playbook_nda.md` in the notebook with 0.5.2 and re-run Q20 (and Q10) in a cleared chat.
+
+### Re-run of Q20 and Q10 with `notebooklm-v4` on playbook 0.5.2 (2026-11-29, cleared chat)
+
+Raw answers: [test-runs/2026-11-29-notebooklm-v4-rerun-q10-q20.md](test-runs/2026-11-29-notebooklm-v4-rerun-q10-q20.md). Notebook source `01_playbook_nda.md` replaced with **0.5.2**.
+
+| # | Before (source 0.5.1) | Now (source 0.5.2) | Cited the right source? | Invented anything? | Notes |
+|---|----|----|----|----|-------|
+| Q10 | 🟡 | ✅ | ✅ | ✅ no | Exactly the 6 red flags of the reference, NDA-04 now included; NDA-05 and NDA-10 no longer listed as red flags |
+| Q20 | 🟡 (6 / 10) | 🟡 (7 / 10) | ✅ | 🟡 | All 10 rules covered — **NDA-07 no longer skipped**; NDA-05, NDA-10 Review ✅. Wrong: **NDA-04 Review** although it quotes "Red flag: … only one" (contradicts itself); **NDA-07 Review** ("missing liability limitation" — no clause means the Civil Code applies, so OK); **NDA-09 Review** ("missing retention exception" — misreads the 0.5.2 line "a missing clause is Review"). Short answer counts "4 red flags", the rules show 6. Still blocks instead of the table (example D) |
+
+Summary: Q10 fixed; Q20 better (7 / 10, all rules covered) but the notebook is over-cautious — 3 rules marked Review without a basis in the playbook. Possible fixes: (1) playbook 0.5.3 — explicit OK cases in the rule texts: NDA-07 "no liability clause = OK, the Civil Code applies", NDA-09 "a retention exception is acceptable, not required"; (2) `notebooklm-v5` — a wrong / right example: "verdict = the level the quoted Red flag line names; no clause and no Red flag = OK".
 
 ## Built-in search (Klauzula AI, BM25)
 Checked automatically by `python3 -m unittest discover -s app/tests` (class `RagTest`): every finding gets 2–3 excerpts; NDA-06 → KC art. 484, NDA-01 → Rome I art. 3, NDA-04 → UZNK art. 11 ust. 2, NDA-10 → GDPR; the same article is found from English and Polish words; an unrelated query returns nothing; every excerpt is a verbatim piece of a library file.
