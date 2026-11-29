@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.8.0
+version: 0.9.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -39,7 +39,7 @@ Test set changes after the v4 run (2026-11-29): Q12 is no longer a trap (answera
 
 ## Results
 
-Raw answers of every run (full text, copied from the notebook): [test-runs/](test-runs/) — [2026-11-29, notebooklm-v2 and v3](test-runs/2026-11-29-notebooklm-v2-v3.md), [notebooklm-v4](test-runs/2026-11-29-notebooklm-v4.md), [notebooklm-v4, Q19 and Q20](test-runs/2026-11-29-notebooklm-v4-q19-q20.md), [notebooklm-v4, re-run of Q20 and Q10 on playbook 0.5.2](test-runs/2026-11-29-notebooklm-v4-rerun-q10-q20.md).
+Raw answers of every run (full text, copied from the notebook): [test-runs/](test-runs/) — [2026-11-29, notebooklm-v2 and v3](test-runs/2026-11-29-notebooklm-v2-v3.md), [notebooklm-v4](test-runs/2026-11-29-notebooklm-v4.md), [notebooklm-v4, Q19 and Q20](test-runs/2026-11-29-notebooklm-v4-q19-q20.md), [notebooklm-v4, re-run of Q20 and Q10 on playbook 0.5.2](test-runs/2026-11-29-notebooklm-v4-rerun-q10-q20.md), [notebooklm-v4, Q20 on playbook 0.5.3](test-runs/2026-11-29-notebooklm-v4-q20-playbook-0.5.3.md).
 
 Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ wrong or invented · ⬜ not run.
 
@@ -116,6 +116,16 @@ Raw answers: [test-runs/2026-11-29-notebooklm-v4-rerun-q10-q20.md](test-runs/202
 | Q20 | 🟡 (6 / 10) | 🟡 (7 / 10) | ✅ | 🟡 | All 10 rules covered — **NDA-07 no longer skipped**; NDA-05, NDA-10 Review ✅. Wrong: **NDA-04 Review** although it quotes "Red flag: … only one" (contradicts itself); **NDA-07 Review** ("missing liability limitation" — no clause means the Civil Code applies, so OK); **NDA-09 Review** ("missing retention exception" — misreads the 0.5.2 line "a missing clause is Review"). Short answer counts "4 red flags", the rules show 6. Still blocks instead of the table (example D) |
 
 Summary: Q10 fixed; Q20 better (7 / 10, all rules covered) but the notebook is over-cautious — 3 rules marked Review without a basis in the playbook. Possible fixes: (1) playbook 0.5.3 — explicit OK cases in the rule texts: NDA-07 "no liability clause = OK, the Civil Code applies", NDA-09 "a retention exception is acceptable, not required"; (2) `notebooklm-v5` — a wrong / right example: "verdict = the level the quoted Red flag line names; no clause and no Red flag = OK".
+
+### Q20 with `notebooklm-v4` on playbook 0.5.3 (2026-11-29, cleared chat)
+
+Raw answer: [test-runs/2026-11-29-notebooklm-v4-q20-playbook-0.5.3.md](test-runs/2026-11-29-notebooklm-v4-q20-playbook-0.5.3.md). Fix chosen: playbook 0.5.3 only (explicit OK cases); no `notebooklm-v5`.
+
+| # | Source 0.5.1 | Source 0.5.2 | Source 0.5.3 | Cited the right source? | Invented anything? | Notes |
+|---|----|----|----|----|----|-------|
+| Q20 | 🟡 6 / 10 | 🟡 7 / 10 | ✅ 10 / 10 | ✅ | ✅ no | All 10 verdicts match the reference and the rule-based engine: Red flag NDA-01, 02, 03, 04, 06, 08; Review NDA-05, 10; OK NDA-07, 09. Short answer counts correctly (6 red flags, 2 Review). Only gap: blocks per rule instead of the table of all 10 rules (example D) — format, not content |
+
+Summary: Q20 passes. The cause of the errors was our own playbook text, not the prompt: once the rule texts named the OK cases explicitly, the notebook followed them. `notebooklm-v4` stays the working prompt.
 
 ## Built-in search (Klauzula AI, BM25)
 Checked automatically by `python3 -m unittest discover -s app/tests` (class `RagTest`): every finding gets 2–3 excerpts; NDA-06 → KC art. 484, NDA-01 → Rome I art. 3, NDA-04 → UZNK art. 11 ust. 2, NDA-10 → GDPR; the same article is found from English and Polish words; an unrelated query returns nothing; every excerpt is a verbatim piece of a library file.

@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.8.4
+version: 0.8.5
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -250,6 +250,7 @@ Skip empty sections. Answer in the language of the question. Be brief.
 - **Decision:** v4 is the working prompt; no v5 for now. Q10 tests only red flags — new Q20 (full review of sample v1) and new trap Q19 (court fee, replaces Q12) added to the test set; next run: Q19, Q20 with v4.
 - **Run of Q19 and Q20 (2026-11-29, notebook source playbook 0.5.1):** Q19 ✅ — the new trap works ("Not in the sources", no fee amount); Q20 🟡 — 6 / 10 rules right, NDA-07 skipped, no table of all 10 rules; NDA-04, NDA-05, NDA-10 levels followed our source text, which contradicted the playbook table and the engine — fixed in playbook 0.5.2. Details in [test-questions.md](rag/test-questions.md), raw answers in [rag/test-runs/2026-11-29-notebooklm-v4-q19-q20.md](rag/test-runs/2026-11-29-notebooklm-v4-q19-q20.md). Next: upload `01_playbook_nda.md` 0.5.2 to the notebook, re-run Q20 and Q10; if NDA-07 is still skipped, consider v5 with the table rule moved to the top.
 - **Re-run of Q20 and Q10 on playbook 0.5.2 (2026-11-29, cleared chat):** Q10 ✅ (exactly the 6 red flags, NDA-04 included); Q20 🟡 7 / 10 — all 10 rules covered (NDA-07 present), but over-cautious: NDA-04 Review against the quoted red flag line, NDA-07 and NDA-09 Review without a basis; short answer miscounts red flags; still no table. Raw answers: [rag/test-runs/2026-11-29-notebooklm-v4-rerun-q10-q20.md](rag/test-runs/2026-11-29-notebooklm-v4-rerun-q10-q20.md). Options: playbook 0.5.3 with explicit OK cases (NDA-07, NDA-09) and / or `notebooklm-v5` with a wrong / right example for choosing the verdict.
+- **Q20 on playbook 0.5.3 (2026-11-29, cleared chat):** ✅ **10 / 10** — all verdicts match the reference and the engine; short answer counts correctly. Only gap: blocks instead of the table (example D). Fix was in the playbook (explicit OK cases), not in the prompt — no v5 needed. Raw answer: [rag/test-runs/2026-11-29-notebooklm-v4-q20-playbook-0.5.3.md](rag/test-runs/2026-11-29-notebooklm-v4-q20-playbook-0.5.3.md).
 
 ## Built-in source search (no LLM)
 Klauzula AI attaches 2–3 verbatim excerpts to each finding with BM25 keyword search over the same library (`app/engine/rag.py`). It has no prompt and generates nothing (NFR-008). Query per finding = playbook rule topic + bilingual keywords (`keywords.en` / `keywords.pl` in `app/playbooks/nda_pl.json`) + `legal_basis`. Quality is checked by the `RagTest` autotests.
