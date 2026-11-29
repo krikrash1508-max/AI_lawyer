@@ -7,6 +7,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Session notes `docs/meetings/2026-11-29-edits-list-items-new-clauses.md`: minimal track changes, new list item, new clause with a numbered heading before the signatures, joined-paragraphs fix; verification and open tasks.
 - **New clause = numbered heading + title, before the signature block** (FR-025, `docs/01_requirements.md` → 0.10.0): every added clause starts with "<number> <title>" in the contract's heading style ("8. Personal Data", "§ 8. DANE OSOBOWE"), numbered after the last clause; several new clauses one after another; a numbered signature clause moves down ("9. Signatures" → "10."); inserted before "IN WITNESS WHEREOF…" / "Podpisy Stron" / "Executed…". Title from the model (`clause_title`, prompt **`prompt-v4.2`**, `docs/04_ai_prompts.md` → 0.11.0) or from the playbook `heading` EN/PL (playbook → 0.6.0, `docs/06_playbook/nda.md`). New module `app/engine/new_clause.py`; `docs/03_architecture.md` → 0.12.0; 5 autotests — 53 in total.
 - Prompt **`prompt-v4.1`** (`skills/nda-review/SKILL.md`, `docs/04_ai_prompts.md` → 0.10.2): in a clause with a list, a missing item (e.g. the "independently developed" exclusion) is added as the next item "(e)" on a new line, with the "or" moved — not folded into the lead-in sentence.
 - Session notes `docs/meetings/2026-11-29-contract-with-edits-docx.md`: editable observations, contract as .docx with track changes, the clause-8 fix, verification and open tasks.
