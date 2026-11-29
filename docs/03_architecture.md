@@ -1,6 +1,6 @@
 ---
 title: Architecture and process
-version: 0.9.0
+version: 0.9.1
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -151,7 +151,7 @@ Only the anonymised library goes to NotebookLM (Google); the contract under revi
 | GET | `/api/playbook` | — | playbook JSON with `legal_basis` |
 | GET | `/api/samples` | — | anonymised NDA samples |
 | POST | `/api/parse` | `file_b64` + `filename` | `filename`, `chars`, `clauses` (count only; no masking, no LLM, nothing stored — [ADR-0013](decisions/0013-multi-file-upload-explicit-start.md)); 400 with a reason |
-| POST | `/api/review` | `files` = `[{file_b64, filename}]` (main contract first, up to 10, 5 MB in total) or `text` or `file_b64` + `filename`; optionally `previous` = `{round, clauses, findings}` | `round`, clauses, findings with `legal_basis` and `sources` (`[{source, section, text, url, file, score}]`), counters, `red_flags`, what was masked, `files`; each clause has `file`, annex clauses `ref` = `A<n>.x`; with `previous` — `changes`, `risk_changes` |
+| POST | `/api/review` | `files` = `[{file_b64, filename}]` (main contract first, up to 10, 5 MB in total) or `text` or `file_b64` + `filename`; optionally `previous` = `{round, clauses, findings}` | `round`, clauses, findings with `legal_basis` and `sources` (`[{source, section, text, url, file, score}]`), counters, `red_flags`, what was masked, `files`, `observations` (`[{clause_ref, quote, note, source}]` — outside the playbook, FR-024); findings carry `edit_type`, `note_for_counterparty`, `edit_warning`; each clause has `file`, annex clauses `ref` = `A<n>.x`; with `previous` — `changes`, `risk_changes` |
 | POST | `/api/export` | `review`, `decisions`, `verdict` (`sign` / `edits`), `format` (doc/md) | report file |
 
 `/api/compare` was removed in v0.2: comparison is part of `/api/review` with `previous`.
