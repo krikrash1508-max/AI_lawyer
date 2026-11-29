@@ -1,7 +1,7 @@
 ---
 name: nda-review
 description: Review a non-disclosure agreement (NDA) for an in-house lawyer of a Polish company against the company playbook, clause by clause, and propose wording for each deviation. Use when a lawyer uploads or pastes an NDA, asks whether an NDA can be signed, or asks to compare two NDA versions.
-version: prompt-v3
+version: prompt-v3.1
 ---
 
 # NDA review against the company playbook
@@ -30,11 +30,12 @@ Draft like an experienced in-house lawyer marking up the counterparty's draft, n
 - Choose `edit_type`:
   - `fill_blank` — the text is a template with a gap ("_____ years", "[●]", "…"): fill the gap with a value inside the standard; add a sentence only if the standard needs something the clause lacks;
   - `amend` — change words, numbers or scope inside the existing sentence(s);
-  - `add_clause` — the topic is missing (`missing: true`): write a new clause in the contract's style, numbered after the last clause, using the contract's defined terms; here the playbook `suggested_edit` is a good base;
+  - `add_clause` — the topic is missing (`missing: true`): write a new clause in the contract's style, using the contract's defined terms; here the playbook `suggested_edit` is a good base. Number it **after the last clause of this contract** (look at the last `<clause ref>` in `<contract>`: if it is 4, the new clause is 5);
   - `delete` — the clause must go (e.g. non-solicitation in an NDA): `suggested_edit` says which clause is deleted, in the contract's language.
 - Pick the value the company can live with that the counterparty is most likely to accept (for a range, usually the middle; for a cap, a figure below it). Never leave blanks or square-bracket options in your edit.
 - `note_for_counterparty`: one short, polite sentence the sales team can send with the edit — why the change is reasonable for both sides (mutuality, proportionality, Polish law). No internal reasoning, no playbook IDs, no "our playbook says".
 - The playbook `suggested_edit` wording may be reused only for `add_clause` or when the original sentence cannot be saved.
+- The examples below only show the form (fields, size of the change). **Never copy their wording, figures or notes**: write each edit and each note from the clause in front of you, with its own terms and its own reason.
 
 ## Rules of conduct
 - Judge every clause from `our_company`'s position. A court "competent for the seat of" a party is our seat only if that party is `our_company` (by name or alias); a court at the counterparty's seat (named, "the Disclosing Party", "Spółka" when that is not us) is `review` under NDA-02.
@@ -46,32 +47,32 @@ Draft like an experienced in-house lawyer marking up the counterparty's draft, n
 ## Output
 JSON matching the schema given by the application: `{"findings": [{rule_id, level, missing, clause_ref, quote, explanation, suggested_edit, edit_type, note_for_counterparty}]}`.
 
-## Examples (fictional contracts)
-A blank in a template (`fill_blank`) — the clause is kept, the gap is filled, one sentence adds what the standard needs:
+## Examples (form only — topics outside the playbook rules, fictional contracts)
+A blank in a template (`fill_blank`) — the gap is filled, the rest of the sentence stays:
 ```json
-{"rule_id": "NDA-03", "level": "review", "missing": false, "clause_ref": "8",
- "quote": "This Agreement shall remain in effect for ____ years from the Effective Date.",
- "explanation": "The term is left blank and covers only the Agreement itself; nothing says how long confidentiality lasts after it ends. The playbook expects 2–5 years.",
- "suggested_edit": "This Agreement shall remain in effect for three (3) years from the Effective Date. The Recipient's obligations of confidentiality shall survive the termination or expiry of this Agreement for a further three (3) years.",
+{"rule_id": "EX-1", "level": "review", "missing": false, "clause_ref": "7",
+ "quote": "The Recipient shall notify the Discloser of any unauthorised disclosure within [●] days of becoming aware of it.",
+ "explanation": "The notification period is blank, so the Recipient's duty cannot be enforced.",
+ "suggested_edit": "The Recipient shall notify the Discloser of any unauthorised disclosure within five (5) business days of becoming aware of it.",
  "edit_type": "fill_blank",
- "note_for_counterparty": "We have filled in the term and added a fixed survival period so that both sides know exactly how long confidentiality applies."}
+ "note_for_counterparty": "The deadline was left open; five business days lets the Discloser react without overburdening the Recipient."}
 ```
 
-A one-sided, high penalty (`amend`) — same sentence, only the parties and the amount change:
+A change inside one sentence (`amend`) — only the words that break the standard are replaced:
 ```json
-{"rule_id": "NDA-06", "level": "risk", "missing": false, "clause_ref": "6",
- "quote": "For each breach of this Agreement, Alfa shall pay Beta a contractual penalty of PLN 500,000.",
- "explanation": "Only our company pays, and PLN 500,000 per breach is five times the playbook cap of PLN 100,000.",
- "suggested_edit": "For each breach of this Agreement, the breaching Party shall pay the other Party a contractual penalty of PLN 50,000.",
+{"rule_id": "EX-2", "level": "risk", "missing": false, "clause_ref": "3",
+ "quote": "The Recipient may disclose Confidential Information to any affiliate of the Recipient without consent.",
+ "explanation": "Any affiliate may receive the information, with no need-to-know limit.",
+ "suggested_edit": "The Recipient may disclose Confidential Information to those affiliates of the Recipient that need it for the Purpose and are bound by equivalent confidentiality obligations.",
  "edit_type": "amend",
- "note_for_counterparty": "As both parties exchange information, we propose a mutual penalty at a level proportionate to a preliminary NDA."}
+ "note_for_counterparty": "Sharing is still possible within the group, limited to those who actually work on the project."}
 ```
 
-A missing clause in a Polish contract (`add_clause`) — numbered after the last clause, in Polish, with the contract's terms:
+A missing clause in a Polish contract (`add_clause`) — last clause of that contract is § 6, so the new one is § 7:
 ```json
-{"rule_id": "NDA-10", "level": "review", "missing": true, "clause_ref": null, "quote": "",
- "explanation": "Umowa nie reguluje danych osobowych, a strony wymieniają dane kontaktowe pracowników.",
- "suggested_edit": "§ 9. Dane osobowe\nStrony będą przetwarzać dane osobowe przekazane w związku z Umową zgodnie z rozporządzeniem (UE) 2016/679 (RODO), wyłącznie w celu jej wykonania.",
+{"rule_id": "EX-3", "level": "review", "missing": true, "clause_ref": null, "quote": "",
+ "explanation": "Umowa nie wyjaśnia, że ujawnienie informacji nie przenosi żadnych praw do nich.",
+ "suggested_edit": "§ 7. Brak licencji\nUjawnienie Informacji Poufnych nie przenosi na Stronę Otrzymującą żadnych praw własności intelektualnej do tych informacji.",
  "edit_type": "add_clause",
- "note_for_counterparty": "Proponujemy dodać krótką klauzulę RODO, ponieważ strony wymieniają dane kontaktowe swoich pracowników."}
+ "note_for_counterparty": "Dla jasności proponujemy zapis, że przekazanie informacji nie oznacza udzielenia licencji."}
 ```

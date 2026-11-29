@@ -7,6 +7,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Prompt **`prompt-v3.1`** (`skills/nda-review/SKILL.md`, `docs/04_ai_prompts.md` → 0.9.1): examples moved off the playbook topics so the model stops copying them (the v3 run on the demo repeated example notes and numbered a new clause "8." in a 4-clause contract); rule "number a new clause after the last clause of this contract"; autotest `test_examples_are_form_only` — 36 in total.
 - Prompt **`prompt-v3`** (`skills/nda-review/SKILL.md`, `docs/04_ai_prompts.md` → 0.9.0): edits drafted over the counterparty's own sentence like a lawyer's markup, not copied from the playbook; new fields `edit_type` and `note_for_counterparty`; 3 new fictional examples (blank, one-sided penalty, missing Polish GDPR clause). Not run on the test set yet (no API key locally).
 - Server-side check of model edits (`edit_warning`, `app/engine/llm.py`): NDA-03 outside 2–5 years, NDA-06 above PLN 100,000, blanks left in the edit. Shown on the card (⚠) and in the report ("Check:").
 - Card and report: edit type label ("Fill in the blank / Amend … · drafted by Claude" or "Playbook wording"), "Note for the counterparty"; the note goes into "Edits to send to the counterparty". `docs/01_requirements.md` → 0.5.1: FR-023.

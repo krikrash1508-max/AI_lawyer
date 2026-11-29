@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.9.0
+version: 0.9.1
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -38,7 +38,16 @@ The reference was compiled by the team from playbook 0.4.0, **not by a lawyer** 
 
 ## Prompt versions
 
-### prompt-v3 — 2026-11-29 (current)
+### prompt-v3.1 — 2026-11-29 (current)
+- **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md); everything else as in prompt-v3.
+- **What changed (vs v3):** the first run of v3 on the public demo (fictional NDA with a blank term) showed that the model **copied the examples**: the notes for NDA-03 and NDA-06 repeated the example notes almost word for word, the NDA-06 edit equalled the example, and a new clause was numbered "8." in a contract with 4 clauses (the number came from the example).
+  - The 3 examples now cover topics **outside the playbook rules** (blank notification period, disclosure to affiliates, "no licence" clause in Polish), so there is nothing to copy for NDA-01…10.
+  - New sentence: the examples show form only — never copy their wording, figures or notes.
+  - New rule for `add_clause`: number the new clause after the last `<clause ref>` of this contract.
+  - Autotest `test_examples_are_form_only`: no `NDA-xx` in the examples, the phrases copied on the demo are gone, the new rules are in the prompt — 36 tests in total.
+- **Result:** the same fictional NDA is re-run on the demo after deploy (see below); the test set — ⬜ not run.
+
+### prompt-v3 — 2026-11-29 (superseded by prompt-v3.1)
 - **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md) + playbook 0.5.3 in the `<playbook>` tag. Model unchanged: `claude-sonnet-5-5`, effort `low` (ADR-0010).
 - **What changed (vs v2):** edits are drafted **like a lawyer marking up the counterparty's draft**, not copied from the playbook.
   - New section "How to draft an edit": the playbook `standard` is the target, the counterparty's sentence is the starting point; change the minimum, keep their defined terms, structure and numbering; `suggested_edit` replaces exactly the quoted sentence(s); no blanks or bracket options.
