@@ -27,11 +27,15 @@ function show(view) {
 }
 
 // ---------- review: a round ----------
-async function runReview(payload, nextRound = false) {
+// beforeRender: optional async step after the answer arrives (the progress ring finishes at 100%).
+async function runReview(payload, nextRound = false, beforeRender = null) {
   $("#review-error").hidden = true;
   if (nextRound && current) payload.previous = { round: current.round, clauses: current.clauses, findings: current.findings };
   try {
-    current = await api("/api/review", payload);
+    const result = await api("/api/review", payload);
+    saveEta(result.mode, result.seconds);
+    if (beforeRender) await beforeRender();
+    current = result;
     source = payload.files ? { files: payload.files } : { text: payload.text, filename: payload.filename };
     decisions = {};
     verdict = "";
@@ -46,6 +50,29 @@ async function runReview(payload, nextRound = false) {
   }
 }
 
+// ---------- progress estimate (the server reports no progress: one request) ----------
+// Expected duration per mode, learned from the last runs (`seconds` in the answer); stored in this browser only.
+let reviewMode = "rules";
+const ETA_DEFAULT = { claude: 45, rules: 3 };
+function loadEta(mode) {
+  try { const v = +localStorage.getItem("klauzula.eta." + mode); if (v > 0) return v; } catch (e) { /* storage blocked */ }
+  return ETA_DEFAULT[mode] || ETA_DEFAULT.rules;
+}
+function saveEta(mode, seconds) {
+  if (!(seconds > 0) || !ETA_DEFAULT[mode]) return;
+  try { localStorage.setItem("klauzula.eta." + mode, String(Math.round((loadEta(mode) + seconds) / 2 * 10) / 10)); } catch (e) { /* storage blocked */ }
+}
+// Fast at first, then slower; never above 95% until the answer arrives.
+const estimate = (t, eta) => Math.min(95, Math.round(100 * (1 - Math.exp(-2 * t / eta))));
+function stageLabel(t, eta, mode) {
+  const f = t / eta;
+  if (f < 0.15) return "Reading and masking names…";
+  if (f < 0.85) return mode === "claude" ? "Claude is checking against the playbook…" : "Checking against the playbook…";
+  return f < 1.5 ? "Preparing the report…" : "Taking longer than usual…";
+}
+const ring = (p) => `<svg viewBox="0 0 36 36" class="ring"><circle class="ring-bg" cx="18" cy="18" r="15.5" pathLength="100"/>` +
+  `<circle class="ring-fg" cx="18" cy="18" r="15.5" pathLength="100" stroke-dashoffset="${100 - p}"/></svg><span class="pct">${p}%</span>`;
+
 // ---------- upload: contract + annexes, status per file, explicit start (ADR-0013) ----------
 const MAX_FILES = 10, MAX_TOTAL = 5 * 1024 * 1024, EXT = /\.(docx|txt|md)$/i;
 const kb = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
@@ -59,6 +86,7 @@ const readB64 = (file) => new Promise((ok, fail) => {
 function makeUploader({ list, row, start, hint, nextRound }) {
   let items = [];   // {id, name, size, status: checking|ok|error|analysing, clauses, error, b64}
   let busy = false, seq = 0;
+  let progress = null;  // {p, label, startedAt, eta, mode, timer} while analysing
   const accepted = () => items.filter((i) => i.status === "ok" || i.status === "analysing");
 
   async function check(item, file) {
@@ -93,9 +121,12 @@ function makeUploader({ list, row, start, hint, nextRound }) {
     list.innerHTML = items.map((i) => {
       const n = ok.indexOf(i);
       const role = n === 0 ? "Main contract" : n > 0 ? `Annex ${n}` : "";
-      const status = { checking: "Checking…", analysing: "Analysing…", ok: `Uploaded · ${i.clauses} clause${i.clauses === 1 ? "" : "s"}`, error: `Error: ${esc(i.error)}` }[i.status];
+      const status = { checking: "Checking…", analysing: progress ? `${progress.label} · ${progress.secs} s` : "Analysing…", ok: `Uploaded · ${i.clauses} clause${i.clauses === 1 ? "" : "s"}`, error: `Error: ${esc(i.error)}` }[i.status];
+      const icon = i.status === "analysing" && progress
+        ? `<span class="u-icon" role="progressbar" aria-label="Analysis progress (estimate)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.p}">${ring(progress.p)}</span>`
+        : `<span class="u-icon" aria-hidden="true">${{ checking: "", ok: "✓", error: "!" }[i.status] ?? ""}</span>`;
       return `<li class="upload ${i.status}" data-id="${i.id}">
-        <span class="u-icon" aria-hidden="true">${{ checking: "…", analysing: "…", ok: "✓", error: "!" }[i.status]}</span>
+        ${icon}
         <span class="u-name">${role ? `<span class="eyebrow">${role}</span>` : ""}<strong>${esc(i.name)}</strong> <span class="hint">${kb(i.size)}</span></span>
         <span class="u-status">${status}</span>
         <span class="u-actions">${!busy && n > 0 ? `<button class="btn small" data-main="${i.id}" title="Make this the main contract">Make main</button>` : ""}${busy ? "" : `<button class="btn small" data-remove="${i.id}" aria-label="Remove ${esc(i.name)}">✕</button>`}</span>
@@ -103,7 +134,9 @@ function makeUploader({ list, row, start, hint, nextRound }) {
     }).join("");
     const checking = items.some((i) => i.status === "checking");
     start.disabled = busy || checking || !ok.length;
-    start.textContent = busy ? "Analysing…" : "Start analysis";
+    start.textContent = busy ? (progress ? `Analysing… ${progress.p}%` : "Analysing…") : "Start analysis";
+    start.classList.toggle("busy", busy);
+    start.style.setProperty("--p", (progress ? progress.p : 0) + "%");
     const errors = items.filter((i) => i.status === "error").length;
     hint.textContent = checking ? "Waiting for the files to be checked…"
       : !ok.length ? "No file uploaded yet."
@@ -122,13 +155,46 @@ function makeUploader({ list, row, start, hint, nextRound }) {
     if (start.disabled || !ok.length) return;
     busy = true;
     ok.forEach((i) => (i.status = "analysing"));
-    render();
-    const done = await runReview({ files: ok.map((i) => ({ file_b64: i.b64, filename: i.name })) }, nextRound);
+    startProgress();
+    const done = await runReview({ files: ok.map((i) => ({ file_b64: i.b64, filename: i.name })) }, nextRound, finishProgress);
+    stopProgress();
     busy = false;
     if (done) items = [];
     else ok.forEach((i) => (i.status = "ok"));
     render();
   });
+
+  // Only the changing parts are repainted every tick, so the buttons and the list are not rebuilt.
+  function paint() {
+    const t = (Date.now() - progress.startedAt) / 1000;
+    if (!progress.final) Object.assign(progress, { p: estimate(t, progress.eta), label: stageLabel(t, progress.eta, progress.mode) });
+    progress.secs = Math.round(t);
+    list.querySelectorAll(".upload.analysing").forEach((li) => {
+      const icon = $(".u-icon", li);
+      icon.setAttribute("aria-valuenow", progress.p);
+      $(".ring-fg", icon).setAttribute("stroke-dashoffset", 100 - progress.p);
+      $(".pct", icon).textContent = progress.p + "%";
+      $(".u-status", li).textContent = `${progress.label} · ${progress.secs} s`;
+    });
+    start.textContent = `Analysing… ${progress.p}%`;
+    start.style.setProperty("--p", progress.p + "%");
+  }
+  function startProgress() {
+    progress = { p: 0, label: stageLabel(0, 1, reviewMode), secs: 0, startedAt: Date.now(), eta: loadEta(reviewMode), mode: reviewMode };
+    render();
+    progress.timer = setInterval(paint, 250);
+  }
+  function finishProgress() {
+    clearInterval(progress.timer);
+    Object.assign(progress, { p: 100, label: "Done", final: true });
+    paint();
+    list.querySelectorAll(".upload.analysing").forEach((li) => li.classList.add("done"));
+    return new Promise((r) => setTimeout(r, 500));
+  }
+  function stopProgress() {
+    if (progress) clearInterval(progress.timer);
+    progress = null;
+  }
 
   return { add, reset: () => { if (!busy) { items = []; render(); } } };
 }
@@ -400,5 +466,6 @@ async function loadPlaybook() {
 }
 
 api("/api/status").then((s) => {
+  reviewMode = s.claude_available ? "claude" : "rules";
   $("#mode-badge").textContent = s.claude_available ? `Claude mode · ${s.model}` : "Demo mode · rule-based";
 }).catch(() => ($("#mode-badge").textContent = "Server offline"));

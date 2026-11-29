@@ -154,7 +154,7 @@ table.pb { border-collapse: collapse; width: 100%; font-size: .88rem; }
 
 /* Upload list: contract + annexes, status per file, explicit start (ADR-0013) */
 .uploads { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; width: 100%; }
-.upload { display: grid; grid-template-columns: 24px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--sheet); font-size: .9rem; }
+.upload { display: grid; grid-template-columns: 36px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--sheet); font-size: .9rem; }
 .upload .u-icon { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: .8rem; background: var(--stamp-soft); color: var(--stamp); }
 .upload .u-name { min-width: 0; overflow-wrap: anywhere; }
 .upload .u-name .eyebrow { display: block; }
@@ -164,9 +164,20 @@ table.pb { border-collapse: collapse; width: 100%; font-size: .88rem; }
 .upload.error { border-color: var(--risk); }
 .upload.error .u-icon { background: var(--risk-soft); color: var(--risk); }
 .upload.error .u-status { color: var(--risk); white-space: normal; }
-.upload.checking .u-icon, .upload.analysing .u-icon { animation: u-pulse 1s ease-in-out infinite; }
-@keyframes u-pulse { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .upload .u-icon { animation: none !important; } }
+/* Checking a file: spinner. Analysing: ring with an estimated % (the server reports no progress). */
+.upload.checking .u-icon { background: none; border: 2.5px solid var(--stamp-soft); border-top-color: var(--stamp); animation: u-spin .8s linear infinite; box-sizing: border-box; }
+@keyframes u-spin { to { transform: rotate(360deg); } }
+.upload.analysing .u-icon { width: 36px; height: 36px; background: none; position: relative; }
+.upload .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.upload .ring circle { fill: none; stroke-width: 3.5; }
+.upload .ring-bg { stroke: var(--stamp-soft); }
+.upload .ring-fg { stroke: var(--stamp); stroke-dasharray: 100; stroke-linecap: round; transition: stroke-dashoffset .25s linear, stroke .2s; }
+.upload .pct { position: relative; font: 600 .62rem var(--font-mono); color: var(--stamp); }
+.upload.analysing.done .ring-fg { stroke: var(--ok); }
+.upload.analysing.done .pct { color: var(--ok); }
+.upload.analysing .u-status { font-variant-numeric: tabular-nums; }
+.btn.primary.busy { background-image: linear-gradient(rgba(255, 255, 255, .7), rgba(255, 255, 255, .7)); background-repeat: no-repeat; background-position: left bottom; background-size: var(--p, 0%) 3px; transition: background-size .25s linear; }
+@media (prefers-reduced-motion: reduce) { .upload .u-icon { animation: none !important; } .upload .ring-fg, .btn.primary.busy { transition: none; } }
 .u-actions { display: flex; gap: 4px; }
 .btn.small { padding: 3px 8px; font-size: .8rem; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -175,7 +186,7 @@ table.pb { border-collapse: collapse; width: 100%; font-size: .88rem; }
 .start-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; width: 100%; }
 .file-break { margin: 24px 0 8px; padding-top: 12px; border-top: 1px dashed var(--line); }
 .file-break:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-@media (max-width: 560px) { .upload { grid-template-columns: 24px 1fr; } .upload .u-status, .upload .u-actions { grid-column: 2; } }
+@media (max-width: 560px) { .upload { grid-template-columns: 36px 1fr; } .upload .u-status, .upload .u-actions { grid-column: 2; } }
 
 /* prompt-v3: edit drafted over the counterparty's text, note for the counterparty, server check */
 .edit-warning { margin: 4px 0; padding: 6px 10px; border-radius: var(--radius); background: var(--review-soft); color: var(--review); font-size: .85rem; }
