@@ -6,6 +6,19 @@ versioning — [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- ADR-0013 (accepted): **contract and annexes in one upload, analysis only on a button.** Several files are reviewed as one contract in one round; separate-contracts batch mode rejected.
+- Upload of **several files at once** (up to 10, 5 MB in total) with a status per file: *Checking* → *Uploaded · N clauses* / *Error: reason*; a file can be removed or made the main contract. Same for a new version (round 2+). `app/static/index.html`, `app.js`, `app.css`.
+- **"Start analysis" button**: the review starts only on the lawyer's click; inactive while a file is being checked or none is uploaded; files with errors are skipped.
+- `POST /api/parse`: checks one file (read + split into clauses) and returns only counts; no masking, no LLM, nothing stored.
+- `POST /api/review` accepts `files[]`; all files are masked together, annex clauses get refs `A<n>.x` and every clause carries `file`; the contract sheet shows "Main contract / Annex N" dividers.
+- 2 autotests (annex prefixes and shared masking; `/api/parse` and `files[]` over HTTP) — 30 in total.
+- Docs: `01_requirements.md` → 0.5.0 (FR-021, FR-022; FR-001 clarified), `02_user_stories.md` → 0.4.0 (US-011), `03_architecture.md` → 0.9.0 (data flow, API), `08_design.md` → 0.4.0 (Upload and Round 2 screens).
+
+### Changed
+- Choosing or dropping a file **no longer starts the review** right away (round 1 and "Upload new version").
+- Upload errors are specific: "Not a valid .docx file.", "The file has no text.", "The file is larger than 5 MB.".
+
 ## [0.7.0] — 2026-11-29
 Claude mode on Claude Sonnet 5.5 (ADR-0010), scope mutual NDAs only (ADR-0011), our company in the playbook (ADR-0012), playbook NDA 0.5.3 after a review against Polish law, Polish test NDAs, NotebookLM prompt `notebooklm-v4` tested on 20 questions (Q20 full review 10 / 10). Open: Claude API processing region (NFR-002), Claude mode not yet run on the test set.
 

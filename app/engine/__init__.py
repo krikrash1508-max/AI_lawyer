@@ -17,16 +17,50 @@ def load_playbook(playbook_id="nda_pl"):
     return json.loads((PLAYBOOK_DIR / (playbook_id + ".json")).read_text(encoding="utf-8"))
 
 
-def review(text, filename="", playbook_id="nda_pl", use_claude=None, previous=None):
+FILE_BREAK = "<<<KLAUZULA-FILE-BREAK>>>"
+
+
+def mask_and_split(documents):
+    """Mask a contract made of several files and split it into clauses (ADR-0013).
+
+    documents: [{"filename", "text"}]; the first is the main contract, the rest are annexes.
+    All files are masked together, so the same name gets the same placeholder everywhere.
+    Annex n clauses get the ref prefix "A<n>": § 3 → "A1.3", text before the first heading → "A1".
+    Every clause carries "file" — the name of its source file.
+    """
+    masked, counts = masking.mask(("\n\n" + FILE_BREAK + "\n\n").join(d["text"] for d in documents))
+    parts = masked.split(FILE_BREAK)
+    if len(parts) != len(documents):
+        raise ValueError("Could not separate the uploaded files; upload them one by one.")
+    clauses = []
+    for i, (doc, part) in enumerate(zip(documents, parts)):
+        for c in parser.split_clauses(part.strip("\n")):
+            if i:
+                c["ref"] = "A{}".format(i) if c["ref"] == "preamble" else "A{}.{}".format(i, c["ref"])
+                if c["ref"] == "A{}".format(i):
+                    c["heading"] = "Annex {}".format(i)
+            c["file"] = doc.get("filename", "")
+            clauses.append(c)
+    return clauses, counts
+
+
+def review(text, filename="", playbook_id="nda_pl", use_claude=None, previous=None, documents=None):
     """Check one version of a contract.
 
+    documents: optional [{"filename", "text"}] — the main contract and its annexes (ADR-0013);
+    when given, `text` is ignored.
     previous: optional {"round": 1, "clauses": [...], "findings": [...]} from the previous
     round (already masked). Then the result also says what changed since that round.
     """
     started = time.time()
     playbook = load_playbook(playbook_id)
-    masked_text, mask_counts = masking.mask(text)
-    clauses = parser.split_clauses(masked_text)
+    if documents:
+        clauses, mask_counts = mask_and_split(documents)
+        files = [d.get("filename", "") for d in documents]
+    else:
+        masked_text, mask_counts = masking.mask(text)
+        clauses = parser.split_clauses(masked_text)
+        files = [filename] if filename else []
 
     mode, note = "rules", ""
     if use_claude is None:
@@ -52,6 +86,7 @@ def review(text, filename="", playbook_id="nda_pl", use_claude=None, previous=No
     counts = {lvl: sum(1 for f in findings if f["level"] == lvl) for lvl in ("risk", "review", "ok")}
     result = {
         "filename": filename,
+        "files": files,
         "round": 1,
         "mode": mode,
         "note": note,

@@ -2,8 +2,10 @@
 import datetime
 import io
 import json
+import re
 import sys
 import threading
+import urllib.error
 import urllib.request
 import unittest
 import zipfile
@@ -295,6 +297,74 @@ class DailyLimitTest(unittest.TestCase):
             httpd.server_close()
             llm.available, llm._call_model, server.claude_limit = orig
             llm._cache.clear()
+
+
+class MultiFileUploadTest(unittest.TestCase):
+    """ADR-0013: contract + annexes in one review; /api/parse checks a file before the analysis."""
+    ANNEX = ("Annex 1 - Confidential Information\n"
+             "1. Lists\nCustomer lists of the Disclosing Party, contact: jan@example.com.\n"
+             "2. Prices\nPrice lists and tariffs.")
+
+    def test_annex_clauses_are_prefixed_and_masked_together(self):
+        docs = [{"filename": "nda.txt", "text": V1 + "\nContact: jan@example.com"},
+                {"filename": "annex1.txt", "text": self.ANNEX}]
+        r = engine.review("", "nda.txt + 1 annex", use_claude=False, documents=docs)
+        refs = [c["ref"] for c in r["clauses"]]
+        self.assertIn("A1", refs)       # annex text before its first heading
+        self.assertIn("A1.1", refs)
+        self.assertIn("A1.2", refs)
+        self.assertEqual(len(refs), len(set(refs)))  # no clash with the main contract's § 1, § 2
+        self.assertEqual(r["files"], ["nda.txt", "annex1.txt"])
+        self.assertEqual({c["file"] for c in r["clauses"] if c["ref"].startswith("A1")}, {"annex1.txt"})
+        self.assertNotIn("jan@example.com", json.dumps(r["clauses"]))
+        base = engine.review(V1, use_claude=False)["masked"].get("EMAIL", 0)
+        self.assertEqual(r["masked"]["EMAIL"], base + 2)  # one in the main text, one in the annex
+        # A name in both files gets the same placeholder: the files are masked together.
+        two = engine.review("", use_claude=False, documents=[
+            {"filename": "nda.txt", "text": "1. Parties\nSigned for Alfa by Pan Łukasz Żak."},
+            {"filename": "annex1.txt", "text": "1. Authorised persons\nPan Łukasz Żak, Board member."}])
+        self.assertNotIn("Żak", json.dumps(two["clauses"], ensure_ascii=False))
+        tags = [re.search(r"\[NAME_\d+\]", c["text"]).group(0) for c in two["clauses"]]
+        self.assertEqual(len(set(tags)), 1)
+        # Findings for the main contract are the same as without the annex.
+        self.assertEqual(levels(r), levels(engine.review(V1, use_claude=False)))
+
+    def test_server_parse_and_review_files(self):
+        import base64
+        import server
+        from http.server import ThreadingHTTPServer
+
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+        def post(path, body):
+            req = urllib.request.Request("http://127.0.0.1:{}{}".format(httpd.server_port, path),
+                                         data=json.dumps(body).encode("utf-8"),
+                                         headers={"Content-Type": "application/json"})
+            try:
+                return 200, json.loads(urllib.request.urlopen(req).read())
+            except urllib.error.HTTPError as err:
+                return err.code, json.loads(err.read())
+
+        b64 = lambda t: base64.b64encode(t.encode("utf-8")).decode("ascii")
+        try:
+            code, parsed = post("/api/parse", {"file_b64": b64(self.ANNEX), "filename": "annex1.txt"})
+            self.assertEqual((code, parsed["clauses"]), (200, 3))
+            self.assertNotIn("text", parsed)  # only counts come back
+            code, err = post("/api/parse", {"file_b64": b64("not a zip"), "filename": "broken.docx"})
+            self.assertEqual((code, err["error"]), (400, "Not a valid .docx file."))
+            code, err = post("/api/parse", {"file_b64": b64("x"), "filename": "scan.pdf"})
+            self.assertEqual(code, 400)
+            code, r = post("/api/review", {"use_claude": False, "files": [
+                {"file_b64": b64(V1), "filename": "nda.txt"}, {"file_b64": b64(self.ANNEX), "filename": "annex1.txt"}]})
+            self.assertEqual(code, 200)
+            self.assertEqual(r["filename"], "nda.txt + 1 annex")
+            self.assertTrue(any(c["ref"] == "A1.1" for c in r["clauses"]))
+            code, err = post("/api/review", {"files": [{"file_b64": b64("x"), "filename": "a.txt"}] * 11})
+            self.assertEqual(code, 400)
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
 
 
 if __name__ == "__main__":

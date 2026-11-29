@@ -35,19 +35,104 @@ async function runReview(payload, nextRound = false) {
     verdict = "";
     renderReview();
     window.scrollTo({ top: 0, behavior: "smooth" });
+    return true;
   } catch (e) {
-    if (nextRound) { alert(e.message); return; }
+    if (nextRound) { alert(e.message); return false; }
     $("#review-error").textContent = e.message;
     $("#review-error").hidden = false;
+    return false;
   }
 }
 
-function readFile(file, nextRound = false) {
-  if (file.size > 5 * 1024 * 1024) { alert("The file is larger than 5 MB."); return; }
-  const reader = new FileReader();
-  reader.onload = () => runReview({ file_b64: reader.result.split(",")[1], filename: file.name }, nextRound);
-  reader.readAsDataURL(file);
+// ---------- upload: contract + annexes, status per file, explicit start (ADR-0013) ----------
+const MAX_FILES = 10, MAX_TOTAL = 5 * 1024 * 1024, EXT = /\.(docx|txt|md)$/i;
+const kb = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+const readB64 = (file) => new Promise((ok, fail) => {
+  const r = new FileReader();
+  r.onload = () => ok(r.result.split(",")[1] || "");
+  r.onerror = () => fail(new Error("The file could not be read."));
+  r.readAsDataURL(file);
+});
+
+function makeUploader({ list, row, start, hint, nextRound }) {
+  let items = [];   // {id, name, size, status: checking|ok|error|analysing, clauses, error, b64}
+  let busy = false, seq = 0;
+  const accepted = () => items.filter((i) => i.status === "ok" || i.status === "analysing");
+
+  async function check(item, file) {
+    try {
+      item.b64 = await readB64(file);
+      const res = await api("/api/parse", { file_b64: item.b64, filename: item.name });
+      Object.assign(item, { status: "ok", clauses: res.clauses });
+    } catch (e) {
+      Object.assign(item, { status: "error", error: e.message, b64: null });
+    }
+    render();
+  }
+
+  function add(files) {
+    if (busy) return;
+    for (const file of files) {
+      const item = { id: ++seq, name: file.name, size: file.size, status: "checking" };
+      const used = items.filter((i) => i.status !== "error").reduce((s, i) => s + i.size, 0);
+      if (!EXT.test(file.name)) Object.assign(item, { status: "error", error: "Only .docx, .txt or .md files." });
+      else if (items.some((i) => i.status !== "error" && i.name === file.name && i.size === file.size)) Object.assign(item, { status: "error", error: "Already in the list." });
+      else if (items.filter((i) => i.status !== "error").length >= MAX_FILES) Object.assign(item, { status: "error", error: `At most ${MAX_FILES} files.` });
+      else if (used + file.size > MAX_TOTAL) Object.assign(item, { status: "error", error: "Over 5 MB in total." });
+      items.push(item);
+      if (item.status === "checking") check(item, file);
+    }
+    render();
+  }
+
+  function render() {
+    list.hidden = row.hidden = !items.length;
+    const ok = accepted();
+    list.innerHTML = items.map((i) => {
+      const n = ok.indexOf(i);
+      const role = n === 0 ? "Main contract" : n > 0 ? `Annex ${n}` : "";
+      const status = { checking: "Checking…", analysing: "Analysing…", ok: `Uploaded · ${i.clauses} clause${i.clauses === 1 ? "" : "s"}`, error: `Error: ${esc(i.error)}` }[i.status];
+      return `<li class="upload ${i.status}" data-id="${i.id}">
+        <span class="u-icon" aria-hidden="true">${{ checking: "…", analysing: "…", ok: "✓", error: "!" }[i.status]}</span>
+        <span class="u-name">${role ? `<span class="eyebrow">${role}</span>` : ""}<strong>${esc(i.name)}</strong> <span class="hint">${kb(i.size)}</span></span>
+        <span class="u-status">${status}</span>
+        <span class="u-actions">${!busy && n > 0 ? `<button class="btn small" data-main="${i.id}" title="Make this the main contract">Make main</button>` : ""}${busy ? "" : `<button class="btn small" data-remove="${i.id}" aria-label="Remove ${esc(i.name)}">✕</button>`}</span>
+      </li>`;
+    }).join("");
+    const checking = items.some((i) => i.status === "checking");
+    start.disabled = busy || checking || !ok.length;
+    start.textContent = busy ? "Analysing…" : "Start analysis";
+    const errors = items.filter((i) => i.status === "error").length;
+    hint.textContent = checking ? "Waiting for the files to be checked…"
+      : !ok.length ? "No file uploaded yet."
+      : `Will be analysed as one contract: main contract${ok.length > 1 ? ` + ${ok.length - 1} annex${ok.length > 2 ? "es" : ""}` : ""}.` + (errors ? ` ${errors} file${errors === 1 ? "" : "s"} with errors will be skipped.` : "");
+  }
+
+  list.addEventListener("click", (e) => {
+    const rm = e.target.closest("[data-remove]"), mk = e.target.closest("[data-main]");
+    if (rm) items = items.filter((i) => i.id !== +rm.dataset.remove);
+    if (mk) { const i = items.find((x) => x.id === +mk.dataset.main); items = [i, ...items.filter((x) => x !== i)]; }
+    render();
+  });
+
+  start.addEventListener("click", async () => {
+    const ok = accepted();
+    if (start.disabled || !ok.length) return;
+    busy = true;
+    ok.forEach((i) => (i.status = "analysing"));
+    render();
+    const done = await runReview({ files: ok.map((i) => ({ file_b64: i.b64, filename: i.name })) }, nextRound);
+    busy = false;
+    if (done) items = [];
+    else ok.forEach((i) => (i.status = "ok"));
+    render();
+  });
+
+  return { add, reset: () => { if (!busy) { items = []; render(); } } };
 }
+
+const intakeUpload = makeUploader({ list: $("#uploads"), row: $("#start-row"), start: $("#start"), hint: $("#start-hint"), nextRound: false });
+const nextUpload = makeUploader({ list: $("#next-uploads"), row: $("#next-start-row"), start: $("#next-start"), hint: $("#next-start-hint"), nextRound: true });
 
 $("#sample-run").addEventListener("click", async () => {
   const s = await getSamples();
@@ -57,13 +142,13 @@ $("#paste-run").addEventListener("click", () => {
   const text = $("#paste").value.trim();
   if (text) runReview({ text, filename: "pasted text" });
 });
-$("#file-input").addEventListener("change", (e) => e.target.files[0] && readFile(e.target.files[0]));
+$("#file-input").addEventListener("change", (e) => { intakeUpload.add([...e.target.files]); e.target.value = ""; });
 const drop = $("#drop");
 drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
-drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]); });
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); intakeUpload.add([...e.dataTransfer.files]); });
 
-$("#next-file").addEventListener("change", (e) => { if (e.target.files[0]) readFile(e.target.files[0], true); e.target.value = ""; });
+$("#next-file").addEventListener("change", (e) => { nextUpload.add([...e.target.files]); e.target.value = ""; });
 $("#next-sample").addEventListener("click", async () => {
   const s = await getSamples();
   runReview({ text: s.nda_counterparty_v2, filename: "nda_counterparty_v2.txt (sample)" }, true);
@@ -72,12 +157,15 @@ $("#next-sample").addEventListener("click", async () => {
 $("#new-review").addEventListener("click", () => {
   current = null;
   $("#workspace").hidden = true; $("#intake").hidden = false; $("#file-input").value = "";
+  intakeUpload.reset(); nextUpload.reset();
 });
 
 function highlightPII(text) {
   return esc(text).replace(/\[(EMAIL|PHONE|KRS|NIP|PESEL|IBAN|NAME)_\d+\]/g, (m) => `<mark class="pii" title="Masked before analysis">${m}</mark>`);
 }
-const refLabel = (ref) => (ref === "preamble" ? "" : `<span class="ref">§ ${esc(ref)}</span>`);
+const refLabel = (ref) => (ref === "preamble" || /^A\d+$/.test(ref) ? "" : `<span class="ref">§ ${esc(ref)}</span>`);
+// Annex clauses have refs "A1", "A1.3" (ADR-0013): index of the source file, 0 = main contract.
+const fileIndex = (ref) => +((/^A(\d+)(?:\.|$)/.exec(ref) || [])[1] || 0);
 
 function renderReview() {
   const r = current;
@@ -122,7 +210,15 @@ function renderDoc(r) {
   });
   const diffHtml = (d) => d.map(([op, t]) => op === "+" ? `<ins>${highlightPII(t)}</ins>` : op === "-" ? `<del>${highlightPII(t)}</del>` : highlightPII(t)).join("");
   const items = r.changes || r.clauses.map((c) => ({ ref: c.ref, heading: c.heading, status: "unchanged", diff: [["=", c.text]] }));
-  $("#doc").innerHTML = items.map((c) => `
+  const files = r.files || [];
+  let shown = -1;
+  const fileBreak = (ref) => {
+    const i = fileIndex(ref);
+    if (files.length < 2 || i === shown) return "";
+    shown = i;
+    return `<div class="file-break eyebrow">${i ? `Annex ${i}` : "Main contract"} · ${esc(files[i] || "")}</div>`;
+  };
+  $("#doc").innerHTML = items.map((c) => `${fileBreak(c.ref)}
     <section class="clause ${c.status === "removed" ? "removed" : worst[c.ref] || ""}" ${c.status === "removed" ? "" : `id="clause-${esc(c.ref)}"`}>
       <h3>${refLabel(c.ref)}${esc(c.heading)}${c.status !== "unchanged" ? `<span class="tag">${c.status}</span>` : ""}</h3>
       <p>${diffHtml(c.diff)}</p>
