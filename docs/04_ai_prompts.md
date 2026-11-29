@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.8.2
+version: 0.8.3
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -248,6 +248,7 @@ Skip empty sections. Answer in the language of the question. Be brief.
   - Better but 🟡: Q10 — one block per rule with verdicts, but no table of all 10 rules; Q14 — "recognized and valid" (softer, still a conclusion).
   - The examples worked better than prohibitions: v4 fixed what v3 did not.
 - **Decision:** v4 is the working prompt; no v5 for now. Q10 tests only red flags — new Q20 (full review of sample v1) and new trap Q19 (court fee, replaces Q12) added to the test set; next run: Q19, Q20 with v4.
+- **Run of Q19 and Q20 (2026-11-29, notebook source playbook 0.5.1):** Q19 ✅ — the new trap works ("Not in the sources", no fee amount); Q20 🟡 — 6 / 10 rules right, NDA-07 skipped, no table of all 10 rules; NDA-04, NDA-05, NDA-10 levels followed our source text, which contradicted the playbook table and the engine — fixed in playbook 0.5.2. Details in [test-questions.md](rag/test-questions.md), raw answers in [rag/test-runs/2026-11-29-notebooklm-v4-q19-q20.md](rag/test-runs/2026-11-29-notebooklm-v4-q19-q20.md). Next: upload `01_playbook_nda.md` 0.5.2 to the notebook, re-run Q20 and Q10; if NDA-07 is still skipped, consider v5 with the table rule moved to the top.
 
 ## Built-in source search (no LLM)
 Klauzula AI attaches 2–3 verbatim excerpts to each finding with BM25 keyword search over the same library (`app/engine/rag.py`). It has no prompt and generates nothing (NFR-008). Query per finding = playbook rule topic + bilingual keywords (`keywords.en` / `keywords.pl` in `app/playbooks/nda_pl.json`) + `legal_basis`. Quality is checked by the `RagTest` autotests.

@@ -7,6 +7,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Run of **Q19 and Q20 with `notebooklm-v4`** (`docs/rag/test-questions.md` → 0.7.0, `docs/04_ai_prompts.md` → 0.8.3): Q19 ✅ (new trap works), Q20 🟡 — 6 / 10 rules, NDA-07 skipped; 3 wrong levels came from our own source (see Fixed, playbook 0.5.2). Raw answers: `docs/rag/test-runs/2026-11-29-notebooklm-v4-q19-q20.md`.
 - Test set → 20 questions (`docs/rag/test-questions.md` → 0.6.0): **Q19** — new trap (court fee for a penalty claim; the Act on court costs is not in the library), replaces Q12 as a trap; **Q20** — full review of sample NDA v1 through all 10 rules (Q10 asks only for red flags). Q10 and Q12 kept for comparison. References: `docs/rag/README.md` → 0.1.6, `docs/01_requirements.md` → 0.4.6, `docs/04_ai_prompts.md` → 0.8.2.
 - Run of **`notebooklm-v4`** in a cleared chat (`docs/rag/test-questions.md` → 0.5.0, `docs/04_ai_prompts.md` → 0.8.1): 4 / 6 ✅, 2 / 6 🟡, no regression on Q2, Q4, Q16; Q15 fixed, Q14 partly, Q10 better structured. v4 kept as the working prompt. Raw answers: `docs/rag/test-runs/2026-11-29-notebooklm-v4.md`.
 - `docs/rag/test-runs/2026-11-29-notebooklm-v2-v3.md`: raw NotebookLM answers of the first run (`notebooklm-v2`, Q1–Q18) and the re-run (`notebooklm-v3`, Q2, Q4, Q10, Q14, Q15), saved before clearing the chat history; linked from `docs/rag/test-questions.md` → 0.4.2.
@@ -38,6 +39,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 - `docs/rag/README.md` → 0.1.1, `docs/03_architecture.md` → 0.7.1, `docs/01_requirements.md` → 0.4.1, `docs/05_legal_compliance.md` → 0.4.1: references updated to `notebooklm-v2`.
 
 ### Fixed
+- **Playbook NDA → 0.5.2** (`app/playbooks/nda_pl.json`, `docs/06_playbook/nda.md`): the JSON rule texts (`standard` / `red_flag`, read by NotebookLM and the Claude mode) contradicted the playbook table and the rule-based engine — aligned with the engine: NDA-04 — 0–1 exclusions is a red flag, 2–4 is Review; NDA-05, NDA-09, NDA-10 — a missing clause is Review, not a red flag. Found in the NotebookLM run of Q20. `docs/rag/sources/01_playbook_nda.md` regenerated; expected answers of Q7, Q10, Q20 corrected (`docs/rag/test-questions.md`).
 - `docs/rag/README.md` → 0.1.3: step 1 — which ISAP PDF to download (tekst ujednolicony or the latest t.j.) and how to check that the PDF has a text layer. `docs/rag/test-questions.md` → 0.3.2: UZNK.pdf checked (current wording, searchable); Q2 asked again cites UZNK art. 11 ust. 2.
 - **Playbook NDA → 0.5.1** (`app/playbooks/nda_pl.json`, `docs/06_playbook/nda.md`): NDA-02 legal basis — choice of Polish courts in cross-border cases is **KPC art. 1104**, not art. 1105 (art. 1105 is choice of foreign courts, the red flag). Found in the NotebookLM test run (Q4); to verify against ISAP. `docs/rag/sources/08_other_polish_acts.md` → 0.2.1 (separate excerpts for art. 1104 and 1105), `01_playbook_nda.md` regenerated, `docs/rag/test-questions.md` → 0.3.1 (Q4 expected answer), `docs/04_ai_prompts.md` → 0.6.2.
 - `app/engine/rules.py` NDA-10: "RODO" is matched as a whole word (it was found inside "środowisku", so a missing GDPR clause showed as OK).
