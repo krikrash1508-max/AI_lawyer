@@ -1,6 +1,6 @@
 ---
 title: Requirements and specification v0.2
-version: 0.4.6
+version: 0.5.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -31,7 +31,9 @@ Process: TO-BE from [03_architecture.md](03_architecture.md), section 2. v0.2 sc
 
 | ID | Requirement | Feature | Priority | Status |
 |----|-------------|---------|----------|--------|
-| FR-001 | Upload .docx and .txt up to 5 MB, paste text | F1 | Must | ✅ |
+| FR-001 | Upload .docx and .txt up to 5 MB, paste text. **0.5.0:** several files at once — see FR-021 | F1 | Must | ✅ |
+| FR-021 | Upload a contract as several files at once (main contract + annexes): up to 10 files, 5 MB in total; each file gets a status *Checking* → *Uploaded · N clauses* / *Error: reason*; a file can be removed or made the main contract; all files are reviewed as **one contract** in one round, annex clauses numbered `A1.3` ([ADR-0013](decisions/0013-multi-file-upload-explicit-start.md)) | F1 | Must | ✅ |
+| FR-022 | Analysis of uploaded files starts only when the lawyer clicks **Start analysis**; the button is inactive while a file is being checked or none is uploaded; files with errors are skipped. Same for a new version (round 2+). Pasted text and the sample start from their own button ([ADR-0013](decisions/0013-multi-file-upload-explicit-start.md)) | F1 | Must | ✅ |
 | FR-002 | Split into clauses by numbering "1.", "1)", "§ 1"; without numbering — by paragraphs | F1 | Must | ✅ |
 | FR-003 | Mask e-mail, phone numbers, PESEL, NIP, KRS, IBAN before the text is sent to the LLM | F2 | Must | ✅ |
 | FR-004 | Mask names of natural persons | F2 | **Must** (was Should: names are in the TO-BE diagram) | 🟡 by marker words, in the signature block and next to job titles; repeats, initials and grammatical cases get the same placeholder (sample `nda_counterparty_v3.txt`); a name outside these places — no |

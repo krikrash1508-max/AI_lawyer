@@ -1,9 +1,9 @@
 ---
 title: User stories
-version: 0.3.1
+version: 0.4.0
 status: draft
 owner: TBD
-updated: 2026-11-24
+updated: 2026-11-29
 ---
 
 # User stories
@@ -15,6 +15,7 @@ Roles come from the research ([07_research.md](07_research.md), section 2.1) and
 | ID | As a <role> | I want <action> | so that <goal> | Acceptance criteria | Feature |
 |----|-------------|-----------------|----------------|---------------------|---------|
 | US-001 | in-house lawyer | upload the contract the business sent me straight into the Product | I don't copy the text by hand | A .docx up to 5 MB is split into clauses in < 2 s | F1 |
+| US-011 | in-house lawyer | upload the contract and all its annexes at once and start the review myself | the review covers the whole contract and starts only when I see that every file was read | Several files in one upload; each shows Uploaded · N clauses or an error; nothing is analysed until I click Start analysis; annex clauses are marked Annex N in the text | F1 |
 | US-002 | in-house lawyer | see red flags against our playbook right away, with the legal basis behind each rule | I can decide in minutes whether the contract can be signed | Summary "N Red flag / N Review / N OK"; red first; each finding has a legal basis marked "to verify" | F3 |
 | US-003 | in-house lawyer | see a verbatim quote and clause number for every finding | I can check the AI instead of taking its word for it | Clicking a finding highlights the clause | F3 |
 | US-004 | in-house lawyer | get ready-made wording and edit it | I can prepare edits quickly | Edit text is editable; Accept / Reject / Copy available | F4 |

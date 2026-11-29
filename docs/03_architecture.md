@@ -1,6 +1,6 @@
 ---
 title: Architecture and process
-version: 0.8.5
+version: 0.9.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -103,10 +103,15 @@ sequenceDiagram
     participant M as masking
     participant R as rules / llm
     participant C as Claude API (opt.)
-    U->>S: POST /api/review (round 1: file or text)
+    loop each chosen file (contract + annexes, ADR-0013)
+        U->>S: POST /api/parse (file)
+        S-->>U: clause count or error (nothing stored)
+    end
+    U->>U: lawyer clicks "Start analysis"
+    U->>S: POST /api/review (round 1: files[] or text)
     S->>M: mask names and identifiers
     M-->>S: text with placeholders [NAME_1], [EMAIL_1]…
-    S->>S: parser: text → clauses
+    S->>S: parser: text → clauses (annex n → refs A<n>.x)
     alt Claude mode (key present)
         S->>C: clauses + playbook + SKILL.md
         C-->>S: JSON findings
@@ -145,7 +150,8 @@ Only the anonymised library goes to NotebookLM (Google); the contract under revi
 | GET | `/api/status` | — | whether Claude mode is available, model, daily Claude limit per visitor |
 | GET | `/api/playbook` | — | playbook JSON with `legal_basis` |
 | GET | `/api/samples` | — | anonymised NDA samples |
-| POST | `/api/review` | `text` or `file_b64` + `filename`; optionally `previous` = `{round, clauses, findings}` | `round`, clauses, findings with `legal_basis` and `sources` (`[{source, section, text, url, file, score}]`), counters, `red_flags`, what was masked; with `previous` — `changes`, `risk_changes` |
+| POST | `/api/parse` | `file_b64` + `filename` | `filename`, `chars`, `clauses` (count only; no masking, no LLM, nothing stored — [ADR-0013](decisions/0013-multi-file-upload-explicit-start.md)); 400 with a reason |
+| POST | `/api/review` | `files` = `[{file_b64, filename}]` (main contract first, up to 10, 5 MB in total) or `text` or `file_b64` + `filename`; optionally `previous` = `{round, clauses, findings}` | `round`, clauses, findings with `legal_basis` and `sources` (`[{source, section, text, url, file, score}]`), counters, `red_flags`, what was masked, `files`; each clause has `file`, annex clauses `ref` = `A<n>.x`; with `previous` — `changes`, `risk_changes` |
 | POST | `/api/export` | `review`, `decisions`, `verdict` (`sign` / `edits`), `format` (doc/md) | report file |
 
 `/api/compare` was removed in v0.2: comparison is part of `/api/review` with `previous`.
