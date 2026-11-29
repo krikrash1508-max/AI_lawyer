@@ -1,6 +1,6 @@
 ---
 title: "Playbook: NDA (Poland)"
-version: 0.5.3
+version: 0.6.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -27,6 +27,8 @@ Replace with your company before a pilot (JSON field `our_company`).
 > **0.5.0:** "Our company" block (`our_company`) — ADR-0012.
 > **0.5.1:** NDA-02 legal basis fixed — choice of Polish courts in cross-border cases is KPC art. 1104, not art. 1105 (art. 1105 is choice of foreign courts); found in the NotebookLM test run (Q4). To verify against ISAP.
 > **0.5.2:** the rule texts in the JSON (`standard` / `red_flag`, also seen by NotebookLM and the Claude mode) aligned with this table and the rule-based engine: NDA-04 — 0–1 exclusions is a red flag, 2–4 is Review; NDA-05, NDA-09, NDA-10 — a missing clause is Review, not a red flag. Found in the NotebookLM test run (Q20).
+> **0.6.0:** every rule has a `heading` (EN / PL) in `app/playbooks/nda_pl.json` — the title of a new clause added under that rule in rule-based mode: NDA-01 Governing Law / Prawo właściwe, NDA-02 Dispute Resolution / Rozstrzyganie sporów, NDA-03 Duration of Confidentiality / Okres zachowania poufności, NDA-04 Exclusions from Confidential Information / Wyłączenia z Informacji Poufnych, NDA-05 Disclosure Required by Law / Ujawnienie wymagane przez prawo, NDA-06 Contractual Penalty / Kara umowna, NDA-07 Liability / Odpowiedzialność, NDA-08 Non-solicitation / Zakaz zatrudniania pracowników, NDA-09 Return or Destruction of Information / Zwrot lub zniszczenie informacji, NDA-10 Personal Data / Dane osobowe. Rules and levels unchanged.
+
 > **0.5.3:** explicit OK cases in the rule texts, after the re-run of Q20 (the notebook marked them Review): NDA-07 — no liability clause is OK (the Civil Code applies); NDA-09 — a clause without an exception for copies kept by law is OK; NDA-04 — only one exclusion is a red flag, not Review. Levels unchanged, same as the rule-based engine.
 > Machine-readable version: [`app/playbooks/nda_pl.json`](../../app/playbooks/nda_pl.json) — edit both files when changing either.
 
