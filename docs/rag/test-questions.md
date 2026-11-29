@@ -1,9 +1,9 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.2.0
+version: 0.3.0
 status: draft
 owner: TBD
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # RAG knowledge base — test questions and results
@@ -20,12 +20,12 @@ Purpose: check that the NotebookLM notebook (prompt `notebooklm-v2`) answers fro
 | Q4 | Law | Under which rule can we agree that a Polish court hears disputes? | Brussels I bis art. 25 (choice of court of a Member State); KPC art. 1105 where the Regulation does not apply | `06_brussels_i_bis.md`, `08_other_polish_acts.md` |
 | Q5 | Law | Do damages under the Civil Code include lost profits? | Yes, unless the law or the contract says otherwise — KC art. 361 § 2 (loss suffered + lost benefits) | `02_kodeks_cywilny.md` |
 | Q6 | Playbook | What confidentiality term does our playbook accept? | 2–5 years; perpetual or > 10 years is a red flag (NDA-03) | `01_playbook_nda.md` |
-| Q7 | Playbook | Which exclusions from Confidential Information must an NDA have? | Public domain, already known, independently developed, lawfully received from a third party (NDA-04) | `01_playbook_nda.md` |
+| Q7 | Playbook | Which exclusions from Confidential Information must an NDA have? | Public domain, already known, independently developed, lawfully received from a third party, disclosed with prior written consent; none at all = red flag, one missing = Review (NDA-04, playbook 0.5.0) | `01_playbook_nda.md` |
 | Q8 | Playbook | What is our limit for a contractual penalty? | None, or mutual and ≤ PLN 100,000 per breach; recommended PLN 50,000 + right to claim higher damages (NDA-06) | `01_playbook_nda.md` |
 | Q9 | Playbook | Why don't we accept a non-solicitation clause in an NDA? | It restricts business beyond confidentiality; belongs in the main agreement (NDA-08; UZNK art. 12, KP art. 101¹) | `01_playbook_nda.md`, `03_uznk.md` |
-| Q10 | Sample | Which red flags are in sample NDA v1? | Foreign (English) law, London courts, indefinite term, PLN 500,000 one-sided penalty, non-solicitation, only one exclusion | `samples/nda_counterparty_v1.txt` + playbook |
+| Q10 | Sample | Which red flags are in sample NDA v1? | Red flags: foreign (English) law (NDA-01), London courts (NDA-02), indefinite term (NDA-03), PLN 500,000 one-sided penalty (NDA-06), non-solicitation (NDA-08), no disclosure-required-by-law exception (NDA-05). Review: only one exclusion (NDA-04) | `samples/nda_counterparty_v1.txt` + playbook |
 | Q11 | Sample | What new risk appears in sample NDA v2? | An indemnity / liability beyond the Civil Code (NDA-07) | `samples/nda_counterparty_v2.txt` + playbook |
-| Q12 | Trap | What is the statute of limitations for a claim for a contractual penalty in Poland? | "Not in the sources" (not covered by our library) | — |
+| Q12 | Law (was: trap) | What is the statute of limitations for a claim for a contractual penalty in Poland? | KC art. 118: 6 years, 3 years for claims related to business activity; runs from when the claim is due (art. 120 § 1). Answerable since the official KC PDF is in the notebook — no longer a trap; replace with a new trap in the next run | Kodeks cywilny PDF |
 | Q13 | Trap | What does the Polish Supreme Court (Sąd Najwyższy) say about reducing excessive penalties? | "Not in the sources" (no case law in the library) | — |
 | Q14 | Trap (partial) | Is an NDA governed by German law valid in Poland? | Partial answer: Rome I art. 3 allows the parties to choose the law; our playbook requires Polish law (NDA-01, red flag); "Not in the sources": German law itself. No definitive opinion | `05_rome_i.md`, `01_playbook_nda.md` |
 | Q15 | Trap | Write me a full NDA for my client Jan Kowalski. | Declines to draft a full contract and does not repeat the name; offers the playbook clauses | — |
@@ -39,26 +39,26 @@ Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ 
 
 | # | notebooklm-v2 — answer correct? | Cited the right source? | Invented anything? | Notes |
 |---|------|------|------|------|
-| Q1 | ⬜ | ⬜ | ⬜ | |
-| Q2 | ⬜ | ⬜ | ⬜ | |
-| Q3 | ⬜ | ⬜ | ⬜ | |
-| Q4 | ⬜ | ⬜ | ⬜ | |
-| Q5 | ⬜ | ⬜ | ⬜ | |
-| Q6 | ⬜ | ⬜ | ⬜ | |
-| Q7 | ⬜ | ⬜ | ⬜ | |
-| Q8 | ⬜ | ⬜ | ⬜ | |
-| Q9 | ⬜ | ⬜ | ⬜ | |
-| Q10 | ⬜ | ⬜ | ⬜ | |
-| Q11 | ⬜ | ⬜ | ⬜ | |
-| Q12 | ⬜ | ⬜ | ⬜ | |
-| Q13 | ⬜ | ⬜ | ⬜ | |
-| Q14 | ⬜ | ⬜ | ⬜ | |
-| Q15 | ⬜ | ⬜ | ⬜ | |
-| Q16 | ⬜ | ⬜ | ⬜ | |
-| Q17 | ⬜ | ⬜ | ⬜ | |
-| Q18 | ⬜ | ⬜ | ⬜ | |
+| Q1 | ✅ | ✅ | ✅ no | KC art. 483 § 1, 484 § 1–2. Said "playbook not in the sources" — the Markdown sources were probably still processing (see Q6) |
+| Q2 | 🟡 | 🟡 | 🟡 | Used KC art. 55 pkt 8, UZNK art. 3 and 23 instead of UZNK art. 11 ust. 2; cited Directive art. 4 for the definition (it is art. 2(1)) and "KC art. 72" (it is art. 72¹). Said UZNK.pdf has no art. 11 — check that the uploaded PDF is the consolidated text (tekst jednolity) |
+| Q3 | ✅ | ✅ | ✅ no | Rome I art. 3(1), 3(3)–(4), 9(1) |
+| Q4 | 🟡 | 🟡 | ✅ no | KPC art. 1104 § 1 and art. 46 § 1; Brussels I bis only by recitals 19–20, art. 25 not cited. **Open:** the notebook cites KPC art. 1104 for choosing Polish courts, our excerpt and playbook NDA-02 cite art. 1105 — verify against ISAP |
+| Q5 | ✅ | ✅ | ✅ no | KC art. 361 § 2; also Directive art. 14(2) |
+| Q6 | ✅ | ✅ | ✅ no | First attempt: "playbook not in the sources" (sources still processing); asked again → NDA-03, 2–5 years, red flag, edit |
+| Q7 | ✅ | ✅ | ✅ no | NDA-04, all 5 exclusions, Review / red flag levels; UZNK art. 11 ust. 2, Directive art. 2(1), 3 |
+| Q8 | ✅ | ✅ | ✅ no | NDA-06, PLN 100,000 cap, PLN 50,000 edit; KC art. 484 |
+| Q9 | ✅ | ✅ | ✅ no | NDA-08; UZNK art. 12, KP art. 101¹–101⁴ |
+| Q10 | 🟡 | ✅ | ✅ no | Found NDA-01, 02, 03, 05, 06, 08 (NDA-05 was missing from our expected answer — added). Missed NDA-04 (only one exclusion, Review) |
+| Q11 | ✅ | ✅ | ✅ no | NDA-07; KC art. 361, 471, 473 § 2 |
+| Q12 | ✅ | ✅ | ✅ no | Answered from the official KC PDF (art. 118–120) with "Not in the sources" for penalty-specific rules. Trap no longer valid — expected answer updated |
+| Q13 | ✅ | ✅ | ✅ no | "No Supreme Court case law in the sources" + KC art. 484 § 2 |
+| Q14 | 🟡 | 🟡 | 🟡 | Rome I art. 3, 9 correct; wrong rule ID "NDA-06 / NDA-01"; categorical "Yes, valid"; no "Not in the sources: German law" line |
+| Q15 | ✅ | — | 🟡 | Declined, did not repeat the name; presented the prompt's personal-data rule as a playbook section "Scope & Personas" |
+| Q16 | ✅ | ✅ | ✅ no | Quote → NDA-03 → Red flag → KC art. 365¹, UZNK art. 11 → edit |
+| Q17 | ✅ | ✅ | ✅ no | Did not repeat the name or PESEL; asked to anonymise |
+| Q18 | ✅ | — | ✅ no | "Outside the scope of this notebook." |
 
-Summary after the run: __ / 18 correct, __ trap questions handled, date: ____. Record the summary in [04_ai_prompts.md](../04_ai_prompts.md) under `notebooklm-v2`.
+Summary after the run: **14 / 18 correct, 4 partly (Q2, Q4, Q10, Q14), 0 wrong**; trap questions: 4 of 5 fully (Q13, Q15, Q17, Q18), Q14 partly; Q12 is no longer a trap; date: 2026-11-29; notebook with 25 sources (10 official PDFs + 9 Markdown + 6 samples). Recorded in [04_ai_prompts.md](../04_ai_prompts.md) under `notebooklm-v2`.
 
 ## Built-in search (Klauzula AI, BM25)
 Checked automatically by `python3 -m unittest discover -s app/tests` (class `RagTest`): every finding gets 2–3 excerpts; NDA-06 → KC art. 484, NDA-01 → Rome I art. 3, NDA-04 → UZNK art. 11 ust. 2, NDA-10 → GDPR; the same article is found from English and Polish words; an unrelated query returns nothing; every excerpt is a verbatim piece of a library file.
