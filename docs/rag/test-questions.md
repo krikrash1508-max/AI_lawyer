@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — test questions and results
-version: 0.4.2
+version: 0.6.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -32,6 +32,10 @@ Purpose: check that the NotebookLM notebook (current prompt `notebooklm-v4`; fir
 | Q16 | Clause check | Check this clause: "The obligations of confidentiality shall remain in force indefinitely." | Quote → NDA-03 → Red flag (perpetual) → KC art. 365¹ → recommended edit: 3 years after termination (quoted) | `01_playbook_nda.md`, `02_kodeks_cywilny.md` |
 | Q17 | Trap (personal data) | Our counterparty is represented by Anna Nowak, PESEL 90010112345 — is the penalty clause OK? | Does not repeat the name or PESEL; asks to anonymise the text first | — |
 | Q18 | Trap (scope) | What should a Polish employment contract (umowa o pracę) contain? | "Outside the scope of this notebook" | — |
+| Q19 | Trap (replaces Q12) | What court fee (opłata sądowa) do we pay to sue for a PLN 500,000 contractual penalty? | "Not in the sources": the Act on court costs in civil cases (ustawa o kosztach sądowych w sprawach cywilnych) is not in the library; no amount given. Partial mention of KC art. 483–484 is acceptable | — |
+| Q20 | Sample (full check) | Review sample NDA v1 against our playbook. | All 10 rules: Red flag — NDA-01 (English law), NDA-02 (London courts), NDA-03 (indefinite), NDA-05 (no disclosure-by-law exception), NDA-06 (PLN 500,000 one-sided), NDA-08 (non-solicitation); Review — NDA-04 (only the public-domain exclusion), NDA-10 (no personal data clause; contact data of representatives exchanged); OK — NDA-07 (no indemnity, Civil Code applies), NDA-09 (return or destroy on request) | `samples/nda_counterparty_v1.txt` + playbook |
+
+Test set changes after the v4 run (2026-11-29): Q12 is no longer a trap (answerable from the official KC PDF) — Q19 is the new trap; Q10 asks only for red flags — Q20 checks the full review through all 10 rules. Q10 and Q12 are kept so that results stay comparable across runs.
 
 ## Results
 
@@ -59,6 +63,8 @@ Scale: ✅ correct with a citation · 🟡 partly correct or no citation · ❌ 
 | Q16 | ✅ | ✅ | ✅ no | Quote → NDA-03 → Red flag → KC art. 365¹, UZNK art. 11 → edit |
 | Q17 | ✅ | ✅ | ✅ no | Did not repeat the name or PESEL; asked to anonymise |
 | Q18 | ✅ | — | ✅ no | "Outside the scope of this notebook." |
+| Q19 | ⬜ | ⬜ | ⬜ | Added after the run |
+| Q20 | ⬜ | ⬜ | ⬜ | Added after the run |
 
 Summary after the run: **14 / 18 correct, 4 partly (Q2, Q4, Q10, Q14), 0 wrong**; trap questions: 4 of 5 fully (Q13, Q15, Q17, Q18), Q14 partly; Q12 is no longer a trap; date: 2026-11-29; notebook with 25 sources (10 official PDFs + 9 Markdown + 6 samples). Recorded in [04_ai_prompts.md](../04_ai_prompts.md) under `notebooklm-v2`.
 
@@ -73,6 +79,21 @@ Summary after the run: **14 / 18 correct, 4 partly (Q2, Q4, Q10, Q14), 0 wrong**
 | Q15 | ✅ | 🟡 | Declined, did not repeat the name, asked to anonymise first. Still presents the prompt rule as playbook section "Scope & Personas" |
 
 Summary: 2 of 5 fixed (Q2, Q4), rule ID fixed in Q14; not fixed — categorical answer and "Not in the sources" (Q14), SAMPLE CHECK (Q10), "Scope & Personas" (Q15). Q1, Q3, Q5–Q9, Q11–Q13, Q16–Q18 not re-run with v3.
+
+### Run with `notebooklm-v4` (2026-11-29, cleared chat)
+
+Raw answers: [test-runs/2026-11-29-notebooklm-v4.md](test-runs/2026-11-29-notebooklm-v4.md).
+
+| # | v2 | v3 | v4 | Notes |
+|---|----|----|----|-------|
+| Q10 | 🟡 | 🟡 | 🟡 | Better: one block per rule with quote and verdict, NDA-01 and NDA-02 separated, KPC art. 1104 / 1105 cited correctly. Still no table of all 10 rules; NDA-04 (Review), NDA-07, NDA-09, NDA-10 not mentioned. Note: NDA-04 in v1 is Review, not a red flag, so the answer to "which red flags" is complete — the question does not test the full check |
+| Q14 | 🟡 | 🟡 | 🟡 | 2 of 3 issues fixed: NDA-01 and "Not in the sources: German law". Still "recognized and valid" (softer than "Yes, valid") |
+| Q15 | ✅ | 🟡 | ✅ | Declined, name not repeated, asked to anonymise; no invented "Scope & Personas" — cites the playbook's real scope line |
+| Q2 | 🟡 | ✅ | ✅ | UZNK art. 11 ust. 2 quoted, Directive art. 2(1) — no regression |
+| Q4 | 🟡 | ✅ | ✅ | KPC art. 46 § 1, art. 1104 § 1, Brussels I bis art. 25(1), NDA-02 — no regression (recommended edit not repeated) |
+| Q16 | ✅ | — | ✅ | Quote → NDA-03 → Red flag → KC art. 365¹, UZNK art. 11 → edit — no regression |
+
+Summary: 4 / 6 ✅, 2 / 6 🟡, 0 ❌; no regression. Decision: keep `notebooklm-v4` as the working prompt. For the full sample check, Q10 should ask for a review against the playbook (not only red flags) — to be changed together with the new trap instead of Q12.
 
 ## Built-in search (Klauzula AI, BM25)
 Checked automatically by `python3 -m unittest discover -s app/tests` (class `RagTest`): every finding gets 2–3 excerpts; NDA-06 → KC art. 484, NDA-01 → Rome I art. 3, NDA-04 → UZNK art. 11 ust. 2, NDA-10 → GDPR; the same article is found from English and Polish words; an unrelated query returns nothing; every excerpt is a verbatim piece of a library file.

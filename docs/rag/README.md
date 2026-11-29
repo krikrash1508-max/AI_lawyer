@@ -1,6 +1,6 @@
 ---
 title: RAG knowledge base — NotebookLM guide
-version: 0.1.5
+version: 0.1.6
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -55,7 +55,7 @@ Rules: **only anonymised or public material** goes to NotebookLM (Google). Never
 4. If the field is too short, paste ROLE and RULES first; CLAUSE CHECK and ANSWER FORMAT are the next most important parts.
 
 ### Step 5. Test it
-1. Ask the questions from [test-questions.md](test-questions.md) one by one (Q1–Q18).
+1. Ask the questions from [test-questions.md](test-questions.md) one by one (Q1–Q20).
 2. For each answer note: correct / partly / wrong, and whether it cited a source. Fill in the results table there.
 3. "Trap" questions must get the answer "not in the sources" — if NotebookLM invents an answer, note it.
 

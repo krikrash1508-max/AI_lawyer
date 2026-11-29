@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.8.0
+version: 0.8.2
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -243,7 +243,11 @@ Skip empty sections. Answer in the language of the question. Be brief.
 --- end ---
 ```
 
-- **Result on the test set:** ⬜ not run — clear the chat history, paste v4, ask Q10, Q14, Q15 (v3 weak spots) and Q2, Q4, Q16 (check that nothing broke); record the score here.
+- **Result on the test set (2026-11-29, cleared chat, Q10, Q14, Q15 + regression Q2, Q4, Q16):** **4 / 6 ✅, 2 / 6 🟡, 0 ❌, no regression** — details in [test-questions.md](rag/test-questions.md), raw answers in [rag/test-runs/2026-11-29-notebooklm-v4.md](rag/test-runs/2026-11-29-notebooklm-v4.md).
+  - Fixed: Q15 (no invented playbook section), Q14 rule ID and "Not in the sources" line.
+  - Better but 🟡: Q10 — one block per rule with verdicts, but no table of all 10 rules; Q14 — "recognized and valid" (softer, still a conclusion).
+  - The examples worked better than prohibitions: v4 fixed what v3 did not.
+- **Decision:** v4 is the working prompt; no v5 for now. Q10 tests only red flags — new Q20 (full review of sample v1) and new trap Q19 (court fee, replaces Q12) added to the test set; next run: Q19, Q20 with v4.
 
 ## Built-in source search (no LLM)
 Klauzula AI attaches 2–3 verbatim excerpts to each finding with BM25 keyword search over the same library (`app/engine/rag.py`). It has no prompt and generates nothing (NFR-008). Query per finding = playbook rule topic + bilingual keywords (`keywords.en` / `keywords.pl` in `app/playbooks/nda_pl.json`) + `legal_basis`. Quality is checked by the `RagTest` autotests.
