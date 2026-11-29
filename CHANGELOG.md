@@ -33,6 +33,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 - Upload errors are specific: "Not a valid .docx file.", "The file has no text.", "The file is larger than 5 MB.".
 
 ### Fixed
+- Contract with track changes: a new clause (e.g. "8. Duration of Confidentiality") was added at the very end of the file — after the signatures and company stamps — and as plain text. It now goes after the last clause, before the signature block ("IN WITNESS WHEREOF", "Signed for and on behalf of", "Podpisy" …), and its heading takes the style of the contract's clause headings (e.g. "Heading 1"). `app/engine/redline.py`, `docx_track.py`, `parser.is_heading`; FR-025 clarified (`docs/01_requirements.md` → 0.9.1); autotest — 46 in total.
 - An observation "gap left in the template" is no longer repeated for a clause that a finding already edits (e.g. "[Austria]" in the governing-law clause under NDA-01) — `app/engine/observations.py`; autotest — 41 in total.
 
 ## [0.7.0] — 2026-11-29

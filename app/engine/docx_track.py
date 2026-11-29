@@ -19,6 +19,8 @@ from datetime import datetime, timezone
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
 
+from . import parser
+
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 
@@ -193,10 +195,18 @@ class _Doc:
         rpr = rpr_from.find(q("rPr")) if rpr_from is not None else None
 
         if new.startswith("\n"):  # new paragraphs after this one (a new clause)
-            ppr = p.find(q("pPr"))
+            # A heading line looks like the nearest clause heading above (e.g. "Heading 1"), other lines like
+            # this paragraph (the clause text).
+            text_of = lambda para_: "".join(t.text or "" for t, _, _ in para_["nodes"])  # noqa: E731
+            idx = paras.index(para)
+            heading = next((paras[j]["p"] for j in range(idx, -1, -1) if parser.is_heading(text_of(paras[j]))), None)
             container = self.parent[p]
             at = list(container).index(p) + 1
             for line in new.strip("\n").split("\n"):
+                tpl = heading if heading is not None and parser.is_heading(line) else p
+                ppr = tpl.find(q("pPr"))
+                first_run = tpl.find(".//" + q("r"))
+                rpr = first_run.find(q("rPr")) if first_run is not None else None
                 np_ = ET.Element(q("p"))
                 if ppr is not None:
                     nppr = copy.deepcopy(ppr)
