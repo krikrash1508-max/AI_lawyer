@@ -105,6 +105,11 @@ mark.pii { background: var(--stamp-soft); color: var(--stamp); font: .8rem var(-
 .finding .std { font-size: .8rem; color: var(--muted); }
 .finding textarea { font-size: .85rem; }
 .finding .decide { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+/* NotebookLM: link-buttons; the card one sits after Copy, set apart from the decision buttons */
+a.btn { text-decoration: none; display: inline-block; }
+a.btn[hidden] { display: none; }
+.finding .ask-nb { margin-left: auto; color: var(--stamp); border-color: var(--stamp-soft); }
+.pb-head .nb-open { margin-bottom: 12px; }
 .finding.accepted { box-shadow: inset 0 0 0 1px var(--ok); }
 .finding.rejected { opacity: .7; }
 .decision { font-size: .8rem; font-weight: 500; }

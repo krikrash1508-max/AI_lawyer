@@ -1,6 +1,6 @@
 ---
 title: Architecture and process
-version: 0.12.1
+version: 0.13.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -147,7 +147,7 @@ Only the anonymised library goes to NotebookLM (Google); the contract under revi
 
 | Method | Path | Input | Output |
 |--------|------|-------|--------|
-| GET | `/api/status` | — | whether Claude mode is available, model, daily Claude limit per visitor |
+| GET | `/api/status` | — | whether Claude mode is available, model, daily Claude limit per visitor, `notebooklm_url` (shared notebook; empty → NotebookLM buttons hidden) |
 | GET | `/api/playbook` | — | playbook JSON with `legal_basis` |
 | GET | `/api/samples` | — | anonymised NDA samples |
 | POST | `/api/parse` | `file_b64` + `filename` | `filename`, `chars`, `clauses` (count only; no masking, no LLM, nothing stored — [ADR-0013](decisions/0013-multi-file-upload-explicit-start.md)); 400 with a reason |
@@ -168,6 +168,7 @@ Only the anonymised library goes to NotebookLM (Google); the contract under revi
 | Updates | — | Automatic on every `git push` to `main` |
 | Health check | — | `GET /api/status` |
 | Claude mode | Optional (key) | Ready (ADR-0010): `pip install -r requirements.txt` at build; on when `ANTHROPIC_API_KEY` is set in the Render dashboard (secret, not in git). Up to 15 Claude reviews per visitor (IP) per day (`AI_LAWYER_CLAUDE_DAILY_LIMIT`, `app/engine/limits.py`), then the rule-based check with a note |
+| NotebookLM link | Optional | `NOTEBOOKLM_URL` in `render.yaml` (public link, not a secret; https only) → `/api/status` → "Ask NotebookLM ↗" on Red flag / Review cards (copies a question without contract text, opens the notebook) and "Open NotebookLM ↗" (FR-026) |
 | Data | Nothing stored | Nothing stored; Render keeps only access logs |
 | Source library | `docs/rag/sources/` read from the repository | The same: Render deploys the whole repository, so `docs/rag/sources/` is on the server; if the folder is missing, findings simply have no sources |
 

@@ -5,7 +5,8 @@
       "name": "klauzula",
       "runtimeExecutable": "python3",
       "runtimeArgs": ["app/server.py"],
-      "port": 8000
+      "port": 8000,
+      "env": { "NOTEBOOKLM_URL": "https://notebook.google.com/notebook/431316be-ab79-40d9-bef7-6554552f12c7" }
     }
   ]
 }
