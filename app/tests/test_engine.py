@@ -491,6 +491,17 @@ class PromptV4Test(unittest.TestCase):
         self.assertIn("## Observations outside the playbook", md)
         self.assertIn("§ 6: The term of the Agreement is blank", md)
 
+    def test_gap_in_edited_clause_is_not_repeated(self):
+        """Demo run 2026-11-29: "[Austria]" in § 7 showed up as a gap although NDA-01 already amends § 7."""
+        contract = self.CONTRACT.replace("The laws of England", "The laws of [Austria]")
+        obs = engine.review(contract, use_claude=True)["observations"]
+        self.assertEqual([o["clause_ref"] for o in obs], ["6"])  # § 7 is covered by the NDA-01 edit
+        from engine import observations
+        server = observations.blanks(parser.split_clauses(contract))
+        self.assertEqual([o["clause_ref"] for o in server], ["6", "7"])
+        ok_only = [{"clause_ref": "7", "level": "ok", "suggested_edit": ""}]
+        self.assertEqual([o["clause_ref"] for o in observations.merge(server, [], ok_only)], ["6", "7"])
+
     def test_filled_blank_is_not_an_observation(self):
         model = llm._call_model
         llm._call_model = lambda system, contract: dict(model(system, contract), observations=[], findings=[
