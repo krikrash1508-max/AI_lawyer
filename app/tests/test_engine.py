@@ -490,6 +490,10 @@ class PromptV4Test(unittest.TestCase):
         md = report.to_markdown(r, {}, "")
         self.assertIn("## Observations outside the playbook", md)
         self.assertIn("§ 6: The term of the Agreement is blank", md)
+        # The lawyer edits the observation's text in place and accepts it → it goes to the counterparty.
+        md = report.to_markdown(r, {"OBS-1": {"decision": "accepted", "edit": "for a period of 3 years"}}, "edits")
+        self.assertIn("Lawyer's wording: for a period of 3 years", md)
+        self.assertIn("- Outside the playbook (§ 6): for a period of 3 years", md)
 
     def test_gap_in_edited_clause_is_not_repeated(self):
         """Demo run 2026-11-29: "[Austria]" in § 7 showed up as a gap although NDA-01 already amends § 7."""

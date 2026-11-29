@@ -18,6 +18,10 @@ VERDICT_LABEL = {
 def to_markdown(review, decisions, verdict=""):
     accepted = [f for f in review["findings"]
                 if f["level"] != "ok" and decisions.get(f["rule_id"], {}).get("decision") == "accepted"]
+    # Observations the lawyer edited in place are keyed "OBS-<n>" (1-based, in the order shown).
+    obs_edits = [(o, "OBS-{}".format(i)) for i, o in enumerate(review.get("observations") or [], 1)]
+    accepted_obs = [(o, k) for o, k in obs_edits
+                    if decisions.get(k, {}).get("decision") == "accepted" and decisions[k].get("edit", "").strip()]
     lines = [
         "# Contract review report — {}".format(review.get("filename") or "contract"),
         "",
@@ -35,10 +39,13 @@ def to_markdown(review, decisions, verdict=""):
         "",
     ]
     if review.get("observations"):
-        lines += ["## Observations outside the playbook (for the lawyer, not edited)", ""]
-        for o in review["observations"]:
+        lines += ["## Observations outside the playbook (for the lawyer)", ""]
+        for o, key in obs_edits:
             where = "§ " + o["clause_ref"] if o.get("clause_ref") else "whole contract"
             lines.append("- {}: {}{}".format(where, o["note"], ' — "{}"'.format(o["quote"]) if o.get("quote") else ""))
+            d = decisions.get(key, {})
+            if d.get("decision") == "accepted":
+                lines.append("  Lawyer's wording: {}".format(d.get("edit") or o.get("quote") or ""))
         lines.append("")
     if review.get("risk_changes"):
         lines += ["## Since the previous round", ""]
@@ -47,13 +54,16 @@ def to_markdown(review, decisions, verdict=""):
                 "New risk" if x["direction"] == "new_risk" else "Improved", x["topic"],
                 LEVEL_LABEL[x["before"]], LEVEL_LABEL[x["after"]]))
         lines.append("")
-    if verdict == "edits" and accepted:
+    if verdict == "edits" and (accepted or accepted_obs):
         lines += ["## Edits to send to the counterparty", ""]
         for f in accepted:
             where = "§ " + f["clause_ref"] if f.get("clause_ref") else "new clause"
             lines += ["- {} ({}): {}".format(f["topic"], where, decisions[f["rule_id"]].get("edit") or f["suggested_edit"])]
             if f.get("note_for_counterparty"):
                 lines += ["  Why: " + f["note_for_counterparty"]]
+        for o, k in accepted_obs:
+            where = "§ " + o["clause_ref"] if o.get("clause_ref") else "whole contract"
+            lines += ["- Outside the playbook ({}): {}".format(where, decisions[k]["edit"])]
         lines.append("")
     lines += [
         "| # | Topic | Result | Clause | Decision |",

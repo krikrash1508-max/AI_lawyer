@@ -1,6 +1,6 @@
 ---
 title: Requirements and specification v0.2
-version: 0.6.0
+version: 0.7.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -46,7 +46,7 @@ Process: TO-BE from [03_architecture.md](03_architecture.md), section 2. v0.2 sc
 | FR-019 | RAG knowledge base in NotebookLM over the same library, shared by link; prompt `notebooklm-v4`; 20 test questions | F3 | Must (course assignment) | 🟡 guide and sources ready; the notebook is created by hand ([rag/README.md](rag/README.md)) |
 | FR-008 | The edit is editable; Accept / Reject / Copy buttons | F4 | Must | ✅ |
 | FR-023 | In Claude mode the edit is drafted over the counterparty's own sentence (minimum change, **only the contract's own defined terms** — an edit with a term the contract does not use is flagged), with an edit type (fill in / amend / add clause / delete) and a one-sentence note for the counterparty; the server flags edits outside the playbook's numbers (NDA-03 2–5 years, NDA-06 ≤ PLN 100,000) or with a blank. Rule-based mode shows the playbook wording, labelled as such (prompt-v3 → v4, [04_ai_prompts.md](04_ai_prompts.md)) | F4 | Should | 🟡 implemented; not run on the test set |
-| FR-024 | Observations outside the playbook: gaps left in the template that no rule is about (term of the Agreement, Purpose, dates, `[●]`, `_____`) and, in Claude mode, other points (missing annexes, inconsistent names) are listed for the lawyer without a level or an edit; such gaps are never filled by the Product. A rule deals only with its own subject (e.g. NDA-03 — survival of confidentiality, not the Agreement's term) (prompt-v4) | F3 | Must | ✅ gaps — both modes; other points — Claude mode, not run on the test set |
+| FR-024 | Observations outside the playbook: gaps left in the template that no rule is about (term of the Agreement, Purpose, dates, `[●]`, `_____`) and, in Claude mode, other points (missing annexes, inconsistent names) are listed for the lawyer without a level and without an edit from the Product; such gaps are never filled by the Product. The lawyer can edit the quoted text right in the observation card and accept it — the wording then goes into "Edits to send to the counterparty" in the report. A rule deals only with its own subject (e.g. NDA-03 — survival of confidentiality, not the Agreement's term) (prompt-v4) | F3 | Must | ✅ gaps — both modes; other points — Claude mode, not run on the test set |
 | FR-015 | "Any red flags?" decision block: number of red flags, accepted edits and flags without an edit; two buttons — "ready for signing" / "send edits to the counterparty". The Product does not decide on its own | F4 | Must | ✅ |
 | FR-011 | Report export: lawyer's decision, summary, legal provisions, decision table; with "send edits" — an "Edits to send to the counterparty" section for the business. Word (.doc), Markdown | F4 | Must | ✅ |
 | FR-012 | Export edits as track changes in .docx | F4 | Should | ⬜ |

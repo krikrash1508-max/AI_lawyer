@@ -186,8 +186,12 @@ table.pb { border-collapse: collapse; width: 100%; font-size: .88rem; }
 .obs { border: 1px dashed var(--line); border-radius: var(--radius); background: var(--sheet); padding: 12px 14px; margin-bottom: 12px; }
 .obs ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .obs li { padding: 8px 10px; border-left: 3px solid var(--muted); background: var(--paper); border-radius: 0 var(--radius) var(--radius) 0; }
-.obs li[data-ref] { cursor: pointer; }
-.obs li[data-ref]:hover, .obs li[data-ref]:focus-visible { border-left-color: var(--stamp); }
+.obs li[data-ref] .meta { cursor: pointer; }
+.obs li[data-ref]:hover, .obs li:focus-within { border-left-color: var(--stamp); }
+.obs li.accepted { border-left-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+.obs textarea { font-size: .85rem; margin: 4px 0 6px; }
+.obs label.std { display: block; margin-top: 6px; font-size: .75rem; }
+.obs .decide { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .obs .meta { font: .75rem var(--font-mono); color: var(--muted); }
 .obs blockquote { margin: 4px 0; font-family: var(--font-doc); font-style: italic; }
-.obs p { margin: 0; font-size: .9rem; }
+.obs p { margin: 4px 0 0; font-size: .9rem; }

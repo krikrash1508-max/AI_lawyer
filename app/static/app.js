@@ -185,23 +185,53 @@ function renderReview() {
   $("#findings").innerHTML = observationsBlock(r.observations) + open.map(findingCard).join("") +
     (ok.length ? `<details class="ok-group"><summary>${ok.length} rules met the playbook</summary>${ok.map(findingCard).join("")}</details>` : "");
   bindFindings();
-  document.querySelectorAll(".obs li[data-ref]").forEach((li) => {
-    li.addEventListener("click", () => highlightClause(li.dataset.ref));
-    li.addEventListener("keydown", (e) => { if (e.key === "Enter") highlightClause(li.dataset.ref); });
-  });
+  bindObservations();
   renderDecision();
 }
 
-// prompt-v4: points outside the playbook (gaps left in the template, etc.) — for the lawyer, no level, no edit
+// prompt-v4: points outside the playbook (gaps left in the template, etc.) — no level; the lawyer can edit the text
+// right in the card. Decisions are keyed "OBS-<n>" and go into the report like the findings' edits.
+const obsKey = (i) => `OBS-${i + 1}`;
 function observationsBlock(obs) {
   if (!obs || !obs.length) return "";
   return `<div class="obs">
     <div class="eyebrow">Observations outside the playbook · ${obs.length}</div>
-    <p class="hint">Not checked against a rule and not edited — decide yourself before signing.</p>
-    <ul>${obs.map((o) => `<li ${o.clause_ref ? `data-ref="${esc(o.clause_ref)}" tabindex="0"` : ""}>
-      <span class="meta">${o.clause_ref ? `§ ${esc(o.clause_ref)}` : "whole contract"}</span>
-      ${o.quote ? `<blockquote>${highlightPII(o.quote)}</blockquote>` : ""}
-      <p>${esc(o.note)}</p></li>`).join("")}</ul></div>`;
+    <p class="hint">Not checked against a rule — edit the text yourself if needed, or leave it as it is.</p>
+    <ul>${obs.map((o, i) => `<li data-obs="${obsKey(i)}" ${o.clause_ref ? `data-ref="${esc(o.clause_ref)}"` : ""}>
+      <span class="meta" ${o.clause_ref ? 'tabindex="0" title="Show in the contract"' : ""}>${o.clause_ref ? `§ ${esc(o.clause_ref)}` : "whole contract"}</span>
+      <p>${esc(o.note)}</p>
+      <label class="std" for="edit-${obsKey(i)}">${o.quote ? "Contract text (editable)" : "Your wording (editable)"}</label>
+      <textarea id="edit-${obsKey(i)}" rows="${Math.min(8, 2 + Math.ceil((o.quote || "").length / 90))}" placeholder="Type the wording to send…">${esc(o.quote || "")}</textarea>
+      <div class="decide">
+        <button class="btn" data-act="accepted">Accept edit</button>
+        <button class="btn" data-act="copy">Copy</button>
+        <span class="decision"></span>
+      </div></li>`).join("")}</ul></div>`;
+}
+
+function bindObservations() {
+  document.querySelectorAll(".obs li[data-obs]").forEach((li) => {
+    const key = li.dataset.obs, ta = li.querySelector("textarea"), meta = li.querySelector(".meta");
+    if (li.dataset.ref) {
+      meta.addEventListener("click", () => highlightClause(li.dataset.ref));
+      meta.addEventListener("keydown", (e) => { if (e.key === "Enter") highlightClause(li.dataset.ref); });
+      ta.addEventListener("focus", () => highlightClause(li.dataset.ref));
+    }
+    // A change after "Accept" keeps the accepted text in sync.
+    ta.addEventListener("input", () => { if (decisions[key]) decisions[key].edit = ta.value; });
+    li.querySelectorAll("[data-act]").forEach((btn) => btn.addEventListener("click", async () => {
+      if (btn.dataset.act === "copy") {
+        try { await navigator.clipboard.writeText(ta.value); btn.textContent = "Copied"; } catch { ta.select(); }
+        return;
+      }
+      const on = decisions[key]?.decision !== "accepted";
+      if (on) decisions[key] = { decision: "accepted", edit: ta.value }; else delete decisions[key];
+      li.classList.toggle("accepted", on);
+      btn.textContent = on ? "Undo" : "Accept edit";
+      li.querySelector(".decision").textContent = on ? "Edit accepted" : "";
+      renderDecision();
+    }));
+  });
 }
 
 function highlightClause(ref) {
