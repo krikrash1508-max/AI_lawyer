@@ -7,12 +7,17 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Prompt **`prompt-v3`** (`skills/nda-review/SKILL.md`, `docs/04_ai_prompts.md` → 0.9.0): edits drafted over the counterparty's own sentence like a lawyer's markup, not copied from the playbook; new fields `edit_type` and `note_for_counterparty`; 3 new fictional examples (blank, one-sided penalty, missing Polish GDPR clause). Not run on the test set yet (no API key locally).
+- Server-side check of model edits (`edit_warning`, `app/engine/llm.py`): NDA-03 outside 2–5 years, NDA-06 above PLN 100,000, blanks left in the edit. Shown on the card (⚠) and in the report ("Check:").
+- Card and report: edit type label ("Fill in the blank / Amend … · drafted by Claude" or "Playbook wording"), "Note for the counterparty"; the note goes into "Edits to send to the counterparty". `docs/01_requirements.md` → 0.5.1: FR-023.
+- 5 autotests for prompt-v3 with a fake model — 35 in total.
 - ADR-0013 (accepted): **contract and annexes in one upload, analysis only on a button.** Several files are reviewed as one contract in one round; separate-contracts batch mode rejected.
 - Upload of **several files at once** (up to 10, 5 MB in total) with a status per file: *Checking* → *Uploaded · N clauses* / *Error: reason*; a file can be removed or made the main contract. Same for a new version (round 2+). `app/static/index.html`, `app.js`, `app.css`.
 - **"Start analysis" button**: the review starts only on the lawyer's click; inactive while a file is being checked or none is uploaded; files with errors are skipped.
 - `POST /api/parse`: checks one file (read + split into clauses) and returns only counts; no masking, no LLM, nothing stored.
 - `POST /api/review` accepts `files[]`; all files are masked together, annex clauses get refs `A<n>.x` and every clause carries `file`; the contract sheet shows "Main contract / Annex N" dividers.
 - 2 autotests (annex prefixes and shared masking; `/api/parse` and `files[]` over HTTP) — 30 in total.
+- Observation on the public demo, NDA-03 in Claude mode (`docs/04_ai_prompts.md` → 0.8.6): Claude found a blank term in § 6 "Term & Enurement" that the rule-based engine misses, rated it Review and reused the playbook fallback wording; topic, legal basis and sources come from the server. Candidate for prompt-v3: say "fill in the blank" for template gaps.
 - Docs: `01_requirements.md` → 0.5.0 (FR-021, FR-022; FR-001 clarified), `02_user_stories.md` → 0.4.0 (US-011), `03_architecture.md` → 0.9.0 (data flow, API), `08_design.md` → 0.4.0 (Upload and Round 2 screens).
 
 ### Changed

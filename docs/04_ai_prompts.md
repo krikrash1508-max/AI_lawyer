@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.8.5
+version: 0.9.0
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -38,12 +38,46 @@ The reference was compiled by the team from playbook 0.4.0, **not by a lawyer** 
 
 ## Prompt versions
 
-### prompt-v2 — 2026-11-28
+### prompt-v3 — 2026-11-29 (current)
+- **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md) + playbook 0.5.3 in the `<playbook>` tag. Model unchanged: `claude-sonnet-5-5`, effort `low` (ADR-0010).
+- **What changed (vs v2):** edits are drafted **like a lawyer marking up the counterparty's draft**, not copied from the playbook.
+  - New section "How to draft an edit": the playbook `standard` is the target, the counterparty's sentence is the starting point; change the minimum, keep their defined terms, structure and numbering; `suggested_edit` replaces exactly the quoted sentence(s); no blanks or bracket options.
+  - Playbook `suggested_edit` is described as a fallback template — reused only for a missing clause or when the original cannot be saved.
+  - New output fields: `edit_type` (`fill_blank` / `amend` / `add_clause` / `delete` / `none`) and `note_for_counterparty` (one polite sentence for the business to send with the edit).
+  - Value choice: what the counterparty is most likely to accept within the standard (middle of a range, below a cap).
+  - The single example that equalled the playbook clause was replaced with 3 fictional examples: blank in a template (NDA-03, `fill_blank`), one-sided penalty (NDA-06, `amend`), missing GDPR clause in Polish (NDA-10, `add_clause`).
+- **Server-side guard** (`edit_warning` in `app/engine/llm.py`): NDA-03 edit outside 2–5 years, NDA-06 penalty above PLN 100,000, or a blank left in any edit → a "⚠" line on the card and "Check:" in the report. The model never has the last word on numbers.
+- **Interface and report:** card label shows the edit type and "drafted by Claude" (rule-based mode: "Playbook wording"); "Note for the counterparty" under the edit; the report's "Edits to send" list carries the note.
+- **Why:** observation of 2026-11-29 (NDA-03 below): with v2 the model reused the playbook wording instead of completing the counterparty's clause.
+- **Result on the test set:** ⬜ not run (no API key in the development environment). 5 autotests with a fake model (schema, guard, report, no playbook clause inside the prompt) — 35 in total.
+- **How to evaluate v2 vs v3** (per finding with an edit, on the 5 samples + a sample with a blank term): ① keeps the contract's defined terms; ② changes only the quoted sentence(s); ③ meets the playbook standard (no `edit_warning`); ④ note is usable by sales without editing; ⑤ a lawyer would send it as is. ①–③ the team checks, ④–⑤ need a lawyer.
+- **If edits stay template-like on effort `low`:** try `AI_LAWYER_EFFORT=medium` on the test set; switching the default requires a new ADR superseding ADR-0010 in the effort part.
+
+### prompt-v2 — 2026-11-28 (superseded by prompt-v3)
 - **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md) + playbook 0.5.0 in the `<playbook>` tag.
 - **What changed (vs v1):** the playbook now carries `our_company` ([ADR-0012](decisions/0012-our-company-in-playbook.md)); the prompt explains it in "Inputs" and adds a rule of conduct: judge every clause from our company's position; a court at a party's seat is ours only if that party is `our_company` by name or alias, otherwise NDA-02 is `review`.
 - **Why:** without it the model has to guess which party is ours; in `nda_pl_cooperation.txt` the court is at the counterparty's seat.
 - **Result on the test set:** ⬜ not run (no API key in the development environment). Expected effect: NDA-02 correct on `nda_pl_tender` and `nda_pl_cooperation`.
 - **Next step:** run v2 on all five samples and record accuracy per rule here.
+
+#### Observation on the public demo — 2026-11-29, NDA-03 (Claude mode, prompt-v2)
+Not a test-set run: one contract uploaded on the demo (English mutual NDA template, not in the test set; parties anonymised). Mode "Claude" (`claude-sonnet-5-5`, `low`).
+
+| | |
+|---|---|
+| Clause | § 6 "Term & Enurement": the Agreement continues "for a period of _____ years"; no separate survival period for confidentiality |
+| Claude | **Review**, § 6, quote of that sentence; explanation: the term is blank and covers only the Agreement's term, not confidentiality after termination; standard 2–5 years |
+| Rule-based engine | Would not find § 6: `_duration` searches for `survive`, `obligations of confidentiality`, `indefinite`, `perpetu`, none of which is in the clause → another clause or "not found" |
+| Suggested wording | Same as `suggested_edit` of NDA-03 in the playbook ("…survive for a period of three (3) years following the termination or expiry…") — the model reused the company's fallback text |
+| From the server, not the model | Topic, "Playbook: 2–5 years…", "Polish law · to verify" (`legal_basis`), "Legal sources" (BM25) — NFR-008 holds |
+
+**Takeaways**
+- ✅ Claude reads the clause by meaning: a blank term in a template and the difference between "term of the Agreement" and "survival of confidentiality" — the regular expressions miss both.
+- ✅ Level is reasonable: Review, not Red flag (the term is not perpetual, it is not filled in).
+- ⚠️ The explanation does not say that the blank must be filled in before signing; the edit replaces the clause instead of completing it. Candidate for prompt-v3: for a blank in a template, say "fill in" and propose the value from the playbook.
+- How to tell the mode: the report summary says "· Claude ·" or "· rule-based check" (the badge in the corner only shows that Claude is available).
+- **Next step:** add a sample with a blank-term clause to the test set and include it in the prompt-v2 run.
+- **Follow-up:** addressed by prompt-v3 (2026-11-29).
 
 ### prompt-v1 — 2026-11-24 (superseded by prompt-v2)
 - **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md) (file body = system prompt) + playbook `app/playbooks/nda_pl.json` in the `<playbook>` tag. Called from `app/engine/llm.py`.

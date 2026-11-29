@@ -3,6 +3,8 @@ import html
 from datetime import date
 
 LEVEL_LABEL = {"risk": "Red flag", "review": "Review", "ok": "OK"}
+EDIT_LABEL = {"fill_blank": "Fill in the blank", "amend": "Amended wording", "add_clause": "New clause",
+              "delete": "Delete the clause"}
 DECISION_LABEL = {"accepted": "Edit accepted", "rejected": "Edit rejected", "": "No decision"}
 
 
@@ -44,6 +46,8 @@ def to_markdown(review, decisions, verdict=""):
         for f in accepted:
             where = "§ " + f["clause_ref"] if f.get("clause_ref") else "new clause"
             lines += ["- {} ({}): {}".format(f["topic"], where, decisions[f["rule_id"]].get("edit") or f["suggested_edit"])]
+            if f.get("note_for_counterparty"):
+                lines += ["  Why: " + f["note_for_counterparty"]]
         lines.append("")
     lines += [
         "| # | Topic | Result | Clause | Decision |",
@@ -69,7 +73,13 @@ def to_markdown(review, decisions, verdict=""):
             lines += ["- {} — {}".format(x["source"], x["section"]) for x in f["sources"]]
             lines.append("")
         if f.get("suggested_edit"):
-            lines += ["Suggested wording: " + (d.get("edit") or f["suggested_edit"]), ""]
+            lines += ["{}: {}".format(EDIT_LABEL.get(f.get("edit_type"), "Suggested wording")
+                                      if f.get("edit_source") == "model" else "Playbook wording",
+                                      d.get("edit") or f["suggested_edit"]), ""]
+            if f.get("edit_warning"):
+                lines += ["Check: " + f["edit_warning"], ""]
+            if f.get("note_for_counterparty"):
+                lines += ["Note for the counterparty: " + f["note_for_counterparty"], ""]
         if d.get("comment"):
             lines += ["Lawyer's comment: " + d["comment"], ""]
     return "\n".join(lines)

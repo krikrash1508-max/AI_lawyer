@@ -50,6 +50,10 @@ def _finding(rule, level, clause=None, quote="", explanation="", missing=False):
         "explanation": explanation,
         "standard": rule["standard"],
         "suggested_edit": "" if level == "ok" else rule["suggested_edit"],
+        "edit_source": "playbook",  # rule-based mode: the company's fallback clause as is
+        "edit_type": "none" if level == "ok" else ("add_clause" if missing else "playbook"),
+        "note_for_counterparty": "",
+        "edit_warning": "",
     }
 
 
