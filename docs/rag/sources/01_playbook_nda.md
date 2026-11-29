@@ -1,6 +1,6 @@
 ---
 title: "NDA — company playbook (Poland)"
-version: 0.5.2
+version: 0.5.3
 status: draft
 owner: TBD
 updated: 2026-11-29
@@ -59,7 +59,7 @@ Keywords: EN — duration, term, indefinite, perpetual, survive, termination by 
 
 ## NDA-04 — Exclusions from Confidential Information
 
-Rule: At least: public domain, already known, independently developed, lawfully received from a third party, and disclosed with the prior written consent of the Disclosing Party. Two to four of these items (e.g. no 'independently developed') is Review. A duty to prove an exclusion (e.g. 'as the Receiving Party can show') is acceptable.
+Rule: At least: public domain, already known, independently developed, lawfully received from a third party, and disclosed with the prior written consent of the Disclosing Party. Two to four of these items (e.g. no 'independently developed') is Review. Only one item (e.g. only the public-domain exclusion) is a Red flag, not Review. A duty to prove an exclusion (e.g. 'as the Receiving Party can show') is acceptable.
 
 Red flag: No exclusions, or only one (e.g. only the public-domain exclusion).
 
@@ -101,7 +101,7 @@ Keywords: EN — contractual penalty, liquidated damages, penalty amount, reduct
 
 ## NDA-07 — Liability and indemnities
 
-Rule: Liability under general rules of the Polish Civil Code; no indemnities.
+Rule: Liability under general rules of the Polish Civil Code; no indemnities. No liability clause at all is OK: the Civil Code applies.
 
 Red flag: Unlimited liability, indemnification for all losses, or liability for indirect losses.
 
@@ -129,9 +129,9 @@ Keywords: EN — non-solicitation, non-compete, employees, inducing, unfair comp
 
 ## NDA-09 — Return or destruction of information
 
-Rule: Return or destroy on request or at termination; archival copies allowed if required by law.
+Rule: Return or destroy on request or at termination. An exception for copies that must be kept by law is acceptable but not required: a return / destruction clause without it is OK.
 
-Red flag: None. A missing clause is Review: add the clause.
+Red flag: None. No return / destruction clause at all is Review: add the clause.
 
 Why it matters: Without a return / destruction clause the other party may keep our information after the talks end.
 
