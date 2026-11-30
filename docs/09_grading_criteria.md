@@ -1,6 +1,6 @@
 ---
 title: Final presentation — requirements and grading criteria
-version: 0.1.2
+version: 0.1.3
 status: draft
 owner: Kristina Kogay
 updated: 2026-11-30
@@ -47,7 +47,7 @@ Plus a **live demo** of the working solution.
 | 9 | Submission and project folder | 14 | Links to solution, presentation, folder submitted and open to outsiders. Folder understandable in a few minutes; materials from all steps + Napkin diagram, promotional image, cross-testing notes, 1–2 min demo recording. |
 |  | **Total** | **384** | |
 
-## 4. Readiness map (as of 2026-11-30)
+## 4. Readiness map (as of 2026-11-30, end of day)
 
 ✅ ready · 🟡 partly / needs packaging for slides · ❌ missing
 
@@ -56,12 +56,12 @@ Plus a **live demo** of the working solution.
 | 1 | Public demo https://klauzula-ai.onrender.com (ADR-0008); v0.7.0 + unreleased 0.8.0 features | 🟡 | Phone test not recorded; free instance sleeps — open 2–3 min before; demo script |
 | 2 | `docs/07_research.md`, `docs/00_overview.md`, ADR-0002 (Poland, in-house lawyers) | 🟡 | 1 slide: problem + user + 3 conclusions with sources |
 | 3 | `docs/diagrams/as-is.svg`, `to-be.svg`, `docs/03_architecture.md` | 🟡 | Mark AI steps vs. lawyer approval on the diagram; **Napkin diagram** ❌ |
-| 4 | `skills/nda-review/SKILL.md` (prompt-v4.2, examples), `docs/04_ai_prompts.md`, `docs/rag/` (NotebookLM, BM25), `docs/05_legal_compliance.md` (masking, limits) | 🟡 Security: show live that personal-data masking works (team decision 2026-11-30); a documented break attempt (e.g. prompt injection) would cover "how we tried to break it" more fully |
-| 5 | Prompt history v1 → v4.2, meeting notes, CHANGELOG | 🟡 **Cross-testing with another group** ❌ (to be arranged); candidate correction: observations outside the playbook had no edit field → made editable with "Accept edit" (FR-024); pick top-3; v0.1 vs final screenshots |
+| 4 | `skills/nda-review/SKILL.md` (prompt-v4.4, examples), `docs/04_ai_prompts.md`, `docs/rag/` (NotebookLM, BM25), `docs/05_legal_compliance.md` (masking, limits), **`11_security_testing.md`** (poisoned NDA: injection ignored and reported, 9 weak spots, 6 fixed) | ✅ | Pack into 2 slides: AI instructions + knowledge base; "how we tried to break it" |
+| 5 | Prompt history v1 → v4.4, meeting notes, CHANGELOG, security-test fixes W5–W9 | 🟡 | **Cross-testing with another group** ❌ (to be arranged); candidate correction: observations outside the playbook had no edit field → made editable with "Accept edit" (FR-024); pick top-3; v0.1 vs final screenshots |
 | 6 | Ideas scattered in ADRs / requirements | 🟡 | 1 slide: roadmap (more contract types, EU region, Word add-in…) |
 | 7 | Brand `docs/brand/`, `docs/08_design.md`, mock-ups | 🟡 | Slides in the same colours/fonts; **promotional image** ❌ |
 | 8 | — | 🟡 | Speech split — decided by the team |
-| 9 | Git repo | ❌ | Google Drive folder — later; step 4 materials — drafted in `10_building_plan.md` (RACI names to fill in); demo recording 1–2 min — Kristina records |
+| 9 | Git repo; Step 4 in `10_building_plan.md` | ❌ | Google Drive folder — later; RACI names to fill in; Napkin diagram, promo image, cross-testing notes; demo recording 1–2 min — Kristina records |
 
 ## 5. Before 2026-12-03 — checklist
 
