@@ -8,6 +8,25 @@ EDIT_LABEL = {"fill_blank": "Fill in the blank", "amend": "Amended wording", "ad
 DECISION_LABEL = {"accepted": "Edit accepted", "rejected": "Edit rejected", "": "No decision"}
 
 
+def _norm(text):
+    return " ".join((text or "").split())
+
+
+def absorbed_edits(items):
+    """{id: id_of_the_edit_that_contains_it} for edits of one sentence (same clause and quote) where one
+    edit's text is inside another's — e.g. NDA-06 "penalty PLN 50,000" and NDA-07 "penalty PLN 50,000.
+    Each Party shall otherwise be liable…" (security test W8). The longer edit is applied once.
+    items: [(id, clause_ref, quote, text)]."""
+    out = {}
+    for i, ref, quote, text in items:
+        for j, ref2, quote2, text2 in items:
+            if (i != j and ref and ref == ref2 and _norm(quote) and _norm(quote) == _norm(quote2)
+                    and _norm(text) and _norm(text) != _norm(text2) and _norm(text) in _norm(text2)):
+                out[i] = j
+                break
+    return out
+
+
 def observation_edit(o, d):
     """What an accepted observation changes: None — nothing (not accepted, or the text was left as it
     was), "" — the quoted text is deleted (the lawyer cleared the field), else the new wording."""
@@ -72,19 +91,25 @@ def to_markdown(review, decisions, verdict=""):
         lines.append("")
     if verdict == "edits" and (accepted or accepted_obs):
         lines += ["## Edits to send to the counterparty", ""]
-        # Two rules on one sentence may carry one combined edit (prompt-v4.3): it is listed once.
-        sent = {}
+        # Two rules on one sentence (prompt-v4.3, W8): an identical edit, or one inside the other, is listed
+        # once — the fuller wording, under both topics ("Contractual penalty / Liability and indemnities").
+        text_of = {f["rule_id"]: decisions[f["rule_id"]].get("edit") or f["suggested_edit"] for f in accepted}
+        into = absorbed_edits([(f["rule_id"], f.get("clause_ref"), f.get("quote"), text_of[f["rule_id"]])
+                               for f in accepted])
+        groups, order = {}, []
         for f in accepted:
             where = "§ " + f["clause_ref"] if f.get("clause_ref") else "new clause"
-            text = decisions[f["rule_id"]].get("edit") or f["suggested_edit"]
-            key = (where, " ".join(text.split()))
-            if key in sent:
-                lines[sent[key]] = lines[sent[key]].replace(" (" + where + "):", " / {} ({}):".format(f["topic"], where), 1)
-                continue
-            sent[key] = len(lines)
-            lines += ["- {} ({}): {}".format(f["topic"], where, text)]
-            if f.get("note_for_counterparty"):
-                lines += ["  Why: " + f["note_for_counterparty"]]
+            target = next(g for g in accepted if g["rule_id"] == into.get(f["rule_id"], f["rule_id"]))
+            key = (where, _norm(text_of[target["rule_id"]]))
+            if key not in groups:
+                groups[key] = {"topics": [], "f": target, "where": where}
+                order.append(key)
+            groups[key]["topics"].append(f["topic"])
+        for key in order:
+            g = groups[key]
+            lines += ["- {} ({}): {}".format(" / ".join(g["topics"]), g["where"], text_of[g["f"]["rule_id"]])]
+            if g["f"].get("note_for_counterparty"):
+                lines += ["  Why: " + g["f"]["note_for_counterparty"]]
         for o, k, new in accepted_obs:
             where = "§ " + o["clause_ref"] if o.get("clause_ref") else "whole contract"
             lines += ["- Outside the playbook ({}): {}".format(

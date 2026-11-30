@@ -2,7 +2,7 @@
 
 Enabled only when the `anthropic` package is installed and credentials are available
 (ANTHROPIC_API_KEY or `ant auth login`). Text is masked before it is sent.
-Instructions for the model live in skills/nda-review/SKILL.md (prompt-v4.3 in docs/04_ai_prompts.md).
+Instructions for the model live in skills/nda-review/SKILL.md (prompt-v4.4 in docs/04_ai_prompts.md).
 Edits are drafted over the counterparty's own text; the server checks them against the playbook
 (edit_warning) — the model never has the last word on numbers.
 
@@ -100,6 +100,18 @@ def edit_warning(rule_id, edit):
         bad = [x for x in amounts if x > 100000]
         if bad:
             return "The edit sets a penalty of PLN {:,} — above the playbook cap of PLN 100,000.".format(bad[0])
+    return ""
+
+
+def lost_text_warning(rule_id, quote, edit):
+    """An edit for a list rule that only removes words from its quote (security test W6: the model dropped
+    the "or" from item (c) and lost the new exclusions). Rules whose edit adds items: NDA-04, NDA-05."""
+    if rule_id not in ("NDA-04", "NDA-05") or not quote or not edit:
+        return ""
+    words = lambda t: re.findall(r"\w+", t.lower())  # noqa: E731
+    q, e = words(quote), words(edit)
+    if len(e) < len(q) and set(e) <= set(q):
+        return "The edit only removes words from the contract text and adds nothing — check that the new items are there."
     return ""
 
 
@@ -205,6 +217,7 @@ def check(masked_clauses, playbook, observations=None):
         if f["level"] == "ok":
             f["suggested_edit"], f["note_for_counterparty"], f["edit_type"] = "", "", "none"
         f["edit_warning"] = " ".join(w for w in (edit_warning(f["rule_id"], f.get("suggested_edit", "")),
+                                                 lost_text_warning(f["rule_id"], f.get("quote", ""), f.get("suggested_edit", "")),
                                                  terminology_warning(f.get("suggested_edit", ""), contract_text)) if w)
         findings.append(f)
     return findings
