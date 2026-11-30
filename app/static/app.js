@@ -269,7 +269,7 @@ function renderReview() {
 
   const open = r.findings.filter((f) => f.level !== "ok");
   const ok = r.findings.filter((f) => f.level === "ok");
-  $("#findings").innerHTML = observationsBlock(r.observations) + open.map(findingCard).join("") +
+  $("#findings").innerHTML = (r.warning ? `<p class="warn-banner" role="alert">⚠ ${esc(r.warning)}</p>` : "") + observationsBlock(r.observations) + open.map(findingCard).join("") +
     (ok.length ? `<details class="ok-group"><summary>${ok.length} rules met the playbook</summary>${ok.map(findingCard).join("")}</details>` : "");
   bindFindings();
   bindObservations();

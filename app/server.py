@@ -134,14 +134,20 @@ class Handler(BaseHTTPRequestHandler):
                 if docs and not filename:
                     filename = docs[0]["filename"] + (" + {} annex{}".format(len(docs) - 1, "es" if len(docs) > 2 else "")
                                                       if len(docs) > 1 else "")
+                # W3: the main contract must be a contract; W4: a non-NDA gets a warning and no Claude call.
+                parser.check_contract(docs[0]["text"] if docs else text)
+                is_nda = parser.looks_like_nda(" ".join(d["text"] for d in docs) if docs else text)
                 use_claude = payload.get("use_claude")
                 if use_claude is None:
                     use_claude = engine.llm.available()
+                use_claude = use_claude and is_nda
                 limited = use_claude and engine.llm.available() and not claude_limit.allow(self._visitor())
                 result = engine.review(text, filename, use_claude=use_claude and not limited,
                                        previous=payload.get("previous"), documents=docs)
                 if limited:
                     result["note"] = LIMIT_NOTE
+                if not is_nda:
+                    result["warning"] = parser.NOT_AN_NDA
                 return self._send(200, result)
             if self.path == "/api/export":
                 review, decisions = payload["review"], payload.get("decisions", {})

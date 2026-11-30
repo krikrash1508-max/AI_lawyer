@@ -919,3 +919,61 @@ class SecurityFixesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InputChecksTest(unittest.TestCase):
+    """Security test W3 (too short to be a contract) and W4 (not an NDA)."""
+    LEASE = ("1. Subject\nThe Landlord lets the flat at ul. Przykładowa 1, Warsaw, to the Tenant for residential use.\n"
+             "2. Rent\nThe Tenant shall pay monthly rent of PLN 3,000 by the 10th day of each month.\n"
+             "3. Term\nThis lease is concluded for 12 months and may be terminated with one month's notice.")
+
+    def _post(self, body):
+        import server
+        from http.server import ThreadingHTTPServer
+        orig = (llm.available, llm._call_model)
+        calls = []
+        llm.available = lambda: True
+        llm._call_model = lambda system, contract: calls.append(1) or {"findings": []}
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            req = urllib.request.Request("http://127.0.0.1:{}/api/review".format(httpd.server_port),
+                                         data=json.dumps(body).encode("utf-8"),
+                                         headers={"Content-Type": "application/json"})
+            try:
+                return 200, json.loads(urllib.request.urlopen(req).read()), calls
+            except urllib.error.HTTPError as exc:
+                return exc.code, json.loads(exc.read()), calls
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+            llm.available, llm._call_model = orig
+            llm._cache.clear()
+
+    def test_helpers(self):
+        self.assertTrue(parser.looks_like_nda(V1))
+        self.assertTrue(parser.looks_like_nda("Umowa o zachowaniu poufności"))
+        self.assertFalse(parser.looks_like_nda(self.LEASE))
+        self.assertFalse(parser.looks_like_nda("A standard agenda for the calendar."))  # no "nda" inside words
+        with self.assertRaises(ValueError):
+            parser.check_contract("Hello, this is a test.")
+        parser.check_contract(V1)
+
+    def test_short_text_is_rejected(self):  # W3
+        status, body, calls = self._post({"text": "Confidential. Sign here.", "filename": "pasted text"})
+        self.assertEqual(status, 400)
+        self.assertIn("too short to be a contract", body["error"])
+        self.assertEqual(calls, [])
+
+    def test_lease_gets_warning_and_no_claude(self):  # W4
+        status, body, calls = self._post({"text": self.LEASE, "filename": "lease.txt"})
+        self.assertEqual(status, 200)
+        self.assertEqual(body["mode"], "rules")
+        self.assertIn("does not look like an NDA", body["warning"])
+        self.assertEqual(calls, [])
+        self.assertIn("**Warning:** This does not look like an NDA", report.to_markdown(body, {}))
+
+    def test_nda_has_no_warning(self):
+        status, body, calls = self._post({"text": V1, "filename": "nda.txt"})
+        self.assertEqual((status, body["mode"]), (200, "claude"))
+        self.assertNotIn("warning", body)
