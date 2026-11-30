@@ -1,6 +1,6 @@
 ---
 title: Name, visual style and mock-ups
-version: 0.6.1
+version: 0.7.0
 status: draft
 owner: TBD
 updated: 2026-11-30
@@ -104,6 +104,40 @@ Iterations in the same chat: the generator first produced the merged "KlauzulaAI
 ```text
 Now create a symbol-only version of this logo: just the document icon with "§" and the green check mark, no wordmark, no text. Centered in a square 1:1 canvas, filling about 70% of it, on white background. Keep the same colours and line style. It must stay clear and recognisable at 32x32 px.
 ```
+
+### Prompt (promo image)
+For the course assignment "promotional image" and the title slide. Used in ChatGPT together with the uploaded `klauzula-logo-full.webp`. Text in the image is kept short because image generators distort long text.
+
+```text
+Create a promotional image for "Klauzula AI", an AI assistant that helps in-house lawyers at Polish companies review NDAs against their company playbook. Use the attached logo exactly as it is: do not redraw, recolour or change its text.
+
+Message: every comment is backed by a quote from the contract, and the decision stays with the lawyer.
+
+Composition (landscape 16:9, 1920x1080):
+- Left half: the attached logo at the top left; below it the headline and the subline (text exactly as given below), left-aligned, lots of white space.
+- Right half: a clean flat illustration of a contract page (white sheet, slightly tilted, soft shadow) with a few clause lines. Three clauses are marked by thin coloured stripes on their left edge: one red, one amber, one green. Next to the page float two or three small comment cards connected to the clauses by thin lines; on the cards — only short grey lines (no readable text). Above the page, a small card with a pen icon and two buttons, suggesting that the lawyer makes the final decision.
+- A section sign "§" may appear once as a subtle element on the page.
+
+Text in the image — exactly these words, nothing else:
+Headline: "Your playbook, every clause."
+Subline: "AI review of NDAs for in-house lawyers. The lawyer decides."
+Spell every word exactly as written. No other text, no fake words, no placeholder text, no lorem ipsum.
+
+Colours: background cool light grey #F2F4F8, contract sheet white #FFFFFF, text and lines deep navy #16213A, accent indigo #3A3D9E (headline accent and buttons), logo green #6FD3A0 only as a small accent. Risk stripes: red #B42318, amber #A15C07, green #1E7A4F — only on the clause stripes.
+
+Font: modern clean sans-serif similar to IBM Plex Sans for the headline and subline; the contract lines may suggest a serif document font.
+
+Style: flat vector, professional legal-tech / SaaS, Swiss design, calm and trustworthy, crisp edges, subtle shadows only on the paper and cards. No people, no faces, no hands, no gavel, no scales of justice, no robot, no brain, no glowing circuit lines, no stock photo look, no 3D.
+
+The image must be original and must not imitate any existing brand, product screenshot or artist's style.
+```
+
+Follow-up prompt for a square version (social media, folder cover):
+```text
+Now make a square 1:1 version (1080x1080) of the same image: logo at the top, headline and subline below it, the contract page with the coloured clause stripes and comment cards in the lower half. Same text, colours and style.
+```
+
+Checks before use: text letter by letter ("Klauzula AI", headline, subline), logo not changed, colours close to the tokens, no readable text on the contract page.
 
 ### Checks before use (commercial use)
 | Check | How | Status |

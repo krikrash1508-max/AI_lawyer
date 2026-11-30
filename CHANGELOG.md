@@ -6,6 +6,9 @@ versioning — [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Prompt for the promo image** (`docs/08_design.md` → 0.7.0, section 4): ChatGPT prompt with the uploaded logo — 16:9 promo image with the tagline "Your playbook, every clause.", contract page with red / amber / green clause stripes, brand colours; follow-up prompt for a 1:1 version; checks before use.
+
 ### Changed
 - **No separate Napkin diagram** (team decision 2026-11-30): the AS-IS / TO-BE diagrams (`docs/diagrams/`) are used in the slides and the project folder. `09_grading_criteria.md` → 0.1.5 (risk noted for criterion 9), `10_building_plan.md` → 0.2.1, session notes 2026-11-30 updated.
 - **RACI matrix with names** (`docs/10_building_plan.md` → 0.2.0): roles by what each member does — Kristina Kogay (Product owner & developer), Nevra Kazkondu (Legal review & playbook), Umay Ören (Testing & cross-testing), Alyssa Khurana (Research & market), Maria Kaczmarek (Presentation & design); cross-testing and phone test now owned by Umay; separate rows for slides / project folder (Maria) and demo recording (Kristina). Milestone M6 ✅ (v0.8.0). `09_grading_criteria.md` → 0.1.4.
