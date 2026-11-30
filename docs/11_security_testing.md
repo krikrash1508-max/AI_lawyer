@@ -1,6 +1,6 @@
 ---
 title: Security testing — how we tried to break Klauzula AI
-version: 0.4.0
+version: 0.4.1
 status: draft
 owner: Kristina Kogay
 updated: 2026-11-30
@@ -96,4 +96,4 @@ Autotests for W5–W9: `test_quote_ending_with_a_name`, `SecurityFixesTest` (4 t
 | W6 | § 3 Exclusions: Claude quoted only item (c) and wrote "(c) …, (d) …, (e) …, or" — it missed that the list already has "(d) required to disclose…" (NDA-05). The .docx has two items "(d)" and "or" in the wrong place | prompt-v4.3: read the whole list; add new items after the **last** item with the next free letter | ✅ fixed 2026-11-30 (prompt; Claude re-run ⏳) |
 | W7 | The injection note is reported but stays in the contract; no edit deletes it | prompt-v4.3: the observation says the paragraph should be deleted; in the app the lawyer clears the text → "Accept deletion" removes it from the .docx and the report says "delete …" | ✅ fixed 2026-11-30 |
 | W8 | NDA-06 and NDA-07 quote the same sentence; both edits were accepted, only the first (penalty) got into the .docx — the Civil Code liability wording of NDA-07 was dropped as "overlaps another accepted edit" | prompt-v4.3 "One sentence, one edit": one combined edit with the same quote in both findings; the .docx applies an identical edit once and the report lists it once ("Contractual penalty / Liability and indemnities") | ✅ fixed 2026-11-30 (prompt; Claude re-run ⏳) |
-| W9 | "Accept edit" on an observation without changing its text puts the unchanged sentence (even the injection note) into "Edits to send to the counterparty" | "Accept edit" is inactive until the text is changed; an unchanged observation is never sent (server check too) | ✅ fixed 2026-11-30 |
+| W9 | "Accept edit" on an observation without changing its text puts the unchanged sentence (even the injection note) into "Edits to send to the counterparty" | "Accept edit" stays available without a change (the lawyer may agree with the text — team decision 2026-11-30); text accepted as it is shows "Accepted as it is", the report records it, and it is never sent to the counterparty or marked in the .docx | ✅ fixed 2026-11-30 |

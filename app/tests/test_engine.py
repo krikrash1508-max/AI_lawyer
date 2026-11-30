@@ -859,6 +859,7 @@ class SecurityFixesTest(unittest.TestCase):
         md = report.to_markdown(r, dec, "edits")
         self.assertNotIn("## Edits to send to the counterparty", md)
         self.assertNotIn("Lawyer's wording", md)
+        self.assertIn("Lawyer's decision: accepted as it is (no change to send)", md)
 
     def test_cleared_observation_deletes_the_text(self):  # W7
         from engine import redline, report
