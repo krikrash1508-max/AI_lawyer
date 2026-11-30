@@ -32,6 +32,7 @@ Autotests: 55 → **63**, all pass.
 - Cross-testing: the author arranges it; candidate correction for the slide — editable observations (came from the lawyer's own test, 2026-11-29).
 - "Accept edit" on an observation stays available without a change; text accepted as it is never goes to the counterparty.
 - Google Drive folder and the speech split — later, by the team; the author records the demo video.
+- No separate Napkin diagram: the AS-IS / TO-BE diagrams (`docs/diagrams/`) go to the slides and the project folder; risk — criterion 9 names a Napkin diagram.
 - Test files with PII stay in `data/private/` (not in git); docs use the placeholder name "Jan Przykładowy".
 
 ## Key takeaways
@@ -43,7 +44,7 @@ Autotests: 55 → **63**, all pass.
 - [x] Re-run the poisoned NDA in Claude mode to check prompt-v4.4 (§ 3: new items (e), (f) after (d)) — author — done 2026-11-30, ✅ (see `docs/11_security_testing.md` 0.6.0)
 - [ ] Cross-testing with another group, notes → `docs/` — author — 2026-12-01
 - [ ] Test the demo on a phone — author — 2026-12-01
-- [ ] Napkin diagram text + promo image prompt — Claude — 2026-12-01
+- [ ] Promo image prompt — Claude — 2026-12-01 (Napkin diagram dropped: AS-IS / TO-BE used instead, team decision 2026-11-30)
 - [x] Release 0.8.0 + tag `v0.8.0` — Claude — done 2026-11-30
 - [ ] Slides (≤ 10) and speech — author + Claude — 2026-12-02
 - [ ] Demo recording 1–2 min — author — 2026-12-02

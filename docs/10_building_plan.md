@@ -1,6 +1,6 @@
 ---
 title: Building plan — MoSCoW backlog, RACI matrix, milestones (Project Step 4)
-version: 0.2.0
+version: 0.2.1
 status: draft
 owner: Kristina Kogay
 updated: 2026-11-30
@@ -71,7 +71,7 @@ R — does the work · A — answers for the result (one per row) · C — consu
 | Nevra Kazkondu | Legal review & playbook — NDA rules, Polish law, lawyer's view on the results |
 | Umay Ören | Testing & cross-testing — demo tests, cross-testing with another group, phone test |
 | Alyssa Khurana | Research & market — market, users, competitors |
-| Maria Kaczmarek | Presentation & design — slides, Napkin diagram, promo image, project folder |
+| Maria Kaczmarek | Presentation & design — slides, promo image, project folder |
 | Claude (AI assistant) | Drafts, code, documentation under the team's review |
 
 | Task | Kristina | Nevra | Umay | Alyssa | Maria | Claude |
@@ -88,7 +88,7 @@ R — does the work · A — answers for the result (one per row) · C — consu
 | Testing on test NDAs, security test | A, R | R | C | I | I | R (analysis) |
 | Cross-testing with another group, phone test | R | C | A, R | I | I | — |
 | Documentation, ADRs, CHANGELOG | A, R | I | I | I | I | R |
-| Slides, Napkin diagram, promo image, project folder | C | C | C | C | A, R | R (draft) |
+| Slides, promo image, project folder (incl. AS-IS / TO-BE diagrams) | C | C | C | C | A, R | R (draft) |
 | Demo recording 1–2 min | A, R | I | C | I | C | — |
 | Final presentation 2026-12-03 | A, R | R | R | R | R | — |
 
