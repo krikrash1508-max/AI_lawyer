@@ -1,6 +1,6 @@
 ---
 title: Building plan — MoSCoW backlog, RACI matrix, milestones (Project Step 4)
-version: 0.1.0
+version: 0.2.0
 status: draft
 owner: Kristina Kogay
 updated: 2026-11-30
@@ -64,24 +64,33 @@ Status: ✅ done · 🟡 partly · ⬜ not started.
 ## 2. RACI matrix
 
 R — does the work · A — answers for the result (one per row) · C — consulted · I — informed.
-Fill in the names of the team members in the role columns.
 
-| Task | Project owner (PM) | Developer (vibe coding) | Legal expert | Research & design | Claude (AI assistant) |
-|---|---|---|---|---|---|
-| Project charter, track, ideas (Step 1) | A, R | C | C | R | — |
-| Research: market, users, competitors (Step 2) | A | I | C | R | R (draft) |
-| Process diagram AS-IS / TO-BE | A | C | C | R | R (draft) |
-| Name, visual style, mock-ups (Step 3) | A | C | I | R | R (draft) |
-| NDA playbook (rules, positions, law references) | C | I | A, R | C | R (draft) |
-| AI instructions (prompt versions) | A | R | C | I | R (draft) |
-| Prototype code v0.1 → final | A | R | I | C | R (code) |
-| NotebookLM knowledge base | A | C | R | R | C |
-| Public demo (Render) | A | R | I | I | C |
-| Testing on test NDAs, lawyer's review | A | R | R | C | C |
-| Cross-testing with another group | A, R | R | C | C | — |
-| Documentation, ADRs, CHANGELOG | A | C | I | C | R |
-| Presentation, demo recording, project folder | A, R | C | C | R | C |
-| Final presentation 2026-12-03 | A | R | R | R | — |
+| Team member | Role |
+|---|---|
+| Kristina Kogay | Product owner & developer — project lead, prototype (vibe coding with Claude), documentation |
+| Nevra Kazkondu | Legal review & playbook — NDA rules, Polish law, lawyer's view on the results |
+| Umay Ören | Testing & cross-testing — demo tests, cross-testing with another group, phone test |
+| Alyssa Khurana | Research & market — market, users, competitors |
+| Maria Kaczmarek | Presentation & design — slides, Napkin diagram, promo image, project folder |
+| Claude (AI assistant) | Drafts, code, documentation under the team's review |
+
+| Task | Kristina | Nevra | Umay | Alyssa | Maria | Claude |
+|---|---|---|---|---|---|---|
+| Project charter, track, ideas (Step 1) | A, R | C | C | C | C | — |
+| Research: market, users, competitors (Step 2) | A | C | I | R | C | R (draft) |
+| Process diagram AS-IS / TO-BE | A, R | C | I | C | C | R (draft) |
+| Name, visual style, mock-ups (Step 3) | A, R | I | I | C | C | R (draft) |
+| NDA playbook (rules, positions, law references) | C | A, R | I | I | I | R (draft) |
+| AI instructions (prompt versions) | A, R | C | I | I | I | R (draft) |
+| Prototype code v0.1 → final | A, R | I | C | I | I | R (code) |
+| NotebookLM knowledge base | A, R | C | I | C | I | C |
+| Public demo (Render) | A, R | I | I | I | I | C |
+| Testing on test NDAs, security test | A, R | R | C | I | I | R (analysis) |
+| Cross-testing with another group, phone test | R | C | A, R | I | I | — |
+| Documentation, ADRs, CHANGELOG | A, R | I | I | I | I | R |
+| Slides, Napkin diagram, promo image, project folder | C | C | C | C | A, R | R (draft) |
+| Demo recording 1–2 min | A, R | I | C | I | C | — |
+| Final presentation 2026-12-03 | A, R | R | R | R | R | — |
 
 ## 3. Milestones
 
@@ -92,7 +101,7 @@ Fill in the names of the team members in the role columns.
 | M3 | Design + version 0.1 | 2026-11-24 | Klauzula v0.1 skeleton, mock-ups, prompt-v1 (v0.4.0) | ✅ |
 | M4 | Version 0.5: works with data + automation | 2026-11-28 | TO-BE process, masking → AI review → report, public demo (v0.5.0) | ✅ |
 | M5 | Knowledge base | 2026-11-28 | RAG library, "Legal sources", NotebookLM guide (v0.6.0) | ✅ |
-| M6 | Final version | 2026-11-29 | Claude Sonnet 5.5, mutual NDA scope, tested playbook (v0.7.0); .docx track changes, NotebookLM buttons (0.8.0, unreleased) | 🟡 release 0.8.0 |
+| M6 | Final version | 2026-11-30 | Claude Sonnet 5.5, mutual NDA scope, tested playbook (v0.7.0); prompt-v4.4, .docx track changes, NotebookLM buttons, security test (v0.8.0) | ✅ |
 | M7 | Testing | by 2026-12-02 | Cross-testing notes, security check, phone test | ⬜ |
 | M8 | Presentation ready | 2026-12-02 | ≤ 10 slides, speech, demo recording, project folder | ⬜ |
 | M9 | Final session | 2026-12-03 | Presentation and live demo | ⬜ |

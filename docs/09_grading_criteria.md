@@ -1,6 +1,6 @@
 ---
 title: Final presentation — requirements and grading criteria
-version: 0.1.3
+version: 0.1.4
 status: draft
 owner: Kristina Kogay
 updated: 2026-11-30
@@ -61,7 +61,7 @@ Plus a **live demo** of the working solution.
 | 6 | Ideas scattered in ADRs / requirements | 🟡 | 1 slide: roadmap (more contract types, EU region, Word add-in…) |
 | 7 | Brand `docs/brand/`, `docs/08_design.md`, mock-ups | 🟡 | Slides in the same colours/fonts; **promotional image** ❌ |
 | 8 | — | 🟡 | Speech split — decided by the team |
-| 9 | Git repo; Step 4 in `10_building_plan.md` | ❌ | Google Drive folder — later; RACI names to fill in; Napkin diagram, promo image, cross-testing notes; demo recording 1–2 min — Kristina records |
+| 9 | Git repo; Step 4 in `10_building_plan.md` | ❌ | Google Drive folder — later; RACI with names and roles ✅ (`10_building_plan.md` 0.2.0); Napkin diagram, promo image, cross-testing notes; demo recording 1–2 min — Kristina records |
 
 ## 5. Before 2026-12-03 — checklist
 
