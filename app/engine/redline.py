@@ -29,12 +29,17 @@ PLACEHOLDER = re.compile(r"\[(?:EMAIL|PHONE|KRS|NIP|PESEL|IBAN|NAME)_\d+\]")
 DELETE_WORDING = re.compile(r"\s*(?:delete|remove|strike out) (?:the|this) clause|\s*(?:usunąć|usuwa się|skreślić) (?:§|paragraf|klauzul)", re.I)
 
 
-def _pattern(masked):
-    """Regex that finds a masked fragment in the original text: placeholders → any text."""
+def _pattern(masked, mapping=None):
+    """Regex that finds a masked fragment in the original text: placeholders → any text.
+
+    With `mapping` a placeholder whose original is known matches exactly that text: "(.+?)" at the
+    end of a quote ("represented by [NAME_1]") would match only one letter of the name.
+    """
     parts, pos = [], 0
     for m in PLACEHOLDER.finditer(masked):
         parts.append(_literal(masked[pos:m.start()]))
-        parts.append("(.+?)")
+        value = (mapping or {}).get(m.group(0))
+        parts.append("({})".format(_literal(value)) if value else "(.+?)")
         pos = m.end()
     parts.append(_literal(masked[pos:]))
     return "".join(parts)
@@ -275,7 +280,8 @@ def apply(documents, review, decisions):
             add_span(c["doc"], c["end"], c["end"], " " + new, label)
         else:
             body = texts[c["doc"]][c["start"]:c["end"]]
-            m = re.search(_pattern(quote.strip()), body, re.S)
+            m = (re.search(_pattern(quote.strip(), mapping), body, re.S)
+                 or re.search(_pattern(quote.strip()), body, re.S))  # e.g. a name in another grammatical case
             if m:
                 base = c["start"] + m.start()
                 parts = [(base + s, base + e, t) for s, e, t in _minimal(m.group(0), new)]

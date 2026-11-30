@@ -494,6 +494,22 @@ class ContractWithEditsTest(unittest.TestCase):
         self.assertEqual(applied, 0)
         self.assertIn("not found", not_placed[0][1])
 
+    def test_quote_ending_with_a_name(self):
+        # Security test 2026-11-30: a quote ending with "[NAME_1]" matched only the first letter of the
+        # name, and the .docx read "Jan Przykładowyan Przykładowy". The known original is matched now.
+        from engine import redline
+        text = ("Agreement between Alfa sp. z o.o., represented by Jan Przykładowy acting under the Statutes, "
+                "and Beta Ltd.\n\n1. Purpose\nThe Parties will discuss a cooperation.")
+        r = engine.review(text, use_claude=False)
+        line = r["clauses"][0]["text"]
+        self.assertIn("[NAME_1]", line)
+        r["observations"] = [{"clause_ref": "preamble", "quote": line.split(" acting")[0], "note": "x"}]
+        decisions = {"OBS-1": {"decision": "accepted", "edit": line.split(" acting")[0] + " (CEO)"}}
+        docs, not_placed, applied = redline.apply([{"filename": "a.txt", "text": text}], r, decisions)
+        clean = "".join(t for op, t in docs[0]["segments"] if op != "-")
+        self.assertEqual((applied, not_placed), (1, []))
+        self.assertIn("represented by Jan Przykładowy (CEO) acting", clean)
+
 class TrackChangesDocxTest(unittest.TestCase):
     """FR-012: the contract with edits as a .docx with real Word revisions by "Alpha Logistics"."""
 
