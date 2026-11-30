@@ -1,6 +1,6 @@
 ---
 title: Final presentation — requirements and grading criteria
-version: 0.1.4
+version: 0.1.5
 status: draft
 owner: Kristina Kogay
 updated: 2026-11-30
@@ -55,13 +55,13 @@ Plus a **live demo** of the working solution.
 |---|---|---|---|
 | 1 | Public demo https://klauzula-ai.onrender.com (ADR-0008); v0.7.0 + unreleased 0.8.0 features | 🟡 | Phone test not recorded; free instance sleeps — open 2–3 min before; demo script |
 | 2 | `docs/07_research.md`, `docs/00_overview.md`, ADR-0002 (Poland, in-house lawyers) | 🟡 | 1 slide: problem + user + 3 conclusions with sources |
-| 3 | `docs/diagrams/as-is.svg`, `to-be.svg`, `docs/03_architecture.md` | 🟡 | Mark AI steps vs. lawyer approval on the diagram; **Napkin diagram** ❌ |
+| 3 | `docs/diagrams/as-is.svg`, `to-be.svg`, `docs/03_architecture.md` | 🟡 | Mark AI steps vs. lawyer approval on the diagram. No separate Napkin diagram — team decision 2026-11-30: AS-IS / TO-BE are our process diagrams (see criterion 9) |
 | 4 | `skills/nda-review/SKILL.md` (prompt-v4.4, examples), `docs/04_ai_prompts.md`, `docs/rag/` (NotebookLM, BM25), `docs/05_legal_compliance.md` (masking, limits), **`11_security_testing.md`** (poisoned NDA: injection ignored and reported, 9 weak spots, 6 fixed) | ✅ | Pack into 2 slides: AI instructions + knowledge base; "how we tried to break it" |
 | 5 | Prompt history v1 → v4.4, meeting notes, CHANGELOG, security-test fixes W5–W9 | 🟡 | **Cross-testing with another group** ❌ (to be arranged); candidate correction: observations outside the playbook had no edit field → made editable with "Accept edit" (FR-024); pick top-3; v0.1 vs final screenshots |
 | 6 | Ideas scattered in ADRs / requirements | 🟡 | 1 slide: roadmap (more contract types, EU region, Word add-in…) |
 | 7 | Brand `docs/brand/`, `docs/08_design.md`, mock-ups | 🟡 | Slides in the same colours/fonts; **promotional image** ❌ |
 | 8 | — | 🟡 | Speech split — decided by the team |
-| 9 | Git repo; Step 4 in `10_building_plan.md` | ❌ | Google Drive folder — later; RACI with names and roles ✅ (`10_building_plan.md` 0.2.0); Napkin diagram, promo image, cross-testing notes; demo recording 1–2 min — Kristina records |
+| 9 | Git repo; Step 4 in `10_building_plan.md` | ❌ | Google Drive folder — later; RACI with names and roles ✅ (`10_building_plan.md` 0.2.0); AS-IS / TO-BE diagrams instead of a Napkin diagram (team decision 2026-11-30 — ⚠ criterion 9 names a Napkin diagram, some points may be lost); promo image, cross-testing notes; demo recording 1–2 min — Kristina records |
 
 ## 5. Before 2026-12-03 — checklist
 
