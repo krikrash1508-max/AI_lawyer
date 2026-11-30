@@ -1,0 +1,98 @@
+---
+title: Building plan — MoSCoW backlog, RACI matrix, milestones (Project Step 4)
+version: 0.1.0
+status: draft
+owner: Kristina Kogay
+updated: 2026-11-30
+---
+
+# Building plan (Project Step 4)
+
+Reconstructed on 2026-11-30 from `docs/01_requirements.md` (0.11.0), the ADRs, `CHANGELOG.md` and the git tags.
+Status: ✅ done · 🟡 partly · ⬜ not started.
+
+## 1. Backlog (MoSCoW)
+
+### Must have — without it there is no product
+
+| Feature | Req. | Status |
+|---|---|---|
+| Upload NDA (.docx / .txt / pasted text); main contract + annexes, "Start analysis" button | FR-001, FR-021, FR-022 | ✅ |
+| Split into clauses (1., 1), § 1, paragraphs) | FR-002 | ✅ |
+| Mask personal data before the LLM (e-mail, phone, PESEL, NIP, KRS, IBAN, names) | FR-003, FR-004 | ✅ / 🟡 names |
+| Review against the NDA playbook: one finding per rule, level, quote, "missing" clause | FR-005, FR-007 | ✅ |
+| Reference to Polish / EU law for each rule and finding | FR-014 | ✅ |
+| Editable edit with Accept / Reject / Copy; Claude drafts over the counterparty's own sentence | FR-008, FR-023 | ✅ |
+| "Any red flags?" decision block — the lawyer decides | FR-015, NFR-005 | ✅ |
+| Report export (Word / Markdown) | FR-011 | ✅ |
+| New version = next round: clause diff and risk changes | FR-016, FR-009, FR-010 | ✅ |
+| Rule-based mode without an LLM (demo, tests) | FR-013 | ✅ |
+| Our company in the playbook | FR-020 | ✅ |
+| Public demo under a permanent link (Render, EU) | ADR-0008 | ✅ |
+| NotebookLM knowledge base (course assignment) | FR-019 | 🟡 |
+
+### Should have — important, but the product works without it
+
+| Feature | Req. | Status |
+|---|---|---|
+| Highlight the clause when a finding is clicked | FR-006 | ✅ |
+| "Legal sources": 2–3 verbatim excerpts under each finding (BM25) | FR-018 | ✅ |
+| Contract with accepted edits as .docx with Word track changes / clean | FR-012, FR-025 | ✅ |
+| Observations outside the playbook, editable | FR-024 | ✅ |
+| Mask addresses of natural persons | FR-004a | ⬜ |
+| Read the counterparty's track changes from .docx as revisions | FR-017 | ⬜ |
+
+### Could have — nice to have
+
+| Feature | Req. | Status |
+|---|---|---|
+| "Ask NotebookLM ↗" buttons on findings | FR-026 | ✅ |
+| Analysis progress ring | `08_design.md` 0.5.0 | ✅ |
+| New clause with numbered heading before the signatures | FR-025 | ✅ |
+
+### Won't have (this time)
+
+| Feature | Why | Source |
+|---|---|---|
+| Contract types other than NDA; one-way NDAs | MVP focus | ADR-0003, ADR-0011 |
+| Service for non-lawyers (SMEs), law firms | Not the target segment | ADR-0002, `00_overview.md` |
+| Binding legal advice / automatic sending to the counterparty | The lawyer decides | NFR-005 |
+| Storing contracts on the server, user accounts | Confidentiality, prototype | NFR-001 |
+| LLM processing guaranteed in the EU | Open decision | NFR-002 |
+| Pilot with time measurement | After the course | NFR-006 |
+
+## 2. RACI matrix
+
+R — does the work · A — answers for the result (one per row) · C — consulted · I — informed.
+Fill in the names of the team members in the role columns.
+
+| Task | Project owner (PM) | Developer (vibe coding) | Legal expert | Research & design | Claude (AI assistant) |
+|---|---|---|---|---|---|
+| Project charter, track, ideas (Step 1) | A, R | C | C | R | — |
+| Research: market, users, competitors (Step 2) | A | I | C | R | R (draft) |
+| Process diagram AS-IS / TO-BE | A | C | C | R | R (draft) |
+| Name, visual style, mock-ups (Step 3) | A | C | I | R | R (draft) |
+| NDA playbook (rules, positions, law references) | C | I | A, R | C | R (draft) |
+| AI instructions (prompt versions) | A | R | C | I | R (draft) |
+| Prototype code v0.1 → final | A | R | I | C | R (code) |
+| NotebookLM knowledge base | A | C | R | R | C |
+| Public demo (Render) | A | R | I | I | C |
+| Testing on test NDAs, lawyer's review | A | R | R | C | C |
+| Cross-testing with another group | A, R | R | C | C | — |
+| Documentation, ADRs, CHANGELOG | A | C | I | C | R |
+| Presentation, demo recording, project folder | A, R | C | C | R | C |
+| Final presentation 2026-12-03 | A | R | R | R | — |
+
+## 3. Milestones
+
+| # | Milestone | Date | Result | Status |
+|---|---|---|---|---|
+| M1 | Project start | 2026-11-22 | Docs structure, ADR process, charter (v0.1.0) | ✅ |
+| M2 | Research done | 2026-11-24 | `07_research.md`, positioning: in-house lawyers in Poland, NDA (v0.2.0, ADR-0002, ADR-0003) | ✅ |
+| M3 | Design + version 0.1 | 2026-11-24 | Klauzula v0.1 skeleton, mock-ups, prompt-v1 (v0.4.0) | ✅ |
+| M4 | Version 0.5: works with data + automation | 2026-11-28 | TO-BE process, masking → AI review → report, public demo (v0.5.0) | ✅ |
+| M5 | Knowledge base | 2026-11-28 | RAG library, "Legal sources", NotebookLM guide (v0.6.0) | ✅ |
+| M6 | Final version | 2026-11-29 | Claude Sonnet 5.5, mutual NDA scope, tested playbook (v0.7.0); .docx track changes, NotebookLM buttons (0.8.0, unreleased) | 🟡 release 0.8.0 |
+| M7 | Testing | by 2026-12-02 | Cross-testing notes, security check, phone test | ⬜ |
+| M8 | Presentation ready | 2026-12-02 | ≤ 10 slides, speech, demo recording, project folder | ⬜ |
+| M9 | Final session | 2026-12-03 | Presentation and live demo | ⬜ |

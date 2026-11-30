@@ -7,6 +7,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- `docs/10_building_plan.md` (0.1.0): Project Step 4 — MoSCoW backlog from the requirements, RACI matrix by role (names to fill in), milestones M1–M9 from the releases; `09_grading_criteria.md` → 0.1.2.
 - `docs/09_grading_criteria.md` (0.1.0): final presentation requirements and grading criteria (384 pts, 2026-12-03) with a readiness map of our materials and the pre-session checklist; 0.1.1 — team decisions on security demo, cross-testing, demo recording, Drive folder and speech split.
 - Session notes `docs/meetings/2026-11-29-playbook-english-progress-notebooklm.md`: Playbook in English, analysis progress ring, NotebookLM buttons; verification on the demo and open tasks.
 - **NotebookLM buttons** (FR-026, US-012; `docs/01_requirements.md` → 0.11.0, `02_user_stories.md` → 0.5.0, `03_architecture.md` → 0.13.0, `05_legal_compliance.md` → 0.4.3, `08_design.md` → 0.6.0): "Ask NotebookLM ↗" on every Red flag / Review card copies a ready question (rule, level, clause number, playbook position — no contract text) and opens the shared notebook; "Open NotebookLM ↗" above the report and on the Playbook tab. Link from the new setting `NOTEBOOKLM_URL` (`render.yaml`, `.claude/launch.json`), returned by `/api/status`; buttons hidden without it.
