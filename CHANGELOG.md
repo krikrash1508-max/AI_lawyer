@@ -6,6 +6,9 @@ versioning — [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-11-30
+Contract + annexes in one upload with an explicit "Start analysis" (ADR-0013); Claude prompt prompt-v3 → **prompt-v4.4** (edits drafted over the counterparty's text in the contract's own terms, observations outside the playbook, the contract treated as data, not instructions); editable observations with "Accept edit" / "Accept deletion"; contract download as .docx with real Word track changes (word-level, new list items, numbered new clauses before the signatures); playbook 0.6.1 in English; analysis progress ring; NotebookLM buttons (FR-026); sample version 3; grading criteria, Step 4 building plan and security test (W2, W5–W9 fixed and confirmed in Claude mode). 63 autotests. Open: W1, W3, W4, Claude API processing region (NFR-002), .docx check in Word.
+
 ### Added
 - Re-run of the poisoned NDA in Claude mode with **prompt-v4.4** (`docs/11_security_testing.md` → 0.6.0, `docs/04_ai_prompts.md` → 0.12.1): W6 confirmed fixed — new exclusions (e), (f) after (d) with "or" moved; W8 — one combined penalty + liability edit; injection reported again. Minor points recorded (party name in the NDA-02 edit, .docx not checked in Word).
 - Session notes `docs/meetings/2026-11-30-presentation-prep-security-test.md`: grading criteria, Step 4 plan, sample version 3, security test with two Claude-mode runs, fixes W5–W9, decisions and open tasks before 2026-12-03; `09_grading_criteria.md` → 0.1.3 (criterion 4 ready).
