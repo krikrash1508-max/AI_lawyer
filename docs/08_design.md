@@ -1,6 +1,6 @@
 ---
 title: Name, visual style and mock-ups
-version: 0.7.0
+version: 0.7.1
 status: draft
 owner: TBD
 updated: 2026-11-30
@@ -67,6 +67,8 @@ Generated for the course assignment "promo image of the solution". The files are
 |------|---------|--------------|
 | [`klauzula-logo-full.webp`](brand/klauzula-logo-full.webp) | Full: symbol and the "Klauzula AI" wordmark | Site header, slides, poster |
 | [`klauzula-symbol.png`](brand/klauzula-symbol.png) | Symbol only (244×292 px) | Avatar |
+| [`klauzula-promo-16x9.webp`](brand/klauzula-promo-16x9.webp) | Promo image 16:9 (generated in ChatGPT, 2026-11-30, prompt below) | Title slide, project folder |
+| [`klauzula-promo-1x1.webp`](brand/klauzula-promo-1x1.webp) | Promo image 1:1 | Social media, folder cover |
 | [`klauzula-mark.svg`](brand/klauzula-mark.svg) | Symbol as a vector (redrawn by hand from the PNG) | Favicon and prototype header (`app/static/favicon.svg`, inline SVG), mock-ups; in dark theme colours come from the tokens |
 
 ### Message of the image
@@ -138,6 +140,8 @@ Now make a square 1:1 version (1080x1080) of the same image: logo at the top, he
 ```
 
 Checks before use: text letter by letter ("Klauzula AI", headline, subline), logo not changed, colours close to the tokens, no readable text on the contract page.
+
+Result 2026-11-30 (first generation, both formats accepted): text exact ✅, logo unchanged ✅, brand colours and red / amber / green stripes ✅, no extra text ✅. The commercial-use checks below apply to the promo image too.
 
 ### Checks before use (commercial use)
 | Check | How | Status |
