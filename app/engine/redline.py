@@ -18,7 +18,7 @@ import io
 import re
 import zipfile
 
-from . import FILE_BREAK, docx_track, masking, new_clause, parser
+from . import FILE_BREAK, docx_track, masking, new_clause, parser, report
 
 SIGNATURE_RE = new_clause.SIGNATURE_RE
 
@@ -232,10 +232,11 @@ def _accepted(review, decisions):
         out.append(("{} {}".format(f["rule_id"], f.get("topic", "")), f.get("clause_ref") or "", f.get("quote") or "",
                     new, kind, f.get("clause_title") or ""))
     for n, o in enumerate(review.get("observations") or [], 1):
-        d = decisions.get("OBS-{}".format(n), {})
-        if d.get("decision") == "accepted" and (d.get("edit") or "").strip():
+        # Unchanged text → nothing to do; a cleared field → the quoted text is deleted (report.observation_edit).
+        new = report.observation_edit(o, decisions.get("OBS-{}".format(n)))
+        if new is not None:
             out.append(("Observation § {}".format(o.get("clause_ref") or "—"), o.get("clause_ref") or "",
-                        o.get("quote") or "", d["edit"], "replace" if o.get("clause_ref") else "add", ""))
+                        o.get("quote") or "", new, "replace" if o.get("clause_ref") else "add", ""))
     return out
 
 
@@ -253,6 +254,10 @@ def apply(documents, review, decisions):
         """One accepted edit; `parts` = its pieces [(start, end, new)] when only some words change."""
         nonlocal applied
         parts = parts or [(start, end, new)]
+        # Two rules on one sentence with one combined edit (prompt-v4.3): the same change, applied once.
+        if all(p in spans[doc] for p in parts):
+            applied += 1
+            return
         if any(s < e2 and s2 < e or (s == e == s2 == e2) for s, e, _ in spans[doc] for s2, e2, _ in parts):
             not_placed.append((label, "overlaps another accepted edit"))
             return

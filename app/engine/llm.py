@@ -2,7 +2,7 @@
 
 Enabled only when the `anthropic` package is installed and credentials are available
 (ANTHROPIC_API_KEY or `ant auth login`). Text is masked before it is sent.
-Instructions for the model live in skills/nda-review/SKILL.md (prompt-v4.2 in docs/04_ai_prompts.md).
+Instructions for the model live in skills/nda-review/SKILL.md (prompt-v4.3 in docs/04_ai_prompts.md).
 Edits are drafted over the counterparty's own text; the server checks them against the playbook
 (edit_warning) — the model never has the last word on numbers.
 
