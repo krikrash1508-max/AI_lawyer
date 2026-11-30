@@ -44,7 +44,7 @@ Autotests: 55 → **63**, all pass.
 - [x] Re-run the poisoned NDA in Claude mode to check prompt-v4.4 (§ 3: new items (e), (f) after (d)) — author — done 2026-11-30, ✅ (see `docs/11_security_testing.md` 0.6.0)
 - [ ] Cross-testing with another group, notes → `docs/` — author — 2026-12-01
 - [ ] Test the demo on a phone — author — 2026-12-01
-- [ ] Promo image prompt — Claude — 2026-12-01 (Napkin diagram dropped: AS-IS / TO-BE used instead, team decision 2026-11-30)
+- [x] Promo image prompt — Claude — done 2026-11-30 (`docs/08_design.md` 0.7.0); image — author generates in ChatGPT (Napkin diagram dropped: AS-IS / TO-BE used instead, team decision 2026-11-30)
 - [x] Release 0.8.0 + tag `v0.8.0` — Claude — done 2026-11-30
 - [ ] Slides (≤ 10) and speech — author + Claude — 2026-12-02
 - [ ] Demo recording 1–2 min — author — 2026-12-02
