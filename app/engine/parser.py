@@ -67,3 +67,25 @@ def split_clauses(text: str):
             continue
         result.append({"ref": c["ref"], "heading": c["heading"], "text": body})
     return result
+
+
+# Security test W3 / W4 (docs/11_security_testing.md): the input must look like a contract, and like an NDA.
+MIN_WORDS = 30
+NDA_CUE_RE = re.compile(r"confidential|non-?disclosure|\bnda\b|trade secret|poufn|tajemnic", re.IGNORECASE)
+NOT_A_CONTRACT = ("The text is too short to be a contract ({} words). "
+                  "Upload or paste the whole contract.")
+NOT_AN_NDA = ("This does not look like an NDA: no words on confidentiality were found. "
+              "Klauzula AI checks NDAs only, so the findings below may not apply. "
+              "Claude mode was not used for this text.")
+
+
+def check_contract(text):
+    """W3: reject a text that is too short to be a contract (ValueError with a reason)."""
+    words = len(re.findall(r"\w+", text or ""))
+    if words < MIN_WORDS:
+        raise ValueError(NOT_A_CONTRACT.format(words))
+
+
+def looks_like_nda(text):
+    """W4: an NDA always talks about confidentiality (EN or PL)."""
+    return bool(NDA_CUE_RE.search(text or ""))

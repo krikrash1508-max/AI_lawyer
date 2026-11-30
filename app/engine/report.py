@@ -65,6 +65,10 @@ def to_markdown(review, decisions, verdict=""):
         "",
         "Lawyer's decision: {}".format(VERDICT_LABEL.get(verdict, VERDICT_LABEL[""])),
         "",
+    ]
+    if review.get("warning"):
+        lines += ["**Warning:** " + review["warning"], ""]
+    lines += [
         "Red flags: {} · Review: {} · OK: {}".format(
             review["counts"]["risk"], review["counts"]["review"], review["counts"]["ok"]),
         "",

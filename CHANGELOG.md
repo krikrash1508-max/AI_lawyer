@@ -6,6 +6,10 @@ versioning — [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Too short text is no longer reviewed** (security test W3): a main contract under 30 words is rejected with "The text is too short to be a contract (N words)." (`app/engine/parser.py`, `app/server.py`).
+- **A non-NDA is no longer reviewed silently as an NDA** (W4): without confidentiality words (EN / PL) the review shows ⚠ "This does not look like an NDA…" above the findings and in the report, and runs only the rule-based check (no Claude call). `app/static/app.js`, `app.css`, `app/engine/report.py`; `docs/11_security_testing.md` → 0.7.0, `09_grading_criteria.md` → 0.1.8; 4 autotests — 67 in total.
+
 ### Added
 - `docs/12_cross_testing.md` (0.1.0): cross-testing scenario for an external tester (9 steps on computer and phone, 6 questions, sample contracts only), how we run it, empty results and changes tables; `09_grading_criteria.md` → 0.1.7.
 - **Promo image** generated in ChatGPT with the logo and the prompt from `08_design.md`: `docs/brand/klauzula-promo-16x9.webp` (title slide, folder) and `klauzula-promo-1x1.webp` (social, folder cover); checked — text exact, logo unchanged, brand colours (`08_design.md` → 0.7.1, `09_grading_criteria.md` → 0.1.6: promo image ✅).
