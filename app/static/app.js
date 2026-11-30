@@ -283,7 +283,7 @@ function observationsBlock(obs) {
   if (!obs || !obs.length) return "";
   return `<div class="obs">
     <div class="eyebrow">Observations outside the playbook · ${obs.length}</div>
-    <p class="hint">Not checked against a rule — edit the text yourself if needed, or leave it as it is.</p>
+    <p class="hint">Not checked against a rule — edit the text yourself if needed (clear it to delete it), or leave it as it is.</p>
     <ul>${obs.map((o, i) => `<li data-obs="${obsKey(i)}" ${o.clause_ref ? `data-ref="${esc(o.clause_ref)}"` : ""}>
       <span class="meta" ${o.clause_ref ? 'tabindex="0" title="Show in the contract"' : ""}>${o.clause_ref ? `§ ${esc(o.clause_ref)}` : "whole contract"}</span>
       <p>${esc(o.note)}</p>
@@ -304,8 +304,26 @@ function bindObservations() {
       meta.addEventListener("keydown", (e) => { if (e.key === "Enter") highlightClause(li.dataset.ref); });
       ta.addEventListener("focus", () => highlightClause(li.dataset.ref));
     }
-    // A change after "Accept" keeps the accepted text in sync.
-    ta.addEventListener("input", () => { if (decisions[key]) decisions[key].edit = ta.value; });
+    // "Accept" needs a change: the text as it stands is not an edit (security test W9). An empty field = delete.
+    const quote = (current.observations[+key.slice(4) - 1] || {}).quote || "";
+    const norm = (s) => s.split(/\s+/).filter(Boolean).join(" ");
+    const accept = li.querySelector('[data-act="accepted"]'), status = li.querySelector(".decision");
+    const sync = () => {
+      const on = decisions[key]?.decision === "accepted";
+      const unchanged = norm(ta.value) === norm(quote), del = !norm(ta.value) && !!quote;
+      accept.disabled = !on && unchanged;
+      accept.textContent = on ? "Undo" : del ? "Accept deletion" : "Accept edit";
+      accept.title = !on && unchanged ? "Change the text first — the text as it is needs no edit" : "";
+      status.textContent = on ? (del ? "Deletion accepted" : "Edit accepted") : "";
+    };
+    // A change after "Accept" keeps the accepted text in sync; back to the original text = no edit.
+    ta.addEventListener("input", () => {
+      if (decisions[key]) {
+        if (norm(ta.value) === norm(quote)) { delete decisions[key]; li.classList.remove("accepted"); renderDecision(); }
+        else decisions[key].edit = ta.value;
+      }
+      sync();
+    });
     li.querySelectorAll("[data-act]").forEach((btn) => btn.addEventListener("click", async () => {
       if (btn.dataset.act === "copy") {
         try { await navigator.clipboard.writeText(ta.value); btn.textContent = "Copied"; } catch { ta.select(); }
@@ -314,10 +332,10 @@ function bindObservations() {
       const on = decisions[key]?.decision !== "accepted";
       if (on) decisions[key] = { decision: "accepted", edit: ta.value }; else delete decisions[key];
       li.classList.toggle("accepted", on);
-      btn.textContent = on ? "Undo" : "Accept edit";
-      li.querySelector(".decision").textContent = on ? "Edit accepted" : "";
+      sync();
       renderDecision();
     }));
+    sync();
   });
 }
 

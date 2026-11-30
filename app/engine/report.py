@@ -8,6 +8,17 @@ EDIT_LABEL = {"fill_blank": "Fill in the blank", "amend": "Amended wording", "ad
 DECISION_LABEL = {"accepted": "Edit accepted", "rejected": "Edit rejected", "": "No decision"}
 
 
+def observation_edit(o, d):
+    """What an accepted observation changes: None — nothing (not accepted, or the text was left as it
+    was), "" — the quoted text is deleted (the lawyer cleared the field), else the new wording."""
+    if not d or d.get("decision") != "accepted":
+        return None
+    edit, quote = (d.get("edit") or "").strip(), (o.get("quote") or "").strip()
+    if not edit:
+        return "" if quote else None
+    return None if " ".join(edit.split()) == " ".join(quote.split()) else edit
+
+
 VERDICT_LABEL = {
     "sign": "Ready for signing — no edits to send",
     "edits": "Edits to send to the counterparty (via sales / purchasing)",
@@ -20,8 +31,9 @@ def to_markdown(review, decisions, verdict=""):
                 if f["level"] != "ok" and decisions.get(f["rule_id"], {}).get("decision") == "accepted"]
     # Observations the lawyer edited in place are keyed "OBS-<n>" (1-based, in the order shown).
     obs_edits = [(o, "OBS-{}".format(i)) for i, o in enumerate(review.get("observations") or [], 1)]
-    accepted_obs = [(o, k) for o, k in obs_edits
-                    if decisions.get(k, {}).get("decision") == "accepted" and decisions[k].get("edit", "").strip()]
+    # An observation accepted with its text unchanged is not an edit (it never goes to the counterparty).
+    accepted_obs = [(o, k, observation_edit(o, decisions.get(k))) for o, k in obs_edits]
+    accepted_obs = [x for x in accepted_obs if x[2] is not None]
     lines = [
         "# Contract review report — {}".format(review.get("filename") or "contract"),
         "",
@@ -43,9 +55,11 @@ def to_markdown(review, decisions, verdict=""):
         for o, key in obs_edits:
             where = "§ " + o["clause_ref"] if o.get("clause_ref") else "whole contract"
             lines.append("- {}: {}{}".format(where, o["note"], ' — "{}"'.format(o["quote"]) if o.get("quote") else ""))
-            d = decisions.get(key, {})
-            if d.get("decision") == "accepted":
-                lines.append("  Lawyer's wording: {}".format(d.get("edit") or o.get("quote") or ""))
+            new = observation_edit(o, decisions.get(key))
+            if new == "":
+                lines.append("  Lawyer's decision: delete this text")
+            elif new:
+                lines.append("  Lawyer's wording: {}".format(new))
         lines.append("")
     if review.get("risk_changes"):
         lines += ["## Since the previous round", ""]
@@ -56,14 +70,23 @@ def to_markdown(review, decisions, verdict=""):
         lines.append("")
     if verdict == "edits" and (accepted or accepted_obs):
         lines += ["## Edits to send to the counterparty", ""]
+        # Two rules on one sentence may carry one combined edit (prompt-v4.3): it is listed once.
+        sent = {}
         for f in accepted:
             where = "§ " + f["clause_ref"] if f.get("clause_ref") else "new clause"
-            lines += ["- {} ({}): {}".format(f["topic"], where, decisions[f["rule_id"]].get("edit") or f["suggested_edit"])]
+            text = decisions[f["rule_id"]].get("edit") or f["suggested_edit"]
+            key = (where, " ".join(text.split()))
+            if key in sent:
+                lines[sent[key]] = lines[sent[key]].replace(" (" + where + "):", " / {} ({}):".format(f["topic"], where), 1)
+                continue
+            sent[key] = len(lines)
+            lines += ["- {} ({}): {}".format(f["topic"], where, text)]
             if f.get("note_for_counterparty"):
                 lines += ["  Why: " + f["note_for_counterparty"]]
-        for o, k in accepted_obs:
+        for o, k, new in accepted_obs:
             where = "§ " + o["clause_ref"] if o.get("clause_ref") else "whole contract"
-            lines += ["- Outside the playbook ({}): {}".format(where, decisions[k]["edit"])]
+            lines += ["- Outside the playbook ({}): {}".format(
+                where, new or 'delete "{}"'.format(o.get("quote", "").strip()))]
         lines.append("")
     lines += [
         "| # | Topic | Result | Clause | Decision |",
