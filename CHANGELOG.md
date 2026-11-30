@@ -7,6 +7,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Promo image** generated in ChatGPT with the logo and the prompt from `08_design.md`: `docs/brand/klauzula-promo-16x9.webp` (title slide, folder) and `klauzula-promo-1x1.webp` (social, folder cover); checked — text exact, logo unchanged, brand colours (`08_design.md` → 0.7.1, `09_grading_criteria.md` → 0.1.6: promo image ✅).
 - **Prompt for the promo image** (`docs/08_design.md` → 0.7.0, section 4): ChatGPT prompt with the uploaded logo — 16:9 promo image with the tagline "Your playbook, every clause.", contract page with red / amber / green clause stripes, brand colours; follow-up prompt for a 1:1 version; checks before use.
 
 ### Changed
