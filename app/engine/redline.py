@@ -231,6 +231,9 @@ def _accepted(review, decisions):
             "add" if f.get("edit_type") == "add_clause" or not f.get("clause_ref") else "replace")
         out.append(("{} {}".format(f["rule_id"], f.get("topic", "")), f.get("clause_ref") or "", f.get("quote") or "",
                     new, kind, f.get("clause_title") or ""))
+    # Two edits of one sentence where one is inside the other (W8): only the fuller one is applied.
+    into = report.absorbed_edits([(n, x[1], x[2], x[3]) for n, x in enumerate(out) if x[4] == "replace"])
+    out = [x for n, x in enumerate(out) if n not in into]
     for n, o in enumerate(review.get("observations") or [], 1):
         # Unchanged text → nothing to do; a cleared field → the quoted text is deleted (report.observation_edit).
         new = report.observation_edit(o, decisions.get("OBS-{}".format(n)))
