@@ -100,6 +100,18 @@ class EngineTest(unittest.TestCase):
         status = {c["ref"]: c["status"] for c in r2["changes"]}
         self.assertEqual(status["6"], "removed")
 
+    def test_sample_round3_removes_indemnity(self):
+        # "Try sample version 3": the counterparty drops the indemnity → NDA-07 improves, clause 3 changes (+ the sample note in the preamble).
+        v3 = (APP / "samples" / "nda_counterparty_round3.txt").read_text(encoding="utf-8")
+        prev = lambda r: {"round": r["round"], "clauses": r["clauses"], "findings": r["findings"]}  # noqa: E731
+        r1 = engine.review(V1, use_claude=False)
+        r2 = engine.review(V2, use_claude=False, previous=prev(r1))
+        r3 = engine.review(v3, use_claude=False, previous=prev(r2))
+        self.assertEqual(r3["round"], 3)
+        self.assertEqual(levels(r3)["NDA-07"], "ok")
+        self.assertIn("NDA-07", [x["rule_id"] for x in r3["risk_changes"] if x["direction"] != "new_risk"])
+        self.assertEqual([c["ref"] for c in r3["changes"] if c["status"] != "unchanged"], ["preamble", "3"])
+
     def test_report_verdict(self):
         r = engine.review(V1, use_claude=False)
         md = report.to_markdown(r, {"NDA-01": {"decision": "accepted", "edit": "Polish law applies."}}, "edits")

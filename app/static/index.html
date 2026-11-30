@@ -52,7 +52,7 @@
             <button class="btn" id="paste-run">Check pasted text</button>
           </details>
           <div class="row">
-            <button class="btn primary" id="sample-run">Try the sample NDA</button>
+            <button class="btn primary sample-btn" id="sample-run">Try the sample NDA</button>
             <span class="hint">Fictional NDA with typical problems: foreign law, perpetual term, PLN 500,000 penalty.</span>
           </div>
           <p class="error" id="review-error" hidden></p>
@@ -99,7 +99,7 @@
             <div class="next-round" id="next-round" hidden>
               <span class="hint">Counterparty answered with a new version?</span>
               <label class="btn" for="next-file"><input type="file" id="next-file" accept=".docx,.txt,.md" multiple hidden>Upload new version</label>
-              <button class="btn" id="next-sample">Try sample version 2</button>
+              <button class="btn sample-btn" id="next-sample">Try sample version 2</button>
               <ul class="uploads" id="next-uploads" aria-live="polite" hidden></ul>
               <div class="start-row" id="next-start-row" hidden>
                 <button class="btn primary" id="next-start" disabled>Start analysis</button>

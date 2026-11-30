@@ -151,19 +151,33 @@ function makeUploader({ list, row, start, hint, nextRound }) {
     render();
   });
 
-  start.addEventListener("click", async () => {
+  start.addEventListener("click", () => {
     const ok = accepted();
     if (start.disabled || !ok.length) return;
+    analyse(ok, { files: ok.map((i) => ({ file_b64: i.b64, filename: i.name })) });
+  });
+
+  async function analyse(ok, payload) {
     busy = true;
+    document.querySelectorAll(".sample-btn").forEach((b) => (b.disabled = true));
     ok.forEach((i) => (i.status = "analysing"));
     startProgress();
-    const done = await runReview({ files: ok.map((i) => ({ file_b64: i.b64, filename: i.name })) }, nextRound, finishProgress);
+    const done = await runReview(payload, nextRound, finishProgress);
     stopProgress();
     busy = false;
+    document.querySelectorAll(".sample-btn").forEach((b) => (b.disabled = false));
     if (done) items = [];
     else ok.forEach((i) => (i.status = "ok"));
     render();
-  });
+  }
+
+  // A built-in sample: shown as a file card with the same progress ring, analysed at once.
+  function runText(name, text) {
+    if (busy) return;
+    const item = { id: ++seq, name, size: new Blob([text]).size, status: "ok", clauses: 0 };
+    items = [item];
+    analyse([item], { text, filename: name });
+  }
 
   // Only the changing parts are repainted every tick, so the buttons and the list are not rebuilt.
   function paint() {
@@ -197,7 +211,7 @@ function makeUploader({ list, row, start, hint, nextRound }) {
     progress = null;
   }
 
-  return { add, reset: () => { if (!busy) { items = []; render(); } } };
+  return { add, runText, reset: () => { if (!busy) { items = []; render(); } } };
 }
 
 const intakeUpload = makeUploader({ list: $("#uploads"), row: $("#start-row"), start: $("#start"), hint: $("#start-hint"), nextRound: false });
@@ -205,7 +219,7 @@ const nextUpload = makeUploader({ list: $("#next-uploads"), row: $("#next-start-
 
 $("#sample-run").addEventListener("click", async () => {
   const s = await getSamples();
-  runReview({ text: s.nda_counterparty_v1, filename: "nda_counterparty_v1.txt (sample)" });
+  intakeUpload.runText("nda_counterparty_v1.txt (sample)", s.nda_counterparty_v1);
 });
 $("#paste-run").addEventListener("click", () => {
   const text = $("#paste").value.trim();
@@ -218,9 +232,13 @@ drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); intakeUpload.add([...e.dataTransfer.files]); });
 
 $("#next-file").addEventListener("change", (e) => { nextUpload.add([...e.target.files]); e.target.value = ""; });
+// The sample negotiation: version N is offered after round N-1 (round 1 → version 2, round 2 → version 3).
+const NEXT_SAMPLE = { 2: "nda_counterparty_v2", 3: "nda_counterparty_round3" };
 $("#next-sample").addEventListener("click", async () => {
+  const key = NEXT_SAMPLE[current ? current.round + 1 : 2];
+  if (!key) return;
   const s = await getSamples();
-  runReview({ text: s.nda_counterparty_v2, filename: "nda_counterparty_v2.txt (sample)" }, true);
+  nextUpload.runText(`${key}.txt (sample)`, s[key]);
 });
 
 $("#new-review").addEventListener("click", () => {
@@ -447,6 +465,9 @@ function renderDecision() {
   $("#dp-out").hidden = !verdict;
   $("#contract-hint").textContent = `Contract with ${accepted} accepted edit${accepted === 1 ? "" : "s"}:`;
   $("#next-round").hidden = verdict !== "edits";
+  const nextVersion = r.round + 1;
+  $("#next-sample").textContent = `Try sample version ${nextVersion}`;
+  $("#next-sample").hidden = !NEXT_SAMPLE[nextVersion];
   if (verdict === "sign") {
     $("#dp-result").innerHTML = "<strong>Ready for signing.</strong> " +
       (openRisk ? `Note: ${openRisk} red flag${openRisk === 1 ? " stays" : "s stay"} in the text — the report records that you accepted the risk.` : "The report records your decision for sales.");
