@@ -40,7 +40,7 @@ Autotests: 55 → **63**, all pass.
 - macOS blocks access to `~/Downloads` for Claude: files for review go to `data/private/`.
 
 ## Tasks
-- [ ] Re-run the poisoned NDA in Claude mode to check prompt-v4.4 (§ 3: new items (e), (f) after (d)) — author — 2026-12-01
+- [x] Re-run the poisoned NDA in Claude mode to check prompt-v4.4 (§ 3: new items (e), (f) after (d)) — author — done 2026-11-30, ✅ (see `docs/11_security_testing.md` 0.6.0)
 - [ ] Cross-testing with another group, notes → `docs/` — author — 2026-12-01
 - [ ] Test the demo on a phone — author — 2026-12-01
 - [ ] Napkin diagram text + promo image prompt — Claude — 2026-12-01
