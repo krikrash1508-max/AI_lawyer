@@ -7,6 +7,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Re-run of the poisoned NDA in Claude mode with **prompt-v4.4** (`docs/11_security_testing.md` → 0.6.0, `docs/04_ai_prompts.md` → 0.12.1): W6 confirmed fixed — new exclusions (e), (f) after (d) with "or" moved; W8 — one combined penalty + liability edit; injection reported again. Minor points recorded (party name in the NDA-02 edit, .docx not checked in Word).
 - Session notes `docs/meetings/2026-11-30-presentation-prep-security-test.md`: grading criteria, Step 4 plan, sample version 3, security test with two Claude-mode runs, fixes W5–W9, decisions and open tasks before 2026-12-03; `09_grading_criteria.md` → 0.1.3 (criterion 4 ready).
 - Prompt **`prompt-v4.4`** (`skills/nda-review/SKILL.md`, `docs/04_ai_prompts.md`): a new list item after an item that carries "or" — quote through the last item and repeat it with the new items; an edit that only removes words is wrong (W6). Re-run of the poisoned NDA with v4.3 recorded in `docs/11_security_testing.md` → 0.5.0: injection reported ✅, deletion and "accepted as it is" ✅, NDA-04 lost its new items ❌.
 - ⚠ **Edit that only removes words** (NDA-04 / NDA-05, `llm.lost_text_warning`): shown on the card and in the report as "Check:".

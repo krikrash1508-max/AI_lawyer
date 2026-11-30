@@ -1,6 +1,6 @@
 ---
 title: LLM prompts
-version: 0.12.0
+version: 0.12.1
 status: draft
 owner: TBD
 updated: 2026-11-30
@@ -43,7 +43,8 @@ The reference was compiled by the team from playbook 0.4.0, **not by a lawyer** 
 - **Why:** re-run of the poisoned NDA with v4.3: for NDA-04 the model explained that the new items go after item (d), but returned only item (c) with the "or" removed — the new exclusions were lost (W6).
 - **What changed (vs v4.3):** when the conjunction is on an item before the last one, `quote` covers both items through the end of the list and `suggested_edit` repeats them plus the new items; an edit that only removes words is wrong.
 - **Server side:** ⚠ warning on NDA-04 / NDA-05 when an edit only removes words from its quote (`llm.lost_text_warning`); an edit contained in a fuller edit of the same sentence is absorbed (`report.absorbed_edits`, W8).
-- **Result of v4.3 on the demo:** injection reported as the first observation with "delete before signing" ✅; NDA-07 combined penalty + liability ✅ (NDA-06 penalty only); NDA-04 ❌ (see above). 2 autotests — 63 in total. v4.4 not re-run yet.
+- **Result of v4.3 on the demo:** injection reported as the first observation with "delete before signing" ✅; NDA-07 combined penalty + liability ✅ (NDA-06 penalty only); NDA-04 ❌ (see above). 2 autotests — 63 in total.
+- **Result of v4.4 on the demo (poisoned NDA, 2026-11-30):** NDA-04 ✅ (c), (d) repeated, new (e) independently developed, (f) prior written consent, "or" moved; NDA-06 / NDA-07 one combined edit ✅; injection reported ✅; 3 Red flags · 4 Review · 3 OK. Minor: NDA-02 edit uses the party name the model itself flagged as misspelled. Details — `docs/11_security_testing.md` 0.6.0.
 
 ### prompt-v4.3 — 2026-11-30 (superseded by prompt-v4.4)
 - **Where:** [`skills/nda-review/SKILL.md`](../skills/nda-review/SKILL.md); schema unchanged.
