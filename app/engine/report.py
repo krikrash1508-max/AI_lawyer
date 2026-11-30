@@ -60,6 +60,8 @@ def to_markdown(review, decisions, verdict=""):
                 lines.append("  Lawyer's decision: delete this text")
             elif new:
                 lines.append("  Lawyer's wording: {}".format(new))
+            elif decisions.get(key, {}).get("decision") == "accepted":
+                lines.append("  Lawyer's decision: accepted as it is (no change to send)")
         lines.append("")
     if review.get("risk_changes"):
         lines += ["## Since the previous round", ""]
