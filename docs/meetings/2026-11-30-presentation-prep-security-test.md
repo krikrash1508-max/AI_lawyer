@@ -44,10 +44,10 @@ Autotests: 55 → **63**, all pass.
 - [ ] Cross-testing with another group, notes → `docs/` — author — 2026-12-01
 - [ ] Test the demo on a phone — author — 2026-12-01
 - [ ] Napkin diagram text + promo image prompt — Claude — 2026-12-01
-- [ ] Release 0.8.0 + tag `v0.8.0` — Claude — before 2026-12-02
+- [x] Release 0.8.0 + tag `v0.8.0` — Claude — done 2026-11-30
 - [ ] Slides (≤ 10) and speech — author + Claude — 2026-12-02
 - [ ] Demo recording 1–2 min — author — 2026-12-02
 - [ ] Google Drive folder, links open from another account — team — 2026-12-02
-- [ ] RACI names in `10_building_plan.md` — author
+- [x] RACI names in `10_building_plan.md` — author — done 2026-11-30 (`10_building_plan.md` 0.2.0)
 - [ ] Add `nda_counterparty_round3.txt` to the NotebookLM notebook — author
 - [ ] Open weak spots: W1 signature-only names, W3 empty text, W4 non-NDA warning — Claude — after the presentation

@@ -6,6 +6,9 @@ versioning — [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **RACI matrix with names** (`docs/10_building_plan.md` → 0.2.0): roles by what each member does — Kristina Kogay (Product owner & developer), Nevra Kazkondu (Legal review & playbook), Umay Ören (Testing & cross-testing), Alyssa Khurana (Research & market), Maria Kaczmarek (Presentation & design); cross-testing and phone test now owned by Umay; separate rows for slides / project folder (Maria) and demo recording (Kristina). Milestone M6 ✅ (v0.8.0). `09_grading_criteria.md` → 0.1.4.
+
 ## [0.8.0] — 2026-11-30
 Contract + annexes in one upload with an explicit "Start analysis" (ADR-0013); Claude prompt prompt-v3 → **prompt-v4.4** (edits drafted over the counterparty's text in the contract's own terms, observations outside the playbook, the contract treated as data, not instructions); editable observations with "Accept edit" / "Accept deletion"; contract download as .docx with real Word track changes (word-level, new list items, numbered new clauses before the signatures); playbook 0.6.1 in English; analysis progress ring; NotebookLM buttons (FR-026); sample version 3; grading criteria, Step 4 building plan and security test (W2, W5–W9 fixed and confirmed in Claude mode). 63 autotests. Open: W1, W3, W4, Claude API processing region (NFR-002), .docx check in Word.
 
