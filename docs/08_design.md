@@ -1,9 +1,9 @@
 ---
 title: Name, visual style and mock-ups
-version: 0.6.0
+version: 0.6.1
 status: draft
 owner: TBD
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Name, visual style and mock-ups
@@ -13,6 +13,8 @@ Interactive version (process, style, screen mock-ups, specification, observation
 > **0.3.0:** the mock-ups were rebuilt around the TO-BE process ([ADR-0007](decisions/0007-scope-v0-2-to-be-process.md)): screens Upload → Report → Decision → Round 2 → Playbook; the Compare tab and the Word add-in screen were removed from the mock-ups; the logo was redrawn as SVG and is used in the prototype; the name "Klauzula AI" appears in all mock-ups and in the interface.
 
 > **0.5.0:** analysis progress in the file card. While a file is checked — a spinner. After **Start analysis** — a ring with an **estimated** percentage, the stage ("Reading and masking names…" → "Checking against the playbook…" / "Claude is checking…" → "Preparing the report…", after 1.5× the usual time "Taking longer than usual…") and seconds passed; a thin bar on the button "Analysing… N%". The server reports no progress (one request), so the % is estimated from the last runs in this browser (per mode, default 45 s Claude / 3 s rule-based), stops at 95% and reaches 100% (green) when the answer arrives. Reduced motion: no animation, numbers stay. The sample, the pasted text and Round 2 via the sample button have no ring.
+>
+> **0.6.1:** the built-in samples ("Try the sample NDA", "Try sample version N") run through the same file card with the progress ring. The next-round sample button names the version that comes next: after round 1 — "Try sample version 2", after round 2 — "Try sample version 3"; after round 3 there is no sample, so the button is hidden.
 
 > **0.6.0:** NotebookLM buttons (FR-026): "Ask NotebookLM ↗" on Red flag / Review cards, after Copy, aligned right in the accent colour (a link, not a decision); after a click — "Question copied — paste it into NotebookLM (⌘V / Ctrl+V)" under it. "Open NotebookLM ↗" next to "New contract" above the report and under the Playbook status. Hidden when no notebook link is set.
 

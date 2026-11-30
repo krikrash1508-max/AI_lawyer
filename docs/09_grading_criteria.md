@@ -1,0 +1,71 @@
+---
+title: Final presentation — requirements and grading criteria
+version: 0.1.2
+status: draft
+owner: Kristina Kogay
+updated: 2026-11-30
+---
+
+# Final presentation — requirements and grading criteria
+
+Source: course instructor's message "Group project – all requirements and grading criteria for the final presentation" (course "Generative AI for Managers [2026]"), copied 2026-11-30.
+This file is the checklist for the **presentation**, the **speech** and the **project folder** (Google Drive).
+
+## 1. Key facts
+
+| Item | Value |
+|---|---|
+| Date | **2026-12-03**, final on-campus session |
+| Total | **384 points** |
+| Track | Startup (Klauzula AI) |
+| Slides | **≤ 10**, made in an AI tool, editable until the last minute |
+| Final deadline for all steps | end of semester |
+| Steps 1–3 | max points automatically (course switch), but their files **must be in the folder** |
+
+## 2. What the presentation must explain
+
+1. The problem and who has it, with the key conclusions from research.
+2. What the solution is and how it works, with a process diagram.
+3. What role AI plays and what knowledge it relies on.
+4. What the tests taught us and what we changed.
+5. How the solution could be developed further or implemented.
+
+Plus a **live demo** of the working solution.
+
+## 3. Grading criteria
+
+| # | Criterion | Pts | What is checked |
+|---|---|---|---|
+| 1 | Working solution and demo | 100 | Permanent link; works on another computer **and on a phone**; live demo of main features end-to-end. Fewer features that work > more that fail. |
+| 2 | Problem, users and research | 50 | Clear problem and target user; real insights, verified sources, conclusions that shaped the solution. |
+| 3 | How the solution works | 50 | Process diagram: which steps AI does, where a human checks/approves. (Before/after — required for the organisation track only.) |
+| 4 | Instructions, knowledge base and security | 60 | AI instructions: role, context, answer format, few-shot examples. NotebookLM base with materials chosen for a reason + how the solution uses them. How we tried to break it and what restrictions we added. |
+| 5 | Testing and iteration | 50 | Lessons from cross-testing with another group; the **3 most important corrections**; how it changed from v0.1 to final. |
+| 6 | Further development | 20 | Realistic development / implementation idea. |
+| 7 | Style and aesthetics | 30 | Consistent identity (name, colours, style from step 3) in app **and** slides; visuals instead of text; storytelling; confident delivery. |
+| 8 | Teamwork | 10 | Every member presents a part; smooth handovers. |
+| 9 | Submission and project folder | 14 | Links to solution, presentation, folder submitted and open to outsiders. Folder understandable in a few minutes; materials from all steps + Napkin diagram, promotional image, cross-testing notes, 1–2 min demo recording. |
+|  | **Total** | **384** | |
+
+## 4. Readiness map (as of 2026-11-30)
+
+✅ ready · 🟡 partly / needs packaging for slides · ❌ missing
+
+| # | What we have | Status | Gap |
+|---|---|---|---|
+| 1 | Public demo https://klauzula-ai.onrender.com (ADR-0008); v0.7.0 + unreleased 0.8.0 features | 🟡 | Phone test not recorded; free instance sleeps — open 2–3 min before; demo script |
+| 2 | `docs/07_research.md`, `docs/00_overview.md`, ADR-0002 (Poland, in-house lawyers) | 🟡 | 1 slide: problem + user + 3 conclusions with sources |
+| 3 | `docs/diagrams/as-is.svg`, `to-be.svg`, `docs/03_architecture.md` | 🟡 | Mark AI steps vs. lawyer approval on the diagram; **Napkin diagram** ❌ |
+| 4 | `skills/nda-review/SKILL.md` (prompt-v4.2, examples), `docs/04_ai_prompts.md`, `docs/rag/` (NotebookLM, BM25), `docs/05_legal_compliance.md` (masking, limits) | 🟡 Security: show live that personal-data masking works (team decision 2026-11-30); a documented break attempt (e.g. prompt injection) would cover "how we tried to break it" more fully |
+| 5 | Prompt history v1 → v4.2, meeting notes, CHANGELOG | 🟡 **Cross-testing with another group** ❌ (to be arranged); candidate correction: observations outside the playbook had no edit field → made editable with "Accept edit" (FR-024); pick top-3; v0.1 vs final screenshots |
+| 6 | Ideas scattered in ADRs / requirements | 🟡 | 1 slide: roadmap (more contract types, EU region, Word add-in…) |
+| 7 | Brand `docs/brand/`, `docs/08_design.md`, mock-ups | 🟡 | Slides in the same colours/fonts; **promotional image** ❌ |
+| 8 | — | 🟡 | Speech split — decided by the team |
+| 9 | Git repo | ❌ | Google Drive folder — later; step 4 materials — drafted in `10_building_plan.md` (RACI names to fill in); demo recording 1–2 min — Kristina records |
+
+## 5. Before 2026-12-03 — checklist
+
+- [ ] Solution, presentation and folder links open from another (non-group) account.
+- [ ] Solution tested on a phone.
+- [ ] Demo recording (1–2 min) ready as a backup.
+- [ ] Decided who presents which part.

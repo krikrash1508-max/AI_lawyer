@@ -17,6 +17,8 @@ A web service that helps review and compare contracts between counterparties.
 | `docs/06_playbook/` | Contract review checklists |
 | `docs/07_research.md` | Research: problem, users, competitors in Poland and the EU (Project Step 2) |
 | `docs/08_design.md` | Name, visual style, mock-ups (Step 3) |
+| `docs/09_grading_criteria.md` | Final presentation: grading criteria and readiness map |
+| `docs/10_building_plan.md` | Step 4: MoSCoW backlog, RACI, milestones |
 | `docs/mockups/` | Design pack: process, style, screen mock-ups (HTML) |
 | `docs/diagrams/` | Process diagrams (SVG) |
 | `docs/rag/` | RAG knowledge base: source library (`sources/`), NotebookLM guide, test questions (ADR-0009) |

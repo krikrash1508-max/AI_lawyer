@@ -1,9 +1,9 @@
 ---
 title: RAG knowledge base — NotebookLM guide
-version: 0.1.6
+version: 0.1.7
 status: draft
 owner: TBD
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # RAG knowledge base — NotebookLM guide
@@ -22,7 +22,7 @@ Decision: [ADR-0009](../decisions/0009-rag-notebooklm-and-bm25.md). One source l
 | `00_official_links.md` | List of official links (ISAP, EUR-Lex) — where to download full texts | Yes |
 | `01_playbook_nda.md` | NDA playbook in readable form: rule → why it matters → legal basis → recommended edit. **Generated** from `app/playbooks/nda_pl.json` | Yes |
 | `02_kodeks_cywilny.md` … `08_other_polish_acts.md` | Short excerpts / summaries of KC, UZNK, Directive 2016/943, Rome I, Brussels I bis, GDPR, KPC, KP, Accounting Act — all marked **to verify** | Yes |
-| `samples/nda_counterparty_v1.txt` … `v3.txt`, `samples/nda_pl_*.txt` | Fictional NDAs (copies of `app/samples/`, no real data); `nda_pl_*` are in Polish | Yes |
+| `samples/nda_counterparty_v1.txt` … `v3.txt`, `samples/nda_counterparty_round3.txt`, `samples/nda_pl_*.txt` | Fictional NDAs (copies of `app/samples/`, no real data); `nda_pl_*` are in Polish | Yes |
 | Official PDFs from ISAP / EUR-Lex | You download them yourself (step 1) | Yes — **not** committed to the repository |
 
 Rules: **only anonymised or public material** goes to NotebookLM (Google). Never upload a real contract, a client's name or any personal data ([05_legal_compliance.md](../05_legal_compliance.md)).
@@ -43,10 +43,10 @@ Rules: **only anonymised or public material** goes to NotebookLM (Google). Never
 
 ### Step 3. Upload the sources
 1. In the **Sources** panel click **+ Add** → **Upload file** (or drag files in).
-2. Select all `.md` files from `docs/rag/sources/` and the six `.txt` files from `docs/rag/sources/samples/`.
+2. Select all `.md` files from `docs/rag/sources/` and the seven `.txt` files from `docs/rag/sources/samples/`.
    - If NotebookLM does not accept `.md`, open the file, copy all text and use **Copied text** instead (paste, then name the source after the file).
 3. Add the PDFs from step 1.
-4. Wait until every source shows as ready (no spinner). Check: 9 Markdown + 6 samples + your PDFs.
+4. Wait until every source shows as ready (no spinner). Check: 9 Markdown + 7 samples + your PDFs.
 
 ### Step 4. Paste the instructions (prompt `notebooklm-v4`)
 1. In the **Chat** panel click the settings icon (**Configure chat** / "Customize").
