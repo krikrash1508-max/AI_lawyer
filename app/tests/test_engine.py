@@ -599,6 +599,34 @@ class TrackChangesDocxTest(unittest.TestCase):
         decisions = {k: {"decision": "accepted", "edit": ""} for k, x in f.items() if x["level"] == "risk"}
         return r, decisions
 
+    def test_edits_keep_the_signature_block(self):
+        # The last clause holds the signatures; a quote that ran into them deleted "IN WITNESS WHEREOF…"
+        # in round 1, and the signatures fell apart in round 2.
+        from engine import redline
+        sig = ("IN WITNESS WHEREOF the Parties have executed this Agreement.\n"
+               "For and on behalf of Alfa Logistics sp. z o.o.:\n__________________\n(company stamp)")
+        text = V1.replace("This Agreement shall be governed by the laws of England and Wales. "
+                          "Any dispute shall be submitted to the courts of London.",
+                          "The laws of Austria will govern this Agreement.\n" + sig)
+        r = engine.review(text, use_claude=False)
+        law = next(f for f in r["findings"] if f["rule_id"] == "NDA-01")
+        self.assertNotIn("WITNESS", law["quote"])  # the rule quotes the clause, not the signatures
+        # A quote of the whole clause with its signatures (as Claude may return): the edit stops before them.
+        law.update(level="risk", quote=r["clauses"][-1]["text"],
+                   suggested_edit="This Agreement shall be governed by the laws of the Republic of Poland.")
+        decisions = {"NDA-01": {"decision": "accepted", "edit": ""}}
+        for f in r["findings"]:
+            if f["level"] != "ok" and f["rule_id"] != "NDA-01":
+                decisions[f["rule_id"]] = {"decision": "accepted", "edit": ""}
+        _, data, _, not_placed = redline.to_docx([{"filename": "nda.txt", "text": text}], r, decisions)
+        self.assertNotIn("NDA-01", " ".join(x[0] for x in not_placed))
+        accepted = self._accepted(data)
+        self.assertIn("Republic of Poland", accepted)
+        self.assertNotIn("Austria", accepted)
+        for line in sig.splitlines():
+            self.assertIn(line, accepted)
+        self.assertLess(accepted.index("Personal Data"), accepted.index("IN WITNESS WHEREOF"))  # new clauses before
+
     def test_txt_source_gets_tracked_docx(self):
         from engine import redline
         r, decisions = self._review(V1)

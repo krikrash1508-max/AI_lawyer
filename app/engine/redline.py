@@ -79,6 +79,22 @@ def _split(documents):
     return texts, clauses, mapping
 
 
+def _outside_signatures(body, m, new):
+    """(quoted text, new text) cut before the signature block when a quote of the clause runs into it.
+
+    The last clause often holds the signature block ("IN WITNESS WHEREOF…", "For and on behalf of…").
+    A quote that ran past the clause into it (Claude, or a long quote) deleted the signatures with the edit.
+    """
+    sig = SIGNATURE_RE.search(body, m.start())
+    if not sig or sig.start() >= m.end() or not body[m.start():sig.start()].strip():
+        return m.group(0), new
+    old = body[m.start():sig.start()].rstrip()
+    cut = SIGNATURE_RE.search(new)  # the edit repeats the signature lines: keep them out of it too
+    if cut and new[:cut.start()].strip():
+        new = new[:cut.start()].rstrip()
+    return old, new
+
+
 def _new_clause_point(text, clauses):
     """Where a missing clause goes: after the last clause of the main contract, before its signature block."""
     if not clauses:
@@ -291,10 +307,11 @@ def apply(documents, review, decisions):
             m = (re.search(_pattern(quote.strip(), mapping), body, re.S)
                  or re.search(_pattern(quote.strip()), body, re.S))  # e.g. a name in another grammatical case
             if m:
+                old, new = _outside_signatures(body, m, new)
                 base = c["start"] + m.start()
-                parts = [(base + s, base + e, t) for s, e, t in _minimal(m.group(0), new)]
+                parts = [(base + s, base + e, t) for s, e, t in _minimal(old, new)]
                 if parts:
-                    add_span(c["doc"], base, c["start"] + m.end(), new, label, parts)
+                    add_span(c["doc"], base, base + len(old), new, label, parts)
                 else:
                     not_placed.append((label, "the edit does not change the text of § {}".format(ref)))
             else:
