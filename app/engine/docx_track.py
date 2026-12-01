@@ -262,6 +262,66 @@ class _Doc:
         parent.insert(at, node)
 
 
+# Track changes already in the uploaded file (e.g. the counterparty's version): accepting them is what
+# the review assumes (`parser.docx_to_text` reads w:t, not w:delText), so the clean copy does the same.
+_REMOVED = {"del", "moveFrom"}            # deleted / moved-away content
+_UNWRAPPED = {"ins", "moveTo"}            # inserted / moved-here content stays, its wrapper goes
+_DROPPED = {"rPrChange", "pPrChange", "sectPrChange", "tblPrChange", "tblPrExChange", "tblGridChange",
+            "trPrChange", "tcPrChange", "numberingChange", "cellIns", "cellDel", "cellMerge",
+            "moveFromRangeStart", "moveFromRangeEnd", "moveToRangeStart", "moveToRangeEnd"}
+_MARKERS = (q("rPr"), q("trPr"))          # inside these, w:ins / w:del only mark a paragraph mark, run or row
+
+
+def accept_revisions(root):
+    """Accept every tracked change in document.xml in place: Word's "Accept All Changes"."""
+    parent = {c: p for p in root.iter() for c in p}
+    rows, joined = [], []
+    for el in list(root.iter()):
+        tag = el.tag.split("}")[-1]
+        host = parent.get(el)
+        if host is None:
+            continue
+        if host.tag in _MARKERS and tag in _REMOVED | _UNWRAPPED:
+            host.remove(el)
+            if tag == "del" and host.tag == q("trPr"):
+                rows.append(parent[host])          # a deleted table row
+            elif tag == "del" and parent.get(host) is not None and parent[host].tag == q("pPr"):
+                joined.append(parent[parent[host]])  # a deleted paragraph mark: join with the next paragraph
+        elif tag in _DROPPED:
+            host.remove(el)
+        elif tag in _REMOVED:
+            host.remove(el)
+        elif tag in _UNWRAPPED:
+            at = list(host).index(el)
+            host.remove(el)
+            for i, child in enumerate(list(el)):
+                host.insert(at + i, child)
+                parent[child] = host
+    for row in rows:
+        if row in parent:
+            parent[row].remove(row)
+    for p in joined:
+        host = parent.get(p)
+        if host is None or p not in list(host):
+            continue
+        siblings = list(host)
+        nxt = siblings[siblings.index(p) + 1] if siblings.index(p) + 1 < len(siblings) else None
+        if nxt is None or nxt.tag != q("p"):
+            continue
+        ppr, nppr = p.find(q("pPr")), nxt.find(q("pPr"))
+        if ppr is not None:
+            p.remove(ppr)
+        if nppr is not None:                       # the joined paragraph keeps the next paragraph's mark, as in Word
+            nxt.remove(nppr)
+            p.insert(0, nppr)
+        for child in list(nxt):
+            p.append(child)
+        host.remove(nxt)
+        for later in joined:                       # a chain of joined paragraphs continues from p
+            if later is nxt:
+                joined[joined.index(later)] = p
+
+
 def _serialize(root, original):
     """ElementTree drops unused namespace declarations, but mc:Ignorable still names them: keep the original root tag."""
     out = ET.tostring(root, encoding="UTF-8", xml_declaration=True)
@@ -290,6 +350,8 @@ def track(docx_bytes, edits, expected_text, author, tracked=True):
             raise ValueError("The .docx text does not match the review.")
         for start, end, new in sorted(edits, key=lambda e: (e[0], e[1]), reverse=True):
             doc.edit(start, end, new)
+        if not tracked:
+            accept_revisions(doc.root)  # a clean copy has no revision marks, also none from the uploaded file
         xml = _serialize(doc.root, original)
         out = io.BytesIO()
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:

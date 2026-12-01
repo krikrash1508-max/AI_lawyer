@@ -646,6 +646,23 @@ class TrackChangesDocxTest(unittest.TestCase):
         self.assertNotIn("<w:del ", self._xml(clean))
         self.assertEqual(parser.docx_to_text(clean).replace("\n\n", "\n"), accepted.replace("\n\n", "\n"))
 
+    def test_clean_copy_accepts_tracked_changes_of_uploaded_file(self):
+        """User report 2026-12-01: round 2 on the round-1 .docx with track changes → "Clean .docx" still showed them."""
+        from engine import redline
+        r, decisions = self._review(V1)
+        _, tracked, _, _ = redline.to_docx([{"filename": "nda_v1.txt", "text": V1}], r, decisions)
+        self.assertIn("<w:del ", self._xml(tracked))
+        text = parser.docx_to_text(tracked)  # round 2 reads the uploaded track changes as accepted
+        r2 = engine.review(text, use_claude=False)
+        _, clean, _, _ = redline.to_docx([{"filename": "nda_v1-tracked.docx", "text": text, "docx": tracked}], r2, {}, tracked=False)
+        xml = self._xml(clean)
+        for mark in ("<w:ins ", "<w:del ", "<w:delText", "<w:moveFrom", "<w:moveTo"):
+            self.assertNotIn(mark, xml)
+        self.assertEqual(parser.docx_to_text(clean).replace("\n\n", "\n"), self._accepted(tracked).replace("\n\n", "\n"))
+        self.assertNotIn("PLN 500,000", parser.docx_to_text(clean))
+        _, again, _, _ = redline.to_docx([{"filename": "nda_v1-tracked.docx", "text": text, "docx": tracked}], r2, {})
+        self.assertIn('<w:del ', self._xml(again))  # the tracked copy keeps the counterparty's marks
+
     def test_new_clause_goes_before_signatures_as_heading(self):
         """User report 2026-11-29: clause 8 landed after the stamps, as plain text instead of "Heading 1"."""
         from engine import redline
