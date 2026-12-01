@@ -347,6 +347,33 @@ class DailyLimitTest(unittest.TestCase):
             llm.available, llm._call_model, server.claude_limit = orig
             llm._cache.clear()
 
+    def test_server_download_by_form_post(self):
+        # Safari on iPhone saves only files the server sends itself: the downloads take a text/plain form post.
+        import server
+        from http.server import ThreadingHTTPServer
+
+        r = engine.review(V1, use_claude=False)
+        decisions = {x["rule_id"]: {"decision": "accepted", "edit": ""} for x in r["findings"] if x["level"] == "risk"}
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            def post(path, data):
+                body = b"payload=" + json.dumps(data).encode("utf-8") + b"\r\n"
+                req = urllib.request.Request("http://127.0.0.1:{}{}".format(httpd.server_port, path), data=body,
+                                             headers={"Content-Type": "text/plain"})
+                res = urllib.request.urlopen(req)
+                return res.headers, res.read()
+            headers, data = post("/api/contract", {"filename": "nda_v1.txt", "text": V1, "review": r,
+                                                   "decisions": decisions, "style": "tracked"})
+            self.assertEqual(headers["Content-Disposition"], 'attachment; filename="nda_v1-tracked.docx"')
+            self.assertTrue(data.startswith(b"PK"))
+            self.assertIn("<w:ins ", zipfile.ZipFile(io.BytesIO(data)).read("word/document.xml").decode("utf-8"))
+            headers, _ = post("/api/export", {"review": r, "decisions": decisions, "format": "md"})
+            self.assertEqual(headers["Content-Disposition"], 'attachment; filename="klauzula-report-round1.md"')
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
 
 class MultiFileUploadTest(unittest.TestCase):
     """ADR-0013: contract + annexes in one review; /api/parse checks a file before the analysis."""
