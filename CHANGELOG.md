@@ -7,6 +7,9 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Cross-testing results** (`docs/12_cross_testing.md` → 0.2.0): feedback from Tester 1 (another course group, 2026-12-01, laptop Safari + phone) recorded verbatim, each comment checked in the code. Confirmed: round 2 forgets round-1 decisions (a rejected edit comes back; a clause deleted at our request is flagged as missing); unclear: "send edits" button, accepting an observation unchanged, Claude's edit differing from the playbook wording. Positive: purpose clear, exact quotes, legal basis, masking, clean Word file, phone layout. Fixes A–D proposed, not made yet. `09_grading_criteria.md` updated (criterion 5).
+
+### Added
 - Session notes `docs/meetings/2026-11-30-release-raci-promo-w3-w4.md`: release 0.8.0, RACI, promo image, cross-testing scenario, W3/W4, check against the grading criteria and the task list to 2026-12-03; `09_grading_criteria.md` → 0.1.9 (checklist: demo script, screenshots, roadmap, Project Charter, NFR-002).
 
 ### Fixed
