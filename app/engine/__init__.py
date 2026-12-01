@@ -8,7 +8,7 @@ import json
 import time
 from pathlib import Path
 
-from . import compare, llm, masking, new_clause, observations, parser, rag, rules
+from . import compare, llm, masking, new_clause, observations, parser, rag, rounds, rules
 
 PLAYBOOK_DIR = Path(__file__).resolve().parents[1] / "playbooks"
 
@@ -51,6 +51,8 @@ def review(text, filename="", playbook_id="nda_pl", use_claude=None, previous=No
     when given, `text` is ignored.
     previous: optional {"round": 1, "clauses": [...], "findings": [...]} from the previous
     round (already masked). Then the result also says what changed since that round.
+    It may also carry "decisions" (the lawyer's decisions of that round), "observations" and
+    "rejected_history" — then the result says what happened to each edit we asked for (FR-027).
     """
     started = time.time()
     playbook = load_playbook(playbook_id)
@@ -107,4 +109,11 @@ def review(text, filename="", playbook_id="nda_pl", use_claude=None, previous=No
     if previous:
         result["round"] = int(previous.get("round", 1)) + 1
         result.update(compare.compare(previous["clauses"], clauses, previous["findings"], findings))
+        # FR-027: what happened to the edits we asked for; rejected edits and deleted clauses remembered.
+        requested = rounds.requested_edits(previous, clauses, findings)
+        history = rounds.rejected_history(previous)
+        rounds.mark_findings(findings, history, requested)
+        result["requested"] = requested
+        result["rejected_history"] = history
+        result["observations"] = rounds.drop_deleted_clause_notes(result["observations"], requested)
     return result

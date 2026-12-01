@@ -1,9 +1,9 @@
 ---
 title: Cross-testing — scenario for an external tester and results
-version: 0.1.0
+version: 0.3.0
 status: draft
 owner: Kristina Kogay
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # Cross-testing (grading criterion 5)
@@ -57,15 +57,31 @@ Q6. Computer / phone and browser you used:
 | Pick 1–2 fixes we can make before 2026-12-03; the rest goes to "next steps" | team + Claude | 2026-12-01 |
 
 ## 3. Results
-Not run yet.
+Run on 2026-12-01 by **Tester 1** (another group of the course). Feedback received as a Word file (kept outside the repository in `data/private/`). The tester did the test twice: first alone, then again together with Claude AI ("It caught what I couldn't").
 
-| # | Tester | Device / browser | Step | What they said (verbatim) | Type |
-|---|---|---|---|---|---|
-| | | | | | unclear / broken / idea |
+| # | Tester | Device / browser | Step | What they said (verbatim) | Type | Checked in the code |
+|---|---|---|---|---|---|---|
+| 1 | Tester 1 | laptop, Safari | Q1 | "It helps a company lawyer check an NDA against the company's rules, choose changes, and download a Word file with the changes, round by round." | understood ✅ | — |
+| 2 | Tester 1 | laptop, Safari | 5 | "\"Yes — send edits to the counterparty\" doesn't send anything. It only shows download buttons." | unclear | Correct: the tool never sends anything (by design: sales / purchasing sends). The button label promises more than it does. |
+| 3 | Tester 1 | laptop, Safari | 4 | "In \"Observations outside the playbook\", what happens if I accept the text without changing it?" | unclear | Works (W9): status "Accepted as it is", nothing goes into the .docx. But the button still says "Accept edit" before the click. |
+| 4 | Tester 1 | laptop, Safari | 8 | "the change the AI suggested for the penalty is different from the wording in the playbook" | unclear | By design (prompt-v3+): Claude drafts over the counterparty's own text; the playbook gives the position, not the final wording. Not explained in the UI. |
+| 5 | Tester 1 | laptop, Safari | 7 | "Round 2 forgets round 1." | broken | Confirmed: decisions are reset in a new round (`app/static/app.js`: `decisions = {}`); only clauses and findings of round 1 are sent (`previous`). |
+| 6 | Tester 1 | laptop, Safari | 7 | "A change I rejected came back." | broken | Confirmed: same cause as #5 — round 2 does not know what the lawyer rejected. |
+| 7 | Tester 1 | laptop, Safari | 7 | "We asked to delete § 6, and they did. Now the tool warns that § 6 is missing, as if that were suspicious." | broken | Confirmed in logic: a Claude observation on the numbering gap; the model does not know that the deletion was our own request. |
+| 8 | Tester 1 | laptop, Safari | Q4 | "Partly. Good things: it quotes the contract exactly; it shows the law and the rule behind each point; it hides personal data; the Word file is clean. But round 2 forgets my decisions, so I would still check everything myself." | trust: partly | — |
+| 9 | Tester 1 | laptop, Safari | Q5 | "In round 2, show what happened to each change we asked for (accepted, rejected or changed), and remember my decisions from round 1." | idea | Matches #5–#7. |
+| 10 | Tester 1 | own phone | 9 | "I really like how the app looks on the phone: it is easy to read, and I can see everything I need." | positive ✅ | — |
+
+**Summary:** the purpose is clear (Q1) and the phone layout works. The main problem is **memory between rounds** (#5, #6, #7, #9): it is the one thing that stops the tester from trusting the result (Q4).
 
 ## 4. What we changed after cross-testing
-| Comment | Change | Status |
-|---|---|---|
-| | | |
+Proposed and made on 2026-12-01 (all four, team decision), branch `feat/cross-testing-fixes`; checked locally on the samples v1 → v2.
+
+| # | Comment | Change | Effort | Status |
+|---|---|---|---|---|
+| A | #5, #6, #7, #9 | **Round 2 remembers round 1**: the round-1 decisions go with the new version; a block "Our requested edits" shows each edit as *accepted / rejected / changed / not addressed* by the counterparty; an edit the lawyer rejected is marked "rejected in round 1"; a clause we asked to delete is not reported as missing. New requirement FR-027 (`01_requirements.md`), module `app/engine/rounds.py`, 3 autotests. | large | ✅ done locally |
+| B | #2 | Button "Yes — **prepare** edits for the counterparty" + line "Klauzula AI does not send anything: download the report or the .docx and send it yourself." | small | ✅ done locally |
+| C | #3 | Observation button says "Accept as it is" while the text is unchanged, "Accept edit" after a change. | small | ✅ done locally |
+| D | #4 | On a card with an edit drafted by Claude: "Drafted over the counterparty's text from the playbook position — the playbook wording is a reference." | small | ✅ done locally |
 
 Our own corrections found earlier (lawyer's review, own demo testing, security test — see `11_security_testing.md`) are listed separately on the slide "3 most important corrections" with their real source.

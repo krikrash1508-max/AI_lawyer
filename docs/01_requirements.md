@@ -1,9 +1,9 @@
 ---
 title: Requirements and specification v0.2
-version: 0.11.2
+version: 0.12.0
 status: draft
 owner: TBD
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # Requirements and specification v0.2
@@ -57,6 +57,7 @@ Process: TO-BE from [03_architecture.md](03_architecture.md), section 2. v0.2 sc
 | FR-010 | Risk changes since the previous round (New risk / Improved) — from the findings of the same mode (rules or Claude) | F5 | Must | ✅ |
 | FR-017 | Read track changes from .docx as revisions (who changed what) | F5 | Should | ⬜ currently read as "all changes accepted" |
 | FR-013 | Work without an LLM (rule-based mode) for demo and tests | F3 | Must | ✅ |
+| FR-027 | **Memory between rounds** (cross-testing 2026-12-01): a new version (round N+1) is reviewed together with the lawyer's decisions of round N, sent by the browser (nothing stored). Block "Our requested edits" shows each accepted edit as *Accepted* (our wording found ≥ 85 % or the clause deleted) / *Changed — meets the playbook* / *Changed — check* / *Not accepted*; the same in the report. An edit rejected in an earlier round stays rejected on its card ("You rejected this edit in round N") until the lawyer accepts it; a card for an edit asked for and not accepted says so with our earlier wording. A clause deleted at our request is not reported as missing in the observations | F5 | Must | ✅ |
 | FR-020 | Our company is set in the playbook (`our_company`: name, aliases, seat — ADR-0012); NDA-02 compares the court's seat with it, and the Claude mode reviews from its position | F3 | Must | ✅ demo: fictional Alfa Logistics sp. z o.o. |
 
 ## 3. Non-functional requirements
