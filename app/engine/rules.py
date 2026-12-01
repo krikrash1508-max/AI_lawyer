@@ -10,6 +10,8 @@ Finding shape:
 """
 import re
 
+from . import masking
+
 FOREIGN_LAW = re.compile(
     r"laws? of (England|Wales|Germany|France|Switzerland|the State of \w+|New York|Delaware|Ireland|"
     r"the Netherlands|Cyprus|Luxembourg|Austria)|English law|German law|Swiss law",
@@ -23,7 +25,14 @@ NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "se
 
 
 def _sentence(text, pattern):
-    """Return the sentence of `text` that matches `pattern` (for quoting)."""
+    """Return the sentence of `text` that matches `pattern` (for quoting).
+
+    The signature block at the end of the last clause is never quoted: an edit replaces its quote, so a
+    quote running into "IN WITNESS WHEREOF…" deleted the start of the signatures.
+    """
+    sig = masking.SIGNATURE_START_RE.search(text)
+    if sig and text[:sig.start()].strip():
+        text = text[:sig.start()]
     for s in re.split(r"(?<=[.;])\s+", text):
         if re.search(pattern, s, re.I):
             return s.strip()
