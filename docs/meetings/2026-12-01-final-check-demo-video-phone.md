@@ -21,13 +21,14 @@
 - Signatures struck through under § 7 in the round-2 view (the block moved after the new §§ 8–9; in the .docx the signatures are kept) — **left as is** before the presentation (author's decision).
 - Live demo with the .docx download stays on the laptop; on a phone the teacher tries the cards and decisions.
 - No extra top-up for now; check the balance on the morning of 2026-12-03.
+- Status update later on 2026-12-01: demo video kept at 2:15 (not trimmed); iPhone .docx check dropped; speaker split and time limit confirmed by the team; presentation added to the project folder, Drive upload and sharing in progress.
 
 ## Tasks
-- [ ] Trim the desktop frames at the start and end of the demo video (target 1–2 min, criterion 9) — Kristina — 2026-12-02
-- [ ] On the iPhone: tracked .docx → "Share → Open in Word" / "Save to Files"; Clean .docx in the preview — Kristina or a teammate — 2026-12-02
+- [x] ~~Trim the desktop frames at the start and end of the demo video~~ — cancelled: video kept as is, 2:15 (team decision 2026-12-01)
+- [x] ~~On the iPhone: tracked .docx → "Share → Open in Word" / "Save to Files"~~ — cancelled: left as is (author's decision 2026-12-01)
 - [ ] Check the Claude balance in the Anthropic Console; top up if < $1 — Kristina — morning of 2026-12-03
 - [ ] Do not run own files in Claude mode before the presentation (sample NDA only) — team — to 2026-12-03
-- [ ] Google Drive folder: materials of all steps, Project Charter, diagrams, promo image, cross-testing notes, demo video, slides PDF / PPTX; link on slide 10 instead of `[folder link]` — team — before 2026-12-03
+- [ ] (in progress — presentation added) Google Drive folder: materials of all steps, Project Charter, diagrams, promo image, cross-testing notes, demo video, slides PDF / PPTX; link on slide 10 instead of `[folder link]` — team — before 2026-12-03
 - [ ] Share the deck and the folder; check from an outside account — team — before 2026-12-03
-- [ ] Confirm the speaker split and the talk time limit — team — before 2026-12-03
+- [x] Confirm the speaker split and the talk time limit — team — confirmed 2026-12-01
 - [x] Release 0.9.1 (tag `v0.9.1`); then slide 8 speech "eight releases" → "nine" — Kristina — before 2026-12-03

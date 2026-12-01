@@ -1,6 +1,6 @@
 ---
 title: Final presentation — requirements and grading criteria
-version: 0.1.15
+version: 0.1.16
 status: draft
 owner: Kristina Kogay
 updated: 2026-12-01
@@ -69,11 +69,11 @@ Status 2026-12-01, end of day.
 
 - [ ] Solution, presentation and folder links open from another (non-group) account.
 - [x] Solution tested on a phone — cross-test tester on a phone (`12_cross_testing.md`); slide 10 has a phone screenshot. .docx download: the server returns a valid file to a phone-style request (checked 2026-12-01); the iPhone preview does not show track changes — save it ("Share → Save to Files" / "Open in Word") to check.
-- [x] Demo recording ready as a backup — `data/private/Screen Recording 2026-12-01 at 13.19.32.mov`, 2 min 15 s (the criterion asks 1–2 min: trim the desktop frames at the start and end).
-- [ ] Decided who presents which part — proposal in `13_presentation.md` (team to confirm).
+- [x] Demo recording ready as a backup — `data/private/Screen Recording 2026-12-01 at 13.19.32.mov`, 2 min 15 s — kept as is, not trimmed (team decision 2026-12-01; the criterion asks 1–2 min — small risk).
+- [x] Decided who presents which part — split in `13_presentation.md` confirmed by the team (2026-12-01).
 - [x] Live demo script and timing (`13_presentation.md`, slide 5); open the demo 2–3 min before.
 - [x] Roadmap slide (slide 9) and v0.1 → v0.9 (slide 8: round-2 screenshot, milestones, v0.1 → v0.9 in the speech).
 - [x] Project Charter (Step 1) in the folder — the original file was not found; the 5 charter questions are answered in section 2 of the folder document (2026-12-01).
 - [x] NFR-002 (Claude API region) named as a known limitation — slide 9 speech ("Today Claude does not promise that the data stays in the EU").
-- [ ] Google Drive folder: assembled locally in `data/private/drive_folder/` (not in git) — main document `00_Klauzula_AI_Project_Folder.docx` (sections 1–16) + Research, AS-IS / TO-BE, logos, promo images, demo recording. To do: slides PDF / PPTX, presentation link in the document, upload to Drive, open to outsiders, link on slide 10 instead of `[folder link]`.
-- [ ] Time limit for the talk — not in the instructor's message; the plan is ≈ 11–12 min.
+- [ ] Google Drive folder (in progress 2026-12-01: presentation added by Kristina; upload and sharing under way): assembled locally in `data/private/drive_folder/` (not in git) — main document `00_Klauzula_AI_Project_Folder.docx` (sections 1–16) + Research, AS-IS / TO-BE, logos, promo images, demo recording. To do: slides PDF / PPTX, presentation link in the document, upload to Drive, open to outsiders, link on slide 10 instead of `[folder link]`.
+- [x] Time limit for the talk — confirmed by the team (2026-12-01); the plan is ≈ 11–12 min.

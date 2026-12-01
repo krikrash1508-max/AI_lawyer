@@ -6,6 +6,9 @@ versioning — [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Status before 2026-12-03 (`docs/09_grading_criteria.md` → 0.1.16, session notes 2026-12-01): speaker split and talk time limit confirmed by the team; demo video kept at 2:15 (not trimmed); iPhone .docx check dropped; presentation added to the project folder, Drive upload and sharing in progress.
+
 ## [0.9.1] — 2026-12-01
 Fixes after the demo recording and the final check before the 2026-12-03 presentation: "Clean .docx" in round 2 accepts the counterparty's track changes, "Try sample version N" only in the sample negotiation (FR-027), signatures kept after round 2, .docx download on iPhone from the server; demo video re-recorded; deck and speech checked against the criteria, roadmap (slide 9); project folder assembled locally. 73 autotests. Open: Google Drive upload, video trim, .docx check in Word, W1, NFR-002.
 
