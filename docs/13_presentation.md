@@ -1,6 +1,6 @@
 ---
 title: Final presentation — slides and speech
-version: 0.4.3
+version: 0.4.4
 status: draft
 owner: Maria Kaczmarek
 updated: 2026-12-01
@@ -10,7 +10,7 @@ updated: 2026-12-01
 
 Slides: Claude artifact "Klauzula AI — final presentation" (https://claude.ai/artifact/CJzqiN23nCprdc8RqHSobT) — 10 slides: AS-IS / TO-BE diagrams, 4 app screenshots (round 1 card, round 2, phone), brand colours and IBM Plex fonts, promo image on the cover. The link is private until it is shared from the page's Share menu. The speaker notes in the deck hold the same text as this file.
 
-## 1. Who presents what (proposal — team to confirm)
+## 1. Who presents what (confirmed by the team 2026-12-01)
 
 | # | Slide | Speaker | Time | Criterion |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Slides: Claude artifact "Klauzula AI — final presentation" (https://claude.ai/
 | 10 | Thank you + team (RACI) | Maria | 0:30 | 8, 9 |
 | | **Total** | 5 speakers | **≈ 11–12 min** | |
 
-⚠ The time limit for the talk is not in `09_grading_criteria.md` — check it.
+Time limit confirmed by the team (2026-12-01).
 
 Every speaker ends with a hand-over line to the next one (criterion 8).
 

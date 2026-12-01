@@ -6,6 +6,9 @@ versioning — [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Session notes `docs/meetings/2026-12-01-release-091-drive-folder-speech.md`: release 0.9.1, Drive folder link, PNG images for the PPTX export, speech .docx, slide 9 speech; presentation-day tasks.
+
 ### Changed
 - Slide 9 speech rewritten in simpler words with examples for each MoSCoW group (Must, Should, Could, Won't) from `10_building_plan.md`; "Step 4" → "our project plan"; about 1:20 instead of 1:00. `docs/13_presentation.md` → 0.4.3, deck speaker notes for slide 9; slide text unchanged.
 - Deck images for the PPTX export: cover promo image WebP → PNG, AS-IS / TO-BE on slide 4 SVG → PNG — the Google Drive preview of the .pptx showed a broken-image icon on the cover (Drive does not render WebP inside a .pptx).
