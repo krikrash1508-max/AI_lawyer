@@ -31,6 +31,8 @@ LIMIT_NOTE = ("Daily limit of {} Claude reviews reached; used the rule-based che
 
 
 MAX_FILES = 10  # main contract + up to 9 annexes, 5 MB in total (ADR-0013)
+DOWNLOADS = ("/api/export", "/api/contract")  # answers that are files; they also take a form post
+FORM_FIELD = b"payload="
 
 
 def file_text(file_b64, filename):
@@ -119,7 +121,12 @@ class Handler(BaseHTTPRequestHandler):
         if length > MAX_UPLOAD * 2:
             return self._send(413, {"error": "File is larger than 5 MB."})
         try:
-            payload = json.loads(self.rfile.read(length) or b"{}")
+            body = self.rfile.read(length) or b"{}"
+            if self.path in DOWNLOADS and body.startswith(FORM_FIELD):
+                # A plain form post (enctype text/plain: "payload=<json>"): the browser itself saves the
+                # answer as a file, which Safari on iPhone does reliably, unlike a file made in the page.
+                body = body[len(FORM_FIELD):].rstrip(b"\r\n")
+            payload = json.loads(body)
             if self.path == "/api/parse":
                 # Upload check only (ADR-0013): read and split; no masking, no LLM, nothing stored,
                 # only counts go back.
@@ -152,12 +159,13 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/export":
                 review, decisions = payload["review"], payload.get("decisions", {})
                 verdict = payload.get("verdict", "")
+                stem = "klauzula-report-round{}".format(int(review.get("round") or 1))
                 if payload.get("format") == "md":
                     return self._send(200, report.to_markdown(review, decisions, verdict),
                                       "text/markdown; charset=utf-8",
-                                      {"Content-Disposition": 'attachment; filename="klauzula-report.md"'})
+                                      {"Content-Disposition": 'attachment; filename="{}.md"'.format(stem)})
                 return self._send(200, report.to_word_html(review, decisions, verdict), "application/msword",
-                                  {"Content-Disposition": 'attachment; filename="klauzula-report.doc"'})
+                                  {"Content-Disposition": 'attachment; filename="{}.doc"'.format(stem)})
             if self.path == "/api/contract":
                 # The contract with the accepted edits as a .docx with Word track changes (FR-012, FR-025).
                 # The round's files come again (nothing is stored); an uploaded .docx is edited in place.

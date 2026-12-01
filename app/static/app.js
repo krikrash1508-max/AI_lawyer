@@ -530,36 +530,35 @@ function renderDecision() {
 }
 document.querySelectorAll(".verdict").forEach((b) => b.addEventListener("click", () => { verdict = b.dataset.verdict; renderDecision(); }));
 
-document.querySelectorAll("[data-export]").forEach((b) => b.addEventListener("click", async () => {
-  const fmt = b.dataset.export;
-  const res = await fetch("/api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ review: current, decisions, verdict, format: fmt }) });
-  const blob = await res.blob();
-  const name = `klauzula-report-round${current.round}.${fmt === "md" ? "md" : "doc"}`;
-  saveBlob(blob, name);
+document.querySelectorAll("[data-export]").forEach((b) => b.addEventListener("click", () => {
+  download("/api/export", { review: current, decisions, verdict, format: b.dataset.export });
 }));
 
-// Save a downloaded file. Safari on iPhone reads the blob link after the click returns, so the link
-// is removed only after a minute: removed at once, the phone saved a broken file Word could not open.
-function saveBlob(blob, name) {
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+// Download a file by a plain form post: the server answers "attachment" and the browser saves the file
+// itself. A file built in the page (blob link) is not saved by Safari on iPhone.
+function download(path, data) {
+  const form = Object.assign(document.createElement("form"), { method: "POST", action: path, enctype: "text/plain" });
+  form.hidden = true;
+  const field = Object.assign(document.createElement("textarea"), { name: "payload", value: JSON.stringify(data) });
+  form.appendChild(field);
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
 }
 
 // The contract with the accepted edits as a .docx with Word track changes (author "Alpha Logistics"),
 // placed on the original text (real names, not placeholders); an uploaded .docx keeps its formatting.
+// First a check (errors, edits not placed), then the download itself by a form post.
 document.querySelectorAll("[data-contract]").forEach((b) => b.addEventListener("click", async () => {
+  const data = { ...source, review: current, decisions, style: b.dataset.contract };
   const res = await fetch("/api/contract", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...source, review: current, decisions, style: b.dataset.contract }) });
+    body: JSON.stringify(data) });
   if (!res.ok) { alert((await res.json().catch(() => ({}))).error || "Server error " + res.status); return; }
-  const name = (/filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "") || [])[1] || "contract.docx";
   const notPlaced = JSON.parse(res.headers.get("X-Not-Placed") || "[]");
   const note = $("#contract-note");
   note.textContent = notPlaced.length ? `Not placed automatically — add by hand in Word: ${notPlaced.join("; ")}.` : "";
   note.hidden = !notPlaced.length;
-  saveBlob(await res.blob(), name);
+  download("/api/contract", data);
 }));
 
 // ---------- playbook ----------
