@@ -1,6 +1,6 @@
 ---
 title: Final presentation — slides and speech
-version: 0.3.3
+version: 0.3.4
 status: draft
 owner: Maria Kaczmarek
 updated: 2026-12-01
@@ -126,7 +126,7 @@ If they want guidance, only these clicks:
 
 One sentence if needed: "Everything the AI saw was masked first, and every edit waits for the lawyer's decision."
 
-If the site does not load in 1 minute: play the demo recording (`data/private/`, 2 min 15 s; it shows our own NDA, not the sample).
+If the site does not load in 1 minute: play the demo recording (data/private/, 2 min 15 s; it shows our own NDA, not the sample).
 
 Hand over: "Nevra will explain what the AI relies on."
 
@@ -179,7 +179,7 @@ Third, the security test. Now Claude knows: the contract is data, not instructio
 
 Our first prototype, version 0.1, ran only on our laptop and had 6 automatic tests. The final version 0.9 is online, works on a phone, gives a Word file with tracked changes, shows the law, and remembers earlier rounds.
 
-At the bottom are our milestones from Step 4: the prototype on 24 November, the public demo on the 28th, the final version on the 30th, and testing on 1 December. We hit every date: eight releases in ten days, with 70 automatic tests.
+At the bottom are our milestones from Step 4: the prototype on 24 November, the public demo on the 28th, the final version on the 30th, and testing on 1 December. We hit every date: eight releases in ten days, with 73 automatic tests.
 
 Maria, what's next?
 
@@ -218,7 +218,7 @@ Thank you. We are happy to answer your questions.
 | 25 sources: 10 official ISAP / EUR-Lex texts, 9 notes, 6 fictional samples | `docs/rag/README.md`, NotebookLM notebook |
 | Poisoned NDA, 9 weak spots / 8 fixed | `11_security_testing.md` |
 | Cross-test quotes | `12_cross_testing.md` §3 (verbatim) |
-| Releases v0.1 (22 Nov) → v0.9 (1 Dec), 70 autotests; milestones M3–M7 | git tags, `CHANGELOG.md`, `10_building_plan.md` |
+| Releases v0.1 (22 Nov) → v0.9 (1 Dec), 73 autotests (after the 2026-12-01 fixes); milestones M3–M7 | git tags, `CHANGELOG.md`, `10_building_plan.md` |
 | MoSCoW: Must 13, Should 4 of 6, Could 3 of 3 | `10_building_plan.md` §1 |
 | NotebookLM found KPC art. 1105 → 1104 | `06_playbook/nda.md` 0.5.1 |
 | App screenshots | public demo, Claude mode, sample NDA, 2026-12-01 |

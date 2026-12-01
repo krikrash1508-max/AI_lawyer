@@ -1,6 +1,6 @@
 ---
 title: Final presentation — requirements and grading criteria
-version: 0.1.11
+version: 0.1.12
 status: draft
 owner: Kristina Kogay
 updated: 2026-12-01
@@ -65,11 +65,15 @@ Plus a **live demo** of the working solution.
 
 ## 5. Before 2026-12-03 — checklist
 
+Status 2026-12-01, end of day.
+
 - [ ] Solution, presentation and folder links open from another (non-group) account.
-- [ ] Solution tested on a phone.
-- [ ] Demo recording (1–2 min) ready as a backup.
+- [x] Solution tested on a phone — cross-test tester on a phone (`12_cross_testing.md`); slide 10 has a phone screenshot. .docx download not yet checked on a real iPhone.
+- [x] Demo recording ready as a backup — `data/private/Screen Recording 2026-12-01 at 13.19.32.mov`, 2 min 15 s (the criterion asks 1–2 min: trim the desktop frames at the start and end).
 - [ ] Decided who presents which part — proposal in `13_presentation.md` (team to confirm).
 - [x] Live demo script and timing (`13_presentation.md`, slide 5); open the demo 2–3 min before.
-- [ ] Screenshots v0.1 → final; roadmap slide (criterion 6).
+- [x] Roadmap slide (slide 9) and v0.1 → v0.9 (slide 8: round-2 screenshot, milestones, v0.1 → v0.9 in the speech).
 - [ ] Project Charter (Step 1) found and in the folder.
-- [ ] NFR-002 (Claude API region) named as a known limitation.
+- [x] NFR-002 (Claude API region) named as a known limitation — slide 9 speech ("Today Claude does not promise that the data stays in the EU").
+- [ ] Google Drive folder: materials of all steps, AS-IS / TO-BE diagrams, promo image, cross-testing notes, demo recording, slides PDF / PPTX; link on slide 10 instead of `[folder link]`.
+- [ ] Time limit for the talk — not in the instructor's message; the plan is ≈ 11–12 min.
