@@ -1,6 +1,6 @@
 ---
 title: Final presentation — slides and speech
-version: 0.3.1
+version: 0.3.2
 status: draft
 owner: Maria Kaczmarek
 updated: 2026-12-01
@@ -40,7 +40,12 @@ Every speaker ends with a hand-over line to the next one (criterion 8).
 
 ## 2. Before the session
 - Open https://klauzula-ai.onrender.com 2–3 minutes before (the free server sleeps).
-- Demo recording (1–2 min) on the laptop as a backup.
+- Demo recording (1–2 min) on the laptop as a backup. **Re-record it after the 2026-12-01 fix** (the old recording shows "Try sample version 2" after our own contract, and round 2 compared two different contracts). Script, same as the live demo:
+  1. "Try the sample NDA" → open a Red flag card → accept one edit, reject one.
+  2. "Yes — prepare edits for the counterparty" → "Download .docx · track changes" (optionally open it in Word).
+  3. "Try sample version 2" → show "Our requested edits" and "Since round 1".
+  - With our own file instead: upload `Reciprocal_NDA_EN_for_demonstration.docx` → decisions → "Yes — prepare edits…" → **Upload new version** with the counterparty's version (e.g. `Reciprocal_NDA_EN_demonstration_of_checking-tracked.docx` from `data/private`). "Try sample version 2" is not shown for our own file.
+- If the teacher uploads their own contract: round 2 needs their second version via **Upload new version**; the sample button appears only after "Try the sample NDA".
 - Replace `[folder link]` on slide 10 with the Drive folder link.
 - Share the slides with the group (Share menu of the artifact) and export to PDF / PPTX for the folder.
 

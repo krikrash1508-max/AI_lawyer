@@ -38,7 +38,7 @@ Only Python 3.9+ is needed (already on macOS), no packages to install.
 python3 app/server.py
 ```
 
-Open http://localhost:8000 and click **Try the sample NDA**. Then: accept the edits → "Yes — send edits to the counterparty" → "Try sample version 2" (round 2). Stop the server: `Ctrl+C`.
+Open http://localhost:8000 and click **Try the sample NDA**. Then: accept the edits → "Yes — prepare edits for the counterparty" → "Try sample version 2" (round 2). "Try sample version N" is shown only while you work on the sample NDA; for your own contract, round 2 starts with **Upload new version** (the counterparty's version, e.g. the downloaded .docx with track changes). Stop the server: `Ctrl+C`.
 
 ### Public demo (Render)
 Link: **https://klauzula-ai.onrender.com** (works on a computer and on a phone; click **Try the sample NDA**).
