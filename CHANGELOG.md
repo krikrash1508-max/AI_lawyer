@@ -7,6 +7,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- Deck images for the PPTX export: cover promo image WebP → PNG, AS-IS / TO-BE on slide 4 SVG → PNG — the Google Drive preview of the .pptx showed a broken-image icon on the cover (Drive does not render WebP inside a .pptx).
 - **Project folder in Google Drive** (criterion 9): uploaded and shared by link; link on slide 10 of the deck (instead of `[folder link]`) and in "Links" of the main folder document (rebuilt: also the 5 mock-up screens, presentation file name). `docs/09_grading_criteria.md` → 0.1.17, `docs/13_presentation.md` → 0.4.2.
 - Status before 2026-12-03 (`docs/09_grading_criteria.md` → 0.1.16, session notes 2026-12-01): speaker split and talk time limit confirmed by the team; demo video kept at 2:15 (not trimmed); iPhone .docx check dropped; presentation added to the project folder, Drive upload and sharing in progress.
 
