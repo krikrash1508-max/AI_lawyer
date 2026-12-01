@@ -1,6 +1,6 @@
 ---
 title: Final presentation — requirements and grading criteria
-version: 0.1.8
+version: 0.1.9
 status: draft
 owner: Kristina Kogay
 updated: 2026-11-30
@@ -69,3 +69,7 @@ Plus a **live demo** of the working solution.
 - [ ] Solution tested on a phone.
 - [ ] Demo recording (1–2 min) ready as a backup.
 - [ ] Decided who presents which part.
+- [ ] Live demo script and timing; open the demo 2–3 min before.
+- [ ] Screenshots v0.1 → final; roadmap slide (criterion 6).
+- [ ] Project Charter (Step 1) found and in the folder.
+- [ ] NFR-002 (Claude API region) named as a known limitation.
