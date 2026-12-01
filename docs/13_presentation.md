@@ -1,6 +1,6 @@
 ---
 title: Final presentation — slides and speech
-version: 0.3.2
+version: 0.3.3
 status: draft
 owner: Maria Kaczmarek
 updated: 2026-12-01
@@ -40,7 +40,7 @@ Every speaker ends with a hand-over line to the next one (criterion 8).
 
 ## 2. Before the session
 - Open https://klauzula-ai.onrender.com 2–3 minutes before (the free server sleeps).
-- Demo recording (1–2 min) on the laptop as a backup. **Re-record it after the 2026-12-01 fix** (the old recording shows "Try sample version 2" after our own contract, and round 2 compared two different contracts). Script, same as the live demo:
+- Demo recording on the laptop as a backup: **re-recorded 2026-12-01** after the fix — `data/private/Screen Recording 2026-12-01 at 13.19.32.mov` (2 min 15 s, not in git; put a copy in the Drive folder). It follows the "own file" path below: round 1 on `Reciprocal_NDA_EN_for_demonstration.docx` → 9 edits accepted → "Yes — prepare edits…" → .docx with track changes in Word → **Upload new version** → round 2 (5 of 5 edits accepted, red flags: none) → "Clean .docx" in Word → NotebookLM. Script used, same as the live demo:
   1. "Try the sample NDA" → open a Red flag card → accept one edit, reject one.
   2. "Yes — prepare edits for the counterparty" → "Download .docx · track changes" (optionally open it in Word).
   3. "Try sample version 2" → show "Our requested edits" and "Since round 1".
@@ -126,7 +126,7 @@ If they want guidance, only these clicks:
 
 One sentence if needed: "Everything the AI saw was masked first, and every edit waits for the lawyer's decision."
 
-If the site does not load in 1 minute: play the demo recording.
+If the site does not load in 1 minute: play the demo recording (`data/private/`, 2 min 15 s; it shows our own NDA, not the sample).
 
 Hand over: "Nevra will explain what the AI relies on."
 
