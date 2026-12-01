@@ -223,7 +223,7 @@ const nextUpload = makeUploader({ list: $("#next-uploads"), row: $("#next-start-
 
 $("#sample-run").addEventListener("click", async () => {
   const s = await getSamples();
-  intakeUpload.runText("nda_counterparty_v1.txt (sample)", s.nda_counterparty_v1);
+  intakeUpload.runText(sampleName(SAMPLE_ROUNDS[1]), s[SAMPLE_ROUNDS[1]]);
 });
 $("#paste-run").addEventListener("click", () => {
   const text = $("#paste").value.trim();
@@ -236,13 +236,20 @@ drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); intakeUpload.add([...e.dataTransfer.files]); });
 
 $("#next-file").addEventListener("change", (e) => { nextUpload.add([...e.target.files]); e.target.value = ""; });
-// The sample negotiation: version N is offered after round N-1 (round 1 → version 2, round 2 → version 3).
-const NEXT_SAMPLE = { 2: "nda_counterparty_v2", 3: "nda_counterparty_round3" };
+// The sample negotiation: version N is offered after round N-1 (round 1 → version 2, round 2 → version 3),
+// and only while the negotiation is the sample one: after the lawyer's own contract the next sample is a
+// different contract, so the round comparison would mark every clause as changed.
+const SAMPLE_ROUNDS = { 1: "nda_counterparty_v1", 2: "nda_counterparty_v2", 3: "nda_counterparty_round3" };
+const sampleName = (key) => `${key}.txt (sample)`;
+function nextSampleKey(r) {
+  if (!r || r.filename !== sampleName(SAMPLE_ROUNDS[r.round])) return null;
+  return SAMPLE_ROUNDS[r.round + 1] || null;
+}
 $("#next-sample").addEventListener("click", async () => {
-  const key = NEXT_SAMPLE[current ? current.round + 1 : 2];
+  const key = nextSampleKey(current);
   if (!key) return;
   const s = await getSamples();
-  nextUpload.runText(`${key}.txt (sample)`, s[key]);
+  nextUpload.runText(sampleName(key), s[key]);
 });
 
 $("#new-review").addEventListener("click", () => {
@@ -517,7 +524,7 @@ function renderDecision() {
   $("#next-round").hidden = verdict !== "edits";
   const nextVersion = r.round + 1;
   $("#next-sample").textContent = `Try sample version ${nextVersion}`;
-  $("#next-sample").hidden = !NEXT_SAMPLE[nextVersion];
+  $("#next-sample").hidden = !nextSampleKey(r);
   if (verdict === "sign") {
     $("#dp-result").innerHTML = "<strong>Ready for signing.</strong> " +
       (openRisk ? `Note: ${openRisk} red flag${openRisk === 1 ? " stays" : "s stay"} in the text — the report records that you accepted the risk.` : "The report records your decision for sales.");
