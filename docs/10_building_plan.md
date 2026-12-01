@@ -1,6 +1,6 @@
 ---
 title: Building plan — MoSCoW backlog, RACI matrix, milestones (Project Step 4)
-version: 0.2.2
+version: 0.3.0
 status: draft
 owner: Kristina Kogay
 updated: 2026-12-01
@@ -105,3 +105,14 @@ R — does the work · A — answers for the result (one per row) · C — consu
 | M7 | Testing | by 2026-12-02 | Cross-testing notes, security check, phone test — cross-test with another group 2026-12-01 and fixes (v0.9.0) | ✅ |
 | M8 | Presentation ready | 2026-12-02 | ≤ 10 slides, speech, demo recording, project folder | ⬜ |
 | M9 | Final session | 2026-12-03 | Presentation and live demo | ⬜ |
+
+## 4. After the course — roadmap (slide 9)
+
+Built from the "Won't have" list (§1). Phases, not dates: each one starts when the previous one is done. Figures (time-saving target, price) are hypotheses to set together with the pilot teams.
+
+| Phase | What | Before it can start | Success check | Source |
+|---|---|---|---|---|
+| 0. Now | MVP for mutual NDAs: playbook review, Polish law, masking, rounds, .docx with track changes; public demo on fake contracts only | — | Course demo; 73 autotests; cross-test | v0.9.0 |
+| 1. Make it safe | A radca prawny checks the playbook and legal excerpts; Claude via an EU region with a data processing agreement; knowledge base off the consumer NotebookLM account; paid server instead of the free instance that sleeps | Team decision → new ADR on the LLM region (NFR-002 is open) | No client data leaves the EU; playbook signed off | NFR-002, `05_legal_compliance.md`, ADR-0008 |
+| 2. Paid pilot | 2–3 in-house legal teams in Poland, each with its own playbook; buyer — head of legal (CFO signs) | Phase 1 done | Minutes per NDA and number of rounds, before / after; target agreed with each team before the start | NFR-006, `07_research.md` |
+| 3. Grow | Price per team per month (hypothesis, checked in the pilot); more contract types (one-way NDA, then others); Word add-in (track changes in .docx); later other EU countries — one playbook per jurisdiction | Pilot shows a clear time saving | Teams keep paying after the pilot | ADR-0003, ADR-0011, `08_design.md` (Word add-in) |
