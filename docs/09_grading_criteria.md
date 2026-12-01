@@ -1,6 +1,6 @@
 ---
 title: Final presentation — requirements and grading criteria
-version: 0.1.13
+version: 0.1.15
 status: draft
 owner: Kristina Kogay
 updated: 2026-12-01
@@ -58,10 +58,10 @@ Plus a **live demo** of the working solution.
 | 3 | `docs/diagrams/as-is.svg`, `to-be.svg`, `docs/03_architecture.md` | 🟡 | Mark AI steps vs. lawyer approval on the diagram. No separate Napkin diagram — team decision 2026-11-30: AS-IS / TO-BE are our process diagrams (see criterion 9) |
 | 4 | `skills/nda-review/SKILL.md` (prompt-v4.4, examples), `docs/04_ai_prompts.md`, `docs/rag/` (NotebookLM, BM25), `docs/05_legal_compliance.md` (masking, limits), **`11_security_testing.md`** (poisoned NDA: injection ignored and reported, 9 weak spots, 8 fixed — only W1 open) | ✅ | Pack into 2 slides: AI instructions + knowledge base; "how we tried to break it" |
 | 5 | Prompt history v1 → v4.4, meeting notes, CHANGELOG, security-test fixes W5–W9 | 🟡 | **Cross-testing** 🟡 — run 2026-12-01 with another group (`12_cross_testing.md` 0.2.0): main problem — round 2 forgets round 1 decisions; fixes A–D proposed; candidate correction: observations outside the playbook had no edit field → made editable with "Accept edit" (FR-024); pick top-3; v0.1 vs final screenshots |
-| 6 | Ideas scattered in ADRs / requirements | 🟡 | 1 slide: roadmap (more contract types, EU region, Word add-in…) |
+| 6 | Slide 9: MoSCoW + 4-phase roadmap (now → make it safe → paid pilot → grow), source `10_building_plan.md` §4 | ✅ | Time-saving target and price are hypotheses — team may add figures |
 | 7 | Brand `docs/brand/`, `docs/08_design.md`, mock-ups | 🟡 | Slides in the same colours/fonts; promotional image ✅ (`docs/brand/klauzula-promo-16x9.webp`, `-1x1.webp`) |
 | 8 | — | 🟡 | Speech split — decided by the team |
-| 9 | Git repo; Step 4 in `10_building_plan.md` | ❌ | Google Drive folder — later; RACI with names and roles ✅ (`10_building_plan.md` 0.2.0); AS-IS / TO-BE diagrams instead of a Napkin diagram (team decision 2026-11-30 — ⚠ criterion 9 names a Napkin diagram, some points may be lost); promo image ✅, cross-testing notes; demo recording 1–2 min — Kristina records |
+| 9 | Git repo; Step 4 in `10_building_plan.md`; folder assembled locally (`data/private/drive_folder/`, 2026-12-01) | 🟡 | Folder not yet in Google Drive (missing: slides PDF / PPTX); RACI with names and roles ✅ (`10_building_plan.md` 0.2.0); AS-IS / TO-BE diagrams instead of a Napkin diagram (team decision 2026-11-30 — ⚠ criterion 9 names a Napkin diagram, some points may be lost); promo image ✅, cross-testing notes; demo recording 1–2 min — Kristina records |
 
 ## 5. Before 2026-12-03 — checklist
 
@@ -73,7 +73,7 @@ Status 2026-12-01, end of day.
 - [ ] Decided who presents which part — proposal in `13_presentation.md` (team to confirm).
 - [x] Live demo script and timing (`13_presentation.md`, slide 5); open the demo 2–3 min before.
 - [x] Roadmap slide (slide 9) and v0.1 → v0.9 (slide 8: round-2 screenshot, milestones, v0.1 → v0.9 in the speech).
-- [ ] Project Charter (Step 1) found and in the folder.
+- [x] Project Charter (Step 1) in the folder — the original file was not found; the 5 charter questions are answered in section 2 of the folder document (2026-12-01).
 - [x] NFR-002 (Claude API region) named as a known limitation — slide 9 speech ("Today Claude does not promise that the data stays in the EU").
-- [ ] Google Drive folder: materials of all steps, AS-IS / TO-BE diagrams, promo image, cross-testing notes, demo recording, slides PDF / PPTX; link on slide 10 instead of `[folder link]`.
+- [ ] Google Drive folder: assembled locally in `data/private/drive_folder/` (not in git) — main document `00_Klauzula_AI_Project_Folder.docx` (sections 1–16) + Research, AS-IS / TO-BE, logos, promo images, demo recording. To do: slides PDF / PPTX, presentation link in the document, upload to Drive, open to outsiders, link on slide 10 instead of `[folder link]`.
 - [ ] Time limit for the talk — not in the instructor's message; the plan is ≈ 11–12 min.

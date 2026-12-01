@@ -1,6 +1,6 @@
 ---
 title: Final presentation — slides and speech
-version: 0.3.4
+version: 0.4.0
 status: draft
 owner: Maria Kaczmarek
 updated: 2026-12-01
@@ -186,17 +186,21 @@ Maria, what's next?
 ### Slide 9 — What we built, and what comes next
 **MARIA (about 1 minute)**
 
-In Step 4 we sorted our tasks into Must, Should, Could and Won't.
+Slide: MoSCoW tags at the top; four steps "0 · now → 1 · make it safe → 2 · paid pilot → 3 · grow" (source `10_building_plan.md` §4).
 
-All thirteen "Must" features work, two of them only partly. Four of six "Should" features work. And all three "Could" features work.
+In Step 4 we sorted our tasks into Must, Should, Could and Won't. All thirteen "Must" features work, two of them only partly. Four of six "Should" features work. And all three "Could" features work.
 
-The "Won't — this time" column is our next step.
+The "Won't — this time" column became our plan. Four steps.
 
-First, a paid pilot with two or three legal teams in Poland, using their own rules. We measure one thing: minutes per NDA, before and after. Companies pay for saved time, not for "AI".
+Step zero is today: a working tool for NDAs. We test it only on fake contracts.
 
-Second, data safety. Today Claude does not promise that the data stays in the EU. So in the demo we use only fake contracts. For the pilot, we would keep the data in the EU, with a proper data agreement.
+Step one: make it safe for real contracts. A Polish lawyer checks our rules. The data stays in the EU, with a proper data agreement — today Claude does not promise that. And we move to a paid server.
 
-Third, more contract types, and a Word add-in.
+Step two: a paid pilot with two or three legal teams in Poland, using their own rules. We measure one thing: minutes per NDA, before and after. We agree the target with each team before we start.
+
+Step three: grow. A monthly price per team, more contract types, and a Word add-in. Later, other EU countries.
+
+The buyer is the head of legal. Companies pay for saved time, not for "AI".
 
 ### Slide 10 — Your playbook, every clause.
 **MARIA (about 30 seconds)**
@@ -223,3 +227,4 @@ Thank you. We are happy to answer your questions.
 | NotebookLM found KPC art. 1105 → 1104 | `06_playbook/nda.md` 0.5.1 |
 | App screenshots | public demo, Claude mode, sample NDA, 2026-12-01 |
 | Claude API processing region | NFR-002, `01_requirements.md` |
+| Roadmap: 4 phases, pilot metric, buyer | `10_building_plan.md` §4, NFR-006 |
