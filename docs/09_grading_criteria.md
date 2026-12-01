@@ -1,6 +1,6 @@
 ---
 title: Final presentation — requirements and grading criteria
-version: 0.1.16
+version: 0.1.17
 status: draft
 owner: Kristina Kogay
 updated: 2026-12-01
@@ -75,5 +75,5 @@ Status 2026-12-01, end of day.
 - [x] Roadmap slide (slide 9) and v0.1 → v0.9 (slide 8: round-2 screenshot, milestones, v0.1 → v0.9 in the speech).
 - [x] Project Charter (Step 1) in the folder — the original file was not found; the 5 charter questions are answered in section 2 of the folder document (2026-12-01).
 - [x] NFR-002 (Claude API region) named as a known limitation — slide 9 speech ("Today Claude does not promise that the data stays in the EU").
-- [ ] Google Drive folder (in progress 2026-12-01: presentation added by Kristina; upload and sharing under way): assembled locally in `data/private/drive_folder/` (not in git) — main document `00_Klauzula_AI_Project_Folder.docx` (sections 1–16) + Research, AS-IS / TO-BE, logos, promo images, demo recording. To do: slides PDF / PPTX, presentation link in the document, upload to Drive, open to outsiders, link on slide 10 instead of `[folder link]`.
+- [x] Google Drive folder uploaded (2026-12-01): https://drive.google.com/drive/folders/1JYymHelLfb3Q48JHiCLLFMuEETqoR7PQ?usp=share_link — main document `00_Klauzula_AI_Project_Folder.docx` (sections 1–16, folder link in "Links") + Research, AS-IS / TO-BE, mock-ups, logos, promo images, demo recording, presentation .pptx; link on slide 10. Local copy: `data/private/drive_folder/` (not in git). To do: replace the main document and the .pptx in Drive with the latest versions; check from an outside account.
 - [x] Time limit for the talk — confirmed by the team (2026-12-01); the plan is ≈ 11–12 min.

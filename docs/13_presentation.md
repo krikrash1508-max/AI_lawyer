@@ -1,6 +1,6 @@
 ---
 title: Final presentation — slides and speech
-version: 0.4.1
+version: 0.4.2
 status: draft
 owner: Maria Kaczmarek
 updated: 2026-12-01
@@ -46,7 +46,7 @@ Every speaker ends with a hand-over line to the next one (criterion 8).
   3. "Try sample version 2" → show "Our requested edits" and "Since round 1".
   - With our own file instead: upload `Reciprocal_NDA_EN_for_demonstration.docx` → decisions → "Yes — prepare edits…" → **Upload new version** with the counterparty's version (e.g. `Reciprocal_NDA_EN_demonstration_of_checking-tracked.docx` from `data/private`). "Try sample version 2" is not shown for our own file.
 - If the teacher uploads their own contract: round 2 needs their second version via **Upload new version**; the sample button appears only after "Try the sample NDA".
-- Replace `[folder link]` on slide 10 with the Drive folder link.
+- ✅ Slide 10 links the Drive folder: https://drive.google.com/drive/folders/1JYymHelLfb3Q48JHiCLLFMuEETqoR7PQ?usp=share_link (2026-12-01).
 - Share the slides with the group (Share menu of the artifact) and export to PDF / PPTX for the folder.
 
 ## 3. Speech

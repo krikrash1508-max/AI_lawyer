@@ -35,7 +35,7 @@ Autotests: 67 → **70**, all pass. Project version: **0.9.0** (presentation doc
 - [x] Confirm the speaker split and read the speech aloud once each — team — 2026-12-02
 - [x] Check the time limit of the talk; if 10 min, shorten slide 3 and the demo — Maria — 2026-12-02
 - [ ] Find the Project Charter (Step 1) and put it in the folder — team — 2026-12-02
-- [ ] Replace `[folder link]` on slide 10, share the deck with the group (Share menu), export PDF / PPTX to the folder — Maria — 2026-12-02
+- [x] Replace `[folder link]` on slide 10, share the deck with the group (Share menu), export PDF / PPTX to the folder — Maria — 2026-12-02
 - [ ] Put the AS-IS / TO-BE diagrams (full size) and `12_cross_testing.md` into the folder — Maria — 2026-12-02
 - [x] Demo recording 1–2 min (backup) — Kristina — 2026-12-02
 - [ ] Open the demo 2–3 min before the talk (free server sleeps) — Kristina — 2026-12-03

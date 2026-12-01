@@ -28,7 +28,7 @@
 - [x] ~~On the iPhone: tracked .docx → "Share → Open in Word" / "Save to Files"~~ — cancelled: left as is (author's decision 2026-12-01)
 - [ ] Check the Claude balance in the Anthropic Console; top up if < $1 — Kristina — morning of 2026-12-03
 - [ ] Do not run own files in Claude mode before the presentation (sample NDA only) — team — to 2026-12-03
-- [ ] (in progress — presentation added) Google Drive folder: materials of all steps, Project Charter, diagrams, promo image, cross-testing notes, demo video, slides PDF / PPTX; link on slide 10 instead of `[folder link]` — team — before 2026-12-03
+- [x] (uploaded 2026-12-01, link on slide 10) Google Drive folder: materials of all steps, Project Charter, diagrams, promo image, cross-testing notes, demo video, slides PDF / PPTX; link on slide 10 instead of `[folder link]` — team — before 2026-12-03
 - [ ] Share the deck and the folder; check from an outside account — team — before 2026-12-03
 - [x] Confirm the speaker split and the talk time limit — team — confirmed 2026-12-01
 - [x] Release 0.9.1 (tag `v0.9.1`); then slide 8 speech "eight releases" → "nine" — Kristina — before 2026-12-03
