@@ -1,6 +1,6 @@
 ---
 title: Final presentation — requirements and grading criteria
-version: 0.1.12
+version: 0.1.13
 status: draft
 owner: Kristina Kogay
 updated: 2026-12-01
@@ -68,7 +68,7 @@ Plus a **live demo** of the working solution.
 Status 2026-12-01, end of day.
 
 - [ ] Solution, presentation and folder links open from another (non-group) account.
-- [x] Solution tested on a phone — cross-test tester on a phone (`12_cross_testing.md`); slide 10 has a phone screenshot. .docx download not yet checked on a real iPhone.
+- [x] Solution tested on a phone — cross-test tester on a phone (`12_cross_testing.md`); slide 10 has a phone screenshot. .docx download: the server returns a valid file to a phone-style request (checked 2026-12-01); the iPhone preview does not show track changes — save it ("Share → Save to Files" / "Open in Word") to check.
 - [x] Demo recording ready as a backup — `data/private/Screen Recording 2026-12-01 at 13.19.32.mov`, 2 min 15 s (the criterion asks 1–2 min: trim the desktop frames at the start and end).
 - [ ] Decided who presents which part — proposal in `13_presentation.md` (team to confirm).
 - [x] Live demo script and timing (`13_presentation.md`, slide 5); open the demo 2–3 min before.
