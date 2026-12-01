@@ -13,6 +13,7 @@ versioning — [Semantic Versioning](https://semver.org/).
 - `docs/13_presentation.md` → 0.2.1 (and the deck's speaker notes): slide 4 (AS-IS → TO-BE diagrams) moved from Kristina to Umay to even out speaking time (Umay 2:00, Kristina — live demo only); hand-overs renamed ("Umay will now show…", "Kristina, let's try it live."). Speech text unchanged.
 
 ### Added
+- Session notes `docs/meetings/2026-12-01-demo-video-sample-button-clean-docx.md`: demo video review, fixes of "Try sample version 2" and "Clean .docx", docs check; tasks — re-record the demo video, check the clean copy in Word, release 0.9.1.
 - Session notes `docs/meetings/2026-12-01-cross-testing-release-presentation.md`: cross-testing feedback and fixes A–D, release 0.9.0, slides and speech, deck check against the criteria and the team's 7 comments; decisions and tasks to 2026-12-03.
 - `docs/13_presentation.md` (0.2.0): final presentation — 0.2.0 after team comments: AS-IS / TO-BE diagrams on slide 4, app screenshots (card, round 2, phone), short demo part (the teacher tests it live), NotebookLM tied to the product (slide 6), MoSCoW / milestones / RACI from Step 4 on slides 9, 8, 10, no source notes in the footers, course steps → slides table. 0.1.0 — 10 slides (Claude artifact, brand colours and IBM Plex fonts, promo image on the cover), proposed speaker split for all 5 members (≈ 11:30), full speech per slide with hand-overs, live demo script with timing and backup, sources of every fact on the slides. `09_grading_criteria.md` → 0.1.11.
 
