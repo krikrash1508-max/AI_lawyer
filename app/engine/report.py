@@ -86,6 +86,15 @@ def to_markdown(review, decisions, verdict=""):
             elif decisions.get(key, {}).get("decision") == "accepted":
                 lines.append("  Lawyer's decision: accepted as it is (no change to send)")
         lines.append("")
+    if review.get("requested"):
+        # FR-027: what the counterparty did with each edit we asked for in the previous round.
+        label = {"accepted": "Accepted", "changed_ok": "Changed — meets the playbook",
+                 "changed": "Changed — check", "not_accepted": "Not accepted"}
+        lines += ["## Our requested edits (round {})".format(review["round"] - 1), ""]
+        for x in review["requested"]:
+            lines.append("- {}{}: {}".format(x["topic"], " (§ {})".format(x["clause_ref"]) if x.get("clause_ref") else "",
+                                             label.get(x["status"], x["status"])))
+        lines.append("")
     if review.get("risk_changes"):
         lines += ["## Since the previous round", ""]
         for x in review["risk_changes"]:

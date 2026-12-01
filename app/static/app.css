@@ -132,6 +132,13 @@ label.btn { display: inline-block; }
 .rc.new_risk { border-left: 4px solid var(--risk); }
 .rc.resolved { border-left: 4px solid var(--ok); }
 .rc strong { white-space: nowrap; }
+/* FR-027: our requested edits from the previous round, and decisions remembered on the cards */
+.requested { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+.requested .req { padding: 8px 12px; border-radius: var(--radius); background: var(--sheet); border: 1px solid var(--line); }
+.requested .req.ok { border-left: 4px solid var(--ok); }
+.requested .req.review { border-left: 4px solid var(--review); }
+.requested .req.risk { border-left: 4px solid var(--risk); }
+.finding .history { font-size: .85rem; margin: 8px 0; padding: 8px 12px; border-radius: var(--radius); background: var(--review-soft); }
 .clause.removed { opacity: .75; }
 .clause .tag { font: .7rem var(--font-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-left: 6px; }
 ins { background: var(--ins); text-decoration: none; }

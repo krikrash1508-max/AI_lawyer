@@ -112,6 +112,41 @@ class EngineTest(unittest.TestCase):
         self.assertIn("NDA-07", [x["rule_id"] for x in r3["risk_changes"] if x["direction"] != "new_risk"])
         self.assertEqual([c["ref"] for c in r3["changes"] if c["status"] != "unchanged"], ["preamble", "3"])
 
+    # FR-027 — cross-testing 2026-12-01: round 2 remembers round 1.
+    def _round2(self, decide, observations=None, history=None):
+        r1 = engine.review(V1, use_claude=False)
+        decisions = {f["rule_id"]: {"decision": decide.get(f["rule_id"], "accepted"), "edit": f["suggested_edit"]}
+                     for f in r1["findings"] if f["level"] != "ok"}
+        prev = {"round": 1, "clauses": r1["clauses"], "findings": r1["findings"], "decisions": decisions,
+                "rejected_history": history or {}}
+        return engine.review(V2, use_claude=False, previous=prev)
+
+    def test_requested_edits_status(self):
+        r2 = self._round2({"NDA-06": "rejected"})
+        status = {x["rule_id"]: x["status"] for x in r2["requested"]}
+        self.assertEqual(status["NDA-08"], "accepted")          # § 6 deleted as we asked
+        self.assertEqual(status["NDA-03"], "changed_ok")        # 5 years in their own words
+        self.assertEqual(status["NDA-10"], "not_accepted")      # personal data clause still missing
+        self.assertNotIn("NDA-06", status)                      # rejected edits are not "requested"
+
+    def test_rejected_edit_is_remembered(self):
+        r2 = self._round2({"NDA-06": "rejected"})
+        self.assertEqual(r2["rejected_history"], {"NDA-06": 1})
+        f6 = next(f for f in r2["findings"] if f["rule_id"] == "NDA-06")
+        self.assertEqual(f6["rejected_in_round"], 1)
+        f10 = next(f for f in r2["findings"] if f["rule_id"] == "NDA-10")
+        self.assertEqual((f10["requested_in_round"], f10["requested_status"]), (1, "not_accepted"))
+        # accepting it later clears the history
+        self.assertEqual(engine.rounds.rejected_history({"round": 2, "rejected_history": {"NDA-06": 1},
+                                                         "decisions": {"NDA-06": {"decision": "accepted"}}}), {})
+
+    def test_deleted_clause_is_not_reported_missing(self):
+        requested = [{"clause_ref": "6", "edit_type": "delete", "status": "accepted"}]
+        obs = [{"clause_ref": None, "quote": "", "note": "Clause numbering skips § 6 — clause 6 is missing."},
+               {"clause_ref": "4", "quote": "_____", "note": "A gap is left in the template."}]
+        kept = engine.rounds.drop_deleted_clause_notes(obs, requested)
+        self.assertEqual([o["clause_ref"] for o in kept], ["4"])
+
     def test_report_verdict(self):
         r = engine.review(V1, use_claude=False)
         md = report.to_markdown(r, {"NDA-01": {"decision": "accepted", "edit": "Polish law applies."}}, "edits")

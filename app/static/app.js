@@ -31,7 +31,9 @@ function show(view) {
 // beforeRender: optional async step after the answer arrives (the progress ring finishes at 100%).
 async function runReview(payload, nextRound = false, beforeRender = null) {
   $("#review-error").hidden = true;
-  if (nextRound && current) payload.previous = { round: current.round, clauses: current.clauses, findings: current.findings };
+  // FR-027: the previous round goes with the lawyer's decisions, so round N+1 remembers them (nothing stored on the server).
+  if (nextRound && current) payload.previous = { round: current.round, clauses: current.clauses, findings: current.findings,
+    observations: current.observations, decisions, rejected_history: current.rejected_history || {} };
   try {
     const result = await api("/api/review", payload);
     saveEta(result.mode, result.seconds);
@@ -39,6 +41,8 @@ async function runReview(payload, nextRound = false, beforeRender = null) {
     current = result;
     source = payload.files ? { files: payload.files } : { text: payload.text, filename: payload.filename };
     decisions = {};
+    // An edit rejected in an earlier round stays rejected until the lawyer accepts it (cross-testing #6).
+    result.findings.forEach((f) => { if (f.rejected_in_round && f.suggested_edit) decisions[f.rule_id] = { decision: "rejected", edit: f.suggested_edit }; });
     verdict = "";
     renderReview();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -283,14 +287,14 @@ function observationsBlock(obs) {
   if (!obs || !obs.length) return "";
   return `<div class="obs">
     <div class="eyebrow">Observations outside the playbook · ${obs.length}</div>
-    <p class="hint">Not checked against a rule — accept the text as it is, edit it, or clear it to delete it.</p>
+    <p class="hint">Not checked against a rule — accept the text as it is (it stays in the contract, nothing is sent), edit it, or clear it to delete it.</p>
     <ul>${obs.map((o, i) => `<li data-obs="${obsKey(i)}" ${o.clause_ref ? `data-ref="${esc(o.clause_ref)}"` : ""}>
       <span class="meta" ${o.clause_ref ? 'tabindex="0" title="Show in the contract"' : ""}>${o.clause_ref ? `§ ${esc(o.clause_ref)}` : "whole contract"}</span>
       <p>${esc(o.note)}</p>
       <label class="std" for="edit-${obsKey(i)}">${o.quote ? "Contract text (editable)" : "Your wording (editable)"}</label>
       <textarea id="edit-${obsKey(i)}" rows="${Math.min(8, 2 + Math.ceil((o.quote || "").length / 90))}" placeholder="Type the wording to send…">${esc(o.quote || "")}</textarea>
       <div class="decide">
-        <button class="btn" data-act="accepted">Accept edit</button>
+        <button class="btn" data-act="accepted">Accept as it is</button>
         <button class="btn" data-act="copy">Copy</button>
         <span class="decision"></span>
       </div></li>`).join("")}</ul></div>`;
@@ -313,7 +317,7 @@ function bindObservations() {
       const on = decisions[key]?.decision === "accepted";
       const unchanged = norm(ta.value) === norm(quote), del = !norm(ta.value) && !!quote;
       accept.disabled = !on && !norm(ta.value) && !quote;  // nothing typed for a "whole contract" note
-      accept.textContent = on ? "Undo" : del ? "Accept deletion" : "Accept edit";
+      accept.textContent = on ? "Undo" : del ? "Accept deletion" : unchanged ? "Accept as it is" : "Accept edit";
       status.textContent = on ? (del ? "Deletion accepted" : unchanged ? "Accepted as it is" : "Edit accepted") : "";
     };
     // A change after "Accept" keeps the accepted text in sync.
@@ -350,10 +354,29 @@ function renderSince(r) {
   const rc = r.risk_changes.map((x) => `
     <div class="rc ${x.direction}"><strong>${x.direction === "new_risk" ? "New risk" : "Improved"}</strong>
       <span>${esc(x.topic)}${x.clause_ref ? ` (§ ${esc(x.clause_ref)})` : ""}: ${LEVEL[x.before]} → ${LEVEL[x.after]}. ${esc(x.explanation)}</span></div>`).join("");
-  box.innerHTML = `<div class="eyebrow">Since round ${r.round - 1} · ${changed} of ${r.changes.length} clauses changed</div>` +
+  box.innerHTML = requestedBlock(r) + `<div class="eyebrow">Since round ${r.round - 1} · ${changed} of ${r.changes.length} clauses changed</div>` +
     (rc || '<p class="hint">No change in risk levels.</p>') +
     `<p class="hint">Tracked changes in a .docx are read as if accepted; changed clauses are marked in the text below.</p>`;
   box.hidden = false;
+}
+
+// FR-027: what the counterparty did with each edit we asked for in the previous round.
+const REQ_STATUS = {
+  accepted: ["Accepted", "ok"], changed_ok: ["Changed — meets the playbook", "ok"],
+  changed: ["Changed — check", "review"], not_accepted: ["Not accepted", "risk"],
+};
+function requestedBlock(r) {
+  if (!r.requested) return "";
+  if (!r.requested.length) return `<div class="eyebrow">Our requested edits · round ${r.round - 1}</div><p class="hint">No edits were accepted in round ${r.round - 1}.</p>`;
+  const rows = r.requested.map((x) => {
+    const [label, cls] = REQ_STATUS[x.status] || [x.status, ""];
+    const what = x.edit_type === "delete" ? "delete the clause" : x.edit_type === "add_clause" ? "add a clause" : "amend";
+    return `<li class="req ${cls}"><span class="chip ${cls}">${label}</span> <strong>${esc(x.topic)}</strong>` +
+      `${x.clause_ref ? ` (§ ${esc(x.clause_ref)})` : ""} — we asked to ${what}` +
+      `${x.level_now && x.status !== "accepted" ? ` · now ${LEVEL[x.level_now]}` : ""}</li>`;
+  }).join("");
+  const done = r.requested.filter((x) => x.status === "accepted" || x.status === "changed_ok").length;
+  return `<div class="eyebrow">Our requested edits · round ${r.round - 1} · ${done} of ${r.requested.length} settled</div><ul class="requested">${rows}</ul>`;
 }
 
 function renderDoc(r) {
@@ -397,11 +420,21 @@ function sourcesBlock(sources) {
 const EDIT_LABEL = { fill_blank: "Fill in the blank", amend: "Amend the counterparty's text", add_clause: "Add a clause", delete: "Delete the clause" };
 const editLabel = (f) => f.edit_source === "model" && EDIT_LABEL[f.edit_type]
   ? `${EDIT_LABEL[f.edit_type]} · drafted by Claude` : f.edit_type === "add_clause" ? "Add a clause · playbook wording" : "Playbook wording";
+// Cross-testing #4: why Claude's wording differs from the Playbook tab.
+const editHint = (f) => f.edit_source === "model"
+  ? '<p class="hint">Drafted over the counterparty\'s own text to reach the playbook position — the wording on the Playbook tab is a reference, not the text to paste.</p>' : "";
+// FR-027: decisions from earlier rounds, shown on the card.
+function historyNote(f) {
+  if (f.rejected_in_round) return `<p class="history">You rejected this edit in round ${esc(f.rejected_in_round)} — it stays rejected unless you accept it.</p>`;
+  if (f.requested_in_round) return `<p class="history">We asked for this in round ${esc(f.requested_in_round)}: ${f.requested_status === "changed" ? "the counterparty changed the clause, but not enough" : "the counterparty did not accept it"}.` +
+    `${f.requested_edit && f.requested_edit !== f.suggested_edit ? `<br><span class="eyebrow">Our wording in round ${esc(f.requested_in_round)}</span> ${esc(f.requested_edit)}` : ""}</p>`;
+  return "";
+}
 
 function findingCard(f) {
   const where = f.clause_ref ? `§ ${esc(f.clause_ref)}` : "missing";
   return `
-  <div class="finding ${f.level}" data-rule="${esc(f.rule_id)}" data-ref="${esc(f.clause_ref || "")}">
+  <div class="finding ${f.level} ${f.suggested_edit ? decisions[f.rule_id]?.decision || "" : ""}" data-rule="${esc(f.rule_id)}" data-ref="${esc(f.clause_ref || "")}">
     <header><h4>${esc(f.topic)}</h4><span class="meta">${esc(f.rule_id)} · ${where} · ${LEVEL[f.level]}</span></header>
     ${f.quote ? `<blockquote>${highlightPII(f.quote)}</blockquote>` : ""}
     <p class="why">${esc(f.explanation)}</p>
@@ -409,7 +442,9 @@ function findingCard(f) {
     ${f.legal_basis ? `<p class="law"><span class="eyebrow">Polish law · to verify</span> ${esc(f.legal_basis)}</p>` : ""}
     ${sourcesBlock(f.sources)}
     ${f.suggested_edit ? `
+      ${historyNote(f)}
       <label class="std" for="edit-${esc(f.rule_id)}">${editLabel(f)} (editable)</label>
+      ${editHint(f)}
       ${f.edit_warning ? `<p class="edit-warning">⚠ ${esc(f.edit_warning)}</p>` : ""}
       <textarea id="edit-${esc(f.rule_id)}" rows="${Math.min(8, 2 + Math.ceil(f.suggested_edit.length / 90))}">${esc(f.suggested_edit)}</textarea>
       ${f.note_for_counterparty ? `<p class="note-cp"><span class="eyebrow">Note for the counterparty</span> ${esc(f.note_for_counterparty)}</p>` : ""}
@@ -418,7 +453,7 @@ function findingCard(f) {
         <button class="btn" data-act="rejected">Reject</button>
         <button class="btn" data-act="copy">Copy</button>
         ${askButton(f)}
-        <span class="decision"></span>
+        <span class="decision">${decisions[f.rule_id]?.decision === "rejected" ? "Rejected" : ""}</span>
       </div>` : askButton(f) ? `<div class="decide">${askButton(f)}<span class="decision"></span></div>` : ""}
   </div>`;
 }
@@ -490,6 +525,7 @@ function renderDecision() {
     $("#dp-result").innerHTML = accepted
       ? `<strong>${accepted} edit${accepted === 1 ? "" : "s"} for the counterparty.</strong> Export the report; sales / purchasing sends the edits.`
       : "<strong>No edits accepted yet.</strong> Accept the edits you want to send in the cards below, then export.";
+    $("#dp-result").innerHTML += ' <span class="hint">Klauzula AI does not send anything: download the report or the .docx below and send it yourself.</span>';
   }
 }
 document.querySelectorAll(".verdict").forEach((b) => b.addEventListener("click", () => { verdict = b.dataset.verdict; renderDecision(); }));

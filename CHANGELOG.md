@@ -7,6 +7,12 @@ versioning — [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Round N+1 remembers round N** (FR-027, cross-testing comments #5–#7, #9; `docs/01_requirements.md` → 0.12.0, `03_architecture.md` → 0.14.0): the browser sends the lawyer's decisions with the new version; block "Our requested edits" (and a report section) shows each accepted edit as Accepted / Changed — meets the playbook / Changed — check / Not accepted; an edit rejected earlier stays rejected on its card; a card for an edit not accepted shows our earlier wording; a clause deleted at our request is no longer reported as missing. New module `app/engine/rounds.py`; 3 autotests — 70 in total.
+
+### Changed
+- Cross-testing fixes B–D (`docs/12_cross_testing.md` → 0.3.0): button "Yes — **prepare** edits for the counterparty" + "Klauzula AI does not send anything…"; observation button "Accept as it is" while the text is unchanged; a Claude-drafted edit explains why it differs from the Playbook tab wording.
+
+### Added
 - **Cross-testing results** (`docs/12_cross_testing.md` → 0.2.0): feedback from Tester 1 (another course group, 2026-12-01, laptop Safari + phone) recorded verbatim, each comment checked in the code. Confirmed: round 2 forgets round-1 decisions (a rejected edit comes back; a clause deleted at our request is flagged as missing); unclear: "send edits" button, accepting an observation unchanged, Claude's edit differing from the playbook wording. Positive: purpose clear, exact quotes, legal basis, masking, clean Word file, phone layout. Fixes A–D proposed, not made yet. `09_grading_criteria.md` updated (criterion 5).
 
 ### Added
