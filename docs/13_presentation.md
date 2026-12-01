@@ -1,6 +1,6 @@
 ---
 title: Final presentation — slides and speech
-version: 0.4.2
+version: 0.4.3
 status: draft
 owner: Maria Kaczmarek
 updated: 2026-12-01
@@ -22,7 +22,7 @@ Slides: Claude artifact "Klauzula AI — final presentation" (https://claude.ai/
 | 6 | Instructions + knowledge base in NotebookLM | Nevra | 1:15 | 4 |
 | 7 | Poisoned NDA | Nevra | 1:00 | 4 |
 | 8 | Three corrections + milestones M3–M7 | Umay | 1:15 | 5 |
-| 9 | MoSCoW backlog → roadmap | Maria | 1:00 | 6 |
+| 9 | MoSCoW backlog → roadmap | Maria | 1:20 | 6 |
 | 10 | Thank you + team (RACI) | Maria | 0:30 | 8, 9 |
 | | **Total** | 5 speakers | **≈ 11–12 min** | |
 
@@ -184,23 +184,29 @@ At the bottom are our milestones from Step 4: the prototype on 24 November, the 
 Maria, what's next?
 
 ### Slide 9 — What we built, and what comes next
-**MARIA (about 1 minute)**
+**MARIA (about 1 minute 20 seconds)**
 
 Slide: MoSCoW tags at the top; four steps "0 · now → 1 · make it safe → 2 · paid pilot → 3 · grow" (source `10_building_plan.md` §4).
 
-In Step 4 we sorted our tasks into Must, Should, Could and Won't. All thirteen "Must" features work, two of them only partly. Four of six "Should" features work. And all three "Could" features work.
+In our project plan we sorted all our tasks into four groups: Must, Should, Could, and Won't — "not this time".
 
-The "Won't — this time" column became our plan. Four steps.
+Must — without these there is no product. For example: checking the NDA against the company's rules, hiding personal data before the AI sees it, and the lawyer's final decision. All 13 Must tasks are done — two of them only partly.
 
-Step zero is today: a working tool for NDAs. We test it only on fake contracts.
+Should — important, but the product works without them. For example: the Word file with tracked changes. 4 of 6 are done. Two are still open — for example, reading the other side's tracked changes from Word.
 
-Step one: make it safe for real contracts. A Polish lawyer checks our rules. The data stays in the EU, with a proper data agreement — today Claude does not promise that. And we move to a paid server.
+Could — nice to have. For example: the "Ask NotebookLM" button. All 3 are done.
 
-Step two: a paid pilot with two or three legal teams in Poland, using their own rules. We measure one thing: minutes per NDA, before and after. We agree the target with each team before we start.
+Won't — not this time. For example: other contract types, and keeping data only in Europe. This group became our plan for the future. Four steps.
 
-Step three: grow. A monthly price per team, more contract types, and a Word add-in. Later, other EU countries.
+Step 0 is now: a working tool for NDAs. We test it only on fake contracts.
 
-The buyer is the head of legal. Companies pay for saved time, not for "AI".
+Step 1: make it safe. A Polish lawyer checks our rules. The data stays in Europe — today Claude does not promise this. And a paid server.
+
+Step 2: a test with real clients. Two or three legal teams in Poland use it with their own rules, and pay for it. We measure one thing: minutes per NDA, before and after.
+
+Step 3: grow. A monthly price per team, more contract types, a button inside Word. Later, other countries in Europe.
+
+Who pays? The head of the legal team. They do not buy "AI". They buy time.
 
 ### Slide 10 — Your playbook, every clause.
 **MARIA (about 30 seconds)**
