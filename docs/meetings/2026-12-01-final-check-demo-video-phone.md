@@ -30,4 +30,4 @@
 - [ ] Google Drive folder: materials of all steps, Project Charter, diagrams, promo image, cross-testing notes, demo video, slides PDF / PPTX; link on slide 10 instead of `[folder link]` — team — before 2026-12-03
 - [ ] Share the deck and the folder; check from an outside account — team — before 2026-12-03
 - [ ] Confirm the speaker split and the talk time limit — team — before 2026-12-03
-- [ ] Release 0.9.1 (tag `v0.9.1`); then slide 8 speech "eight releases" → "nine" — Kristina — before 2026-12-03
+- [x] Release 0.9.1 (tag `v0.9.1`); then slide 8 speech "eight releases" → "nine" — Kristina — before 2026-12-03

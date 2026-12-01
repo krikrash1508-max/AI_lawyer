@@ -27,4 +27,4 @@ Autotests: 72 → **73**, all pass. Project version: **0.9.0** (all changes in U
 ## Tasks
 - [x] Re-record the demo video (script: `13_presentation.md`, section 2) — Kristina — done 2026-12-01: `data/private/Screen Recording 2026-12-01 at 13.19.32.mov`, 2 min 15 s, own-file path, round 2 correct
 - [x] Open a round-2 "Clean .docx" in Word and check there are no marks — Kristina — done 2026-12-01: whole file checked, no marks
-- [ ] Release 0.9.1 (CHANGELOG Unreleased → version, tag `v0.9.1`) — Kristina — before 2026-12-03
+- [x] Release 0.9.1 (CHANGELOG Unreleased → version, tag `v0.9.1`) — Kristina — before 2026-12-03

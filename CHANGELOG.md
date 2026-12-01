@@ -6,7 +6,11 @@ versioning — [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.1] — 2026-12-01
+Fixes after the demo recording and the final check before the 2026-12-03 presentation: "Clean .docx" in round 2 accepts the counterparty's track changes, "Try sample version N" only in the sample negotiation (FR-027), signatures kept after round 2, .docx download on iPhone from the server; demo video re-recorded; deck and speech checked against the criteria, roadmap (slide 9); project folder assembled locally. 73 autotests. Open: Google Drive upload, video trim, .docx check in Word, W1, NFR-002.
+
 ### Changed
+- `docs/13_presentation.md` → 0.4.1 (and slide 8 notes in the deck): "eight releases in ten days" → "nine" (v0.1.0 … v0.9.1).
 - **Project folder for Google Drive** (criterion 9), assembled locally in `data/private/drive_folder/` (not in git): main document `00_Klauzula_AI_Project_Folder.docx` — links, 1 team, 2 Project Charter (5 questions answered), 3 research, 4 AS-IS / TO-BE, 5 mock-ups (5 screens rendered from `docs/mockups/klauzula-design.html`), 6 name, logo, colours, fonts, promo images, 7 specification, 8 skeleton v0.1 and observations, 9 MoSCoW, 10 RACI, 11 milestones, 12 NotebookLM, 13 security test, 14 cross-testing, 15 demo recording, 16 presentation; attachments numbered by section. `docs/09_grading_criteria.md` → 0.1.15 — Project Charter ✅, folder 🟡 (missing: slides, upload).
 - **Roadmap for criterion 6** ("realistic development / implementation idea"): `docs/10_building_plan.md` → 0.3.0 — new §4 "After the course — roadmap": 4 phases (0 now → 1 make it safe: lawyer checks the playbook, Claude in an EU region + data agreement, knowledge base off consumer NotebookLM, paid server → 2 paid pilot with 2–3 Polish legal teams, minutes per NDA before/after → 3 grow: monthly price per team, more contract types, Word add-in, other EU countries), each with prerequisites, success check and source; time-saving target and price kept as hypotheses. Slide 9 in the deck: MoSCoW as tags + 4-step roadmap, speaker notes; `docs/13_presentation.md` → 0.4.0 — slide 9 speech rewritten (same 1 min), roadmap source row; `docs/09_grading_criteria.md` → 0.1.14 — criterion 6 ✅.
 - `docs/09_grading_criteria.md` → 0.1.13: phone download — the server returns a valid .docx; the iPhone preview does not show track changes.
