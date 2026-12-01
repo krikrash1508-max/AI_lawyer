@@ -1,6 +1,6 @@
 ---
 title: Cross-testing — scenario for an external tester and results
-version: 0.3.0
+version: 0.3.1
 status: draft
 owner: Kristina Kogay
 updated: 2026-12-01
@@ -75,13 +75,13 @@ Run on 2026-12-01 by **Tester 1** (another group of the course). Feedback receiv
 **Summary:** the purpose is clear (Q1) and the phone layout works. The main problem is **memory between rounds** (#5, #6, #7, #9): it is the one thing that stops the tester from trusting the result (Q4).
 
 ## 4. What we changed after cross-testing
-Proposed and made on 2026-12-01 (all four, team decision), branch `feat/cross-testing-fixes`; checked locally on the samples v1 → v2.
+Proposed and made on 2026-12-01 (all four, team decision), branch `feat/cross-testing-fixes`; checked locally on the samples v1 → v2, then live on the public demo in Claude mode (merge `a5337cc`): statuses shown for all 7 requested edits, § 6 deleted at our request is not reported as missing.
 
 | # | Comment | Change | Effort | Status |
 |---|---|---|---|---|
-| A | #5, #6, #7, #9 | **Round 2 remembers round 1**: the round-1 decisions go with the new version; a block "Our requested edits" shows each edit as *accepted / rejected / changed / not addressed* by the counterparty; an edit the lawyer rejected is marked "rejected in round 1"; a clause we asked to delete is not reported as missing. New requirement FR-027 (`01_requirements.md`), module `app/engine/rounds.py`, 3 autotests. | large | ✅ done locally |
-| B | #2 | Button "Yes — **prepare** edits for the counterparty" + line "Klauzula AI does not send anything: download the report or the .docx and send it yourself." | small | ✅ done locally |
-| C | #3 | Observation button says "Accept as it is" while the text is unchanged, "Accept edit" after a change. | small | ✅ done locally |
-| D | #4 | On a card with an edit drafted by Claude: "Drafted over the counterparty's text from the playbook position — the playbook wording is a reference." | small | ✅ done locally |
+| A | #5, #6, #7, #9 | **Round 2 remembers round 1**: the round-1 decisions go with the new version; a block "Our requested edits" shows each edit as *accepted / rejected / changed / not addressed* by the counterparty; an edit the lawyer rejected is marked "rejected in round 1"; a clause we asked to delete is not reported as missing. New requirement FR-027 (`01_requirements.md`), module `app/engine/rounds.py`, 3 autotests. | large | ✅ live |
+| B | #2 | Button "Yes — **prepare** edits for the counterparty" + line "Klauzula AI does not send anything: download the report or the .docx and send it yourself." | small | ✅ live |
+| C | #3 | Observation button says "Accept as it is" while the text is unchanged, "Accept edit" after a change. | small | ✅ live |
+| D | #4 | On a card with an edit drafted by Claude: "Drafted over the counterparty's text from the playbook position — the playbook wording is a reference." | small | ✅ live |
 
 Our own corrections found earlier (lawyer's review, own demo testing, security test — see `11_security_testing.md`) are listed separately on the slide "3 most important corrections" with their real source.
