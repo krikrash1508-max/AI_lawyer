@@ -6,30 +6,26 @@ versioning — [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-01
+Cross-testing with another course group and the fixes it led to: **round N+1 remembers round N** (FR-027 — status of every requested edit, rejected edits stay rejected, a clause deleted at our request is not reported as missing), clearer "prepare edits" / "Accept as it is" buttons and a hint on Claude-drafted wording; security-test fixes W3 (too short text) and W4 (non-NDA warning); RACI with names, promo image, cross-testing scenario. 70 autotests; checked live in Claude mode. Open: W1, Claude API processing region (NFR-002), .docx check in Word.
+
 ### Added
 - **Round N+1 remembers round N** (FR-027, cross-testing comments #5–#7, #9; `docs/01_requirements.md` → 0.12.0, `03_architecture.md` → 0.14.0): the browser sends the lawyer's decisions with the new version; block "Our requested edits" (and a report section) shows each accepted edit as Accepted / Changed — meets the playbook / Changed — check / Not accepted; an edit rejected earlier stays rejected on its card; a card for an edit not accepted shows our earlier wording; a clause deleted at our request is no longer reported as missing. New module `app/engine/rounds.py`; 3 autotests — 70 in total. Checked live on the public demo in Claude mode (round 1 → sample version 2), `docs/12_cross_testing.md` → 0.3.1.
-
-### Changed
-- Cross-testing fixes B–D (`docs/12_cross_testing.md` → 0.3.0): button "Yes — **prepare** edits for the counterparty" + "Klauzula AI does not send anything…"; observation button "Accept as it is" while the text is unchanged; a Claude-drafted edit explains why it differs from the Playbook tab wording.
-
-### Added
 - **Cross-testing results** (`docs/12_cross_testing.md` → 0.2.0): feedback from Tester 1 (another course group, 2026-12-01, laptop Safari + phone) recorded verbatim, each comment checked in the code. Confirmed: round 2 forgets round-1 decisions (a rejected edit comes back; a clause deleted at our request is flagged as missing); unclear: "send edits" button, accepting an observation unchanged, Claude's edit differing from the playbook wording. Positive: purpose clear, exact quotes, legal basis, masking, clean Word file, phone layout. Fixes A–D proposed, not made yet. `09_grading_criteria.md` updated (criterion 5).
-
-### Added
 - Session notes `docs/meetings/2026-11-30-release-raci-promo-w3-w4.md`: release 0.8.0, RACI, promo image, cross-testing scenario, W3/W4, check against the grading criteria and the task list to 2026-12-03; `09_grading_criteria.md` → 0.1.9 (checklist: demo script, screenshots, roadmap, Project Charter, NFR-002).
-
-### Fixed
-- **Too short text is no longer reviewed** (security test W3): a main contract under 30 words is rejected with "The text is too short to be a contract (N words)." (`app/engine/parser.py`, `app/server.py`).
-- **A non-NDA is no longer reviewed silently as an NDA** (W4): without confidentiality words (EN / PL) the review shows ⚠ "This does not look like an NDA…" above the findings and in the report, and runs only the rule-based check (no Claude call). `app/static/app.js`, `app.css`, `app/engine/report.py`; `docs/11_security_testing.md` → 0.7.0, `09_grading_criteria.md` → 0.1.8; 4 autotests — 67 in total.
-
-### Added
 - `docs/12_cross_testing.md` (0.1.0): cross-testing scenario for an external tester (9 steps on computer and phone, 6 questions, sample contracts only), how we run it, empty results and changes tables; `09_grading_criteria.md` → 0.1.7.
 - **Promo image** generated in ChatGPT with the logo and the prompt from `08_design.md`: `docs/brand/klauzula-promo-16x9.webp` (title slide, folder) and `klauzula-promo-1x1.webp` (social, folder cover); checked — text exact, logo unchanged, brand colours (`08_design.md` → 0.7.1, `09_grading_criteria.md` → 0.1.6: promo image ✅).
 - **Prompt for the promo image** (`docs/08_design.md` → 0.7.0, section 4): ChatGPT prompt with the uploaded logo — 16:9 promo image with the tagline "Your playbook, every clause.", contract page with red / amber / green clause stripes, brand colours; follow-up prompt for a 1:1 version; checks before use.
 
 ### Changed
+- Cross-testing fixes B–D (`docs/12_cross_testing.md` → 0.3.0): button "Yes — **prepare** edits for the counterparty" + "Klauzula AI does not send anything…"; observation button "Accept as it is" while the text is unchanged; a Claude-drafted edit explains why it differs from the Playbook tab wording.
 - **No separate Napkin diagram** (team decision 2026-11-30): the AS-IS / TO-BE diagrams (`docs/diagrams/`) are used in the slides and the project folder. `09_grading_criteria.md` → 0.1.5 (risk noted for criterion 9), `10_building_plan.md` → 0.2.1, session notes 2026-11-30 updated.
 - **RACI matrix with names** (`docs/10_building_plan.md` → 0.2.0): roles by what each member does — Kristina Kogay (Product owner & developer), Nevra Kazkondu (Legal review & playbook), Umay Ören (Testing & cross-testing), Alyssa Khurana (Research & market), Maria Kaczmarek (Presentation & design); cross-testing and phone test now owned by Umay; separate rows for slides / project folder (Maria) and demo recording (Kristina). Milestone M6 ✅ (v0.8.0). `09_grading_criteria.md` → 0.1.4.
+- `docs/10_building_plan.md` → 0.2.2: milestone M7 Testing ✅ (cross-testing with another group, security test, phone test by the tester).
+
+### Fixed
+- **Too short text is no longer reviewed** (security test W3): a main contract under 30 words is rejected with "The text is too short to be a contract (N words)." (`app/engine/parser.py`, `app/server.py`).
+- **A non-NDA is no longer reviewed silently as an NDA** (W4): without confidentiality words (EN / PL) the review shows ⚠ "This does not look like an NDA…" above the findings and in the report, and runs only the rule-based check (no Claude call). `app/static/app.js`, `app.css`, `app/engine/report.py`; `docs/11_security_testing.md` → 0.7.0, `09_grading_criteria.md` → 0.1.8; 4 autotests — 67 in total.
 
 ## [0.8.0] — 2026-11-30
 Contract + annexes in one upload with an explicit "Start analysis" (ADR-0013); Claude prompt prompt-v3 → **prompt-v4.4** (edits drafted over the counterparty's text in the contract's own terms, observations outside the playbook, the contract treated as data, not instructions); editable observations with "Accept edit" / "Accept deletion"; contract download as .docx with real Word track changes (word-level, new list items, numbered new clauses before the signatures); playbook 0.6.1 in English; analysis progress ring; NotebookLM buttons (FR-026); sample version 3; grading criteria, Step 4 building plan and security test (W2, W5–W9 fixed and confirmed in Claude mode). 63 autotests. Open: W1, W3, W4, Claude API processing region (NFR-002), .docx check in Word.

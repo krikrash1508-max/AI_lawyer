@@ -1,9 +1,9 @@
 ---
 title: Building plan — MoSCoW backlog, RACI matrix, milestones (Project Step 4)
-version: 0.2.1
+version: 0.2.2
 status: draft
 owner: Kristina Kogay
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # Building plan (Project Step 4)
@@ -102,6 +102,6 @@ R — does the work · A — answers for the result (one per row) · C — consu
 | M4 | Version 0.5: works with data + automation | 2026-11-28 | TO-BE process, masking → AI review → report, public demo (v0.5.0) | ✅ |
 | M5 | Knowledge base | 2026-11-28 | RAG library, "Legal sources", NotebookLM guide (v0.6.0) | ✅ |
 | M6 | Final version | 2026-11-30 | Claude Sonnet 5.5, mutual NDA scope, tested playbook (v0.7.0); prompt-v4.4, .docx track changes, NotebookLM buttons, security test (v0.8.0) | ✅ |
-| M7 | Testing | by 2026-12-02 | Cross-testing notes, security check, phone test | ⬜ |
+| M7 | Testing | by 2026-12-02 | Cross-testing notes, security check, phone test — cross-test with another group 2026-12-01 and fixes (v0.9.0) | ✅ |
 | M8 | Presentation ready | 2026-12-02 | ≤ 10 slides, speech, demo recording, project folder | ⬜ |
 | M9 | Final session | 2026-12-03 | Presentation and live demo | ⬜ |
