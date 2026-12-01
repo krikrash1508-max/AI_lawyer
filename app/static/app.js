@@ -535,10 +535,18 @@ document.querySelectorAll("[data-export]").forEach((b) => b.addEventListener("cl
   const res = await fetch("/api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ review: current, decisions, verdict, format: fmt }) });
   const blob = await res.blob();
   const name = `klauzula-report-round${current.round}.${fmt === "md" ? "md" : "doc"}`;
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
-  a.click();
-  URL.revokeObjectURL(a.href);
+  saveBlob(blob, name);
 }));
+
+// Save a downloaded file. Safari on iPhone reads the blob link after the click returns, so the link
+// is removed only after a minute: removed at once, the phone saved a broken file Word could not open.
+function saveBlob(blob, name) {
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 
 // The contract with the accepted edits as a .docx with Word track changes (author "Alpha Logistics"),
 // placed on the original text (real names, not placeholders); an uploaded .docx keeps its formatting.
@@ -551,10 +559,7 @@ document.querySelectorAll("[data-contract]").forEach((b) => b.addEventListener("
   const note = $("#contract-note");
   note.textContent = notPlaced.length ? `Not placed automatically — add by hand in Word: ${notPlaced.join("; ")}.` : "";
   note.hidden = !notPlaced.length;
-  const blob = await res.blob();
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
-  a.click();
-  URL.revokeObjectURL(a.href);
+  saveBlob(await res.blob(), name);
 }));
 
 // ---------- playbook ----------
