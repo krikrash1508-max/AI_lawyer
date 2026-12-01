@@ -41,6 +41,8 @@ Autotests: 55 → **63**, all pass.
 - macOS blocks access to `~/Downloads` for Claude: files for review go to `data/private/`.
 
 ## Tasks
+Open tasks continue in `2026-11-30-release-raci-promo-w3-w4.md`.
+
 - [x] Re-run the poisoned NDA in Claude mode to check prompt-v4.4 (§ 3: new items (e), (f) after (d)) — author — done 2026-11-30, ✅ (see `docs/11_security_testing.md` 0.6.0)
 - [ ] Cross-testing with another group, notes → `docs/` — author — 2026-12-01
 - [ ] Test the demo on a phone — author — 2026-12-01
@@ -51,4 +53,4 @@ Autotests: 55 → **63**, all pass.
 - [ ] Google Drive folder, links open from another account — team — 2026-12-02
 - [x] RACI names in `10_building_plan.md` — author — done 2026-11-30 (`10_building_plan.md` 0.2.0)
 - [ ] Add `nda_counterparty_round3.txt` to the NotebookLM notebook — author
-- [ ] Open weak spots: W1 signature-only names, W3 empty text, W4 non-NDA warning — Claude — after the presentation
+- [ ] Open weak spots: W1 signature-only names — Claude — after the presentation; W3, W4 ✅ fixed 2026-11-30
